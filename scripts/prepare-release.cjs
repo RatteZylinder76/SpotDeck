@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'..'),args=process.argv.slice(2),check=args.in
 const dateArg=args.find(arg=>arg.startsWith('--date='));
 if(args.some(arg=>!['--check','--bump'].includes(arg)&&!arg.startsWith('--date='))||check&&bump||dateArg&&!bump)throw Error('Use --check or --bump [--date=YYYY-MM-DD].');
 const pages=['index.html','mouth-preview.html','indexOLD.html','indexnoclock.html'];
-const voiceAssets=['voice/microphone.js','voice/whisper-worker.mjs'];
+const voiceAssets=['voice/microphone.js','voice/whisper-worker.mjs','voice/natural-voice.mjs'];
 const original=new Map(pages.map(file=>[file,fs.readFileSync(path.join(root,file),'utf8')]));
 const footerPattern=/<!-- BEGIN RELEASE FOOTER -->[\s\S]*?<!-- END RELEASE FOOTER -->/;
 const releasePattern=/\/\/ BEGIN APP RELEASE[\s\S]*?\/\/ END APP RELEASE/;

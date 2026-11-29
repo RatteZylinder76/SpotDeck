@@ -2,9 +2,10 @@ const assert=require("node:assert/strict");
 const {harness}=require("./spotdeck.test.cjs");
 
 const h=harness({preferences:{tempoLookup:false}});
-function parse(text){
+function parse(text,options){
   h.context.speech=text;
-  return JSON.parse(h.run("JSON.stringify(JarvisCommands.parse(speech))"));
+  h.context.options=options;
+  return JSON.parse(h.run("JSON.stringify(JarvisCommands.parse(speech,options))"));
 }
 
 assert.deepEqual(parse("Jarvis, mach bitte das Lied Stressed Out von Twenty One Pilots an!"),
@@ -29,6 +30,42 @@ assert.equal(parse("Morgens spiele ich Jazz"),null);
 assert.equal(parse("Jarvis"),null);
 assert.equal(parse("Spiel "+"X".repeat(400)),null);
 
+assert.deepEqual(parse("Mach mal das nächste Lied an."),{action:"next"});
+assert.deepEqual(parse("Mach das nächste Lied."),{action:"next"});
+assert.deepEqual(parse("Mach das vorherige Lied an."),{action:"previous"});
+assert.deepEqual(parse("Spiele den letzten Song."),{action:"previous"});
+assert.deepEqual(parse("Stopp!"),{action:"pause"});
+assert.deepEqual(parse("Jarvis, stop."),{action:"pause"});
+assert.deepEqual(parse("Abbrechen."),{action:"cancel"});
+assert.deepEqual(parse("Mach mal etwas lauter."),{action:"volume",delta:10});
+assert.deepEqual(parse("Leiser bitte."),{action:"volume",delta:-10});
+assert.deepEqual(parse("Lautstärke auf 40 Prozent."),{action:"volume",value:40});
+assert.deepEqual(parse("Stell mal die Lautstärke auf fünfunddreißig Prozent."),{action:"volume",value:35});
+assert.equal(parse("Lautstärke auf -40 Prozent.",{allowSongRequest:true}),null);
+assert.equal(parse("Lautstärke auf 1,5 Prozent.",{allowSongRequest:true}),null);
+assert.equal(parse("Lautstärke auf 101 Prozent.",{allowSongRequest:true}),null);
+assert.deepEqual(parse("Pack mal in die Warteschlange: One More Time von Daft Punk."),
+  {action:"queue",title:"One More Time",artist:"Daft Punk"});
+assert.deepEqual(parse("Pack mal in die Warteschlange."),{action:"clarify",intent:"queue"});
+assert.deepEqual(parse("Mach Pretty Ugly von Zara Larsson an."),
+  {action:"play",title:"Pretty Ugly",artist:"Zara Larsson"});
+
+const songRequest={allowSongRequest:true};
+assert.equal(parse("Pretty Ugly von Zara Larsson"),null,"A bare title needs an active song request");
+assert.deepEqual(parse("Ähm, Pretty Ugly von Zara Larsson.",songRequest),
+  {action:"play",title:"Pretty Ugly",artist:"Zara Larsson"});
+assert.deepEqual(parse("Pretty Ugly von Sara Larson.",{...songRequest,songRequestAction:"queue"}),
+  {action:"queue",title:"Pretty Ugly",artist:"Sara Larson"});
+assert.deepEqual(parse("One More Time.",songRequest),{action:"play",title:"One More Time"});
+assert.deepEqual(parse("Spiel—",songRequest),{action:"clarify",intent:"play"});
+assert.deepEqual(parse("Spiel und dann.",songRequest),{action:"clarify",intent:"play"});
+assert.deepEqual(parse("Spiel mir das Lied von Zara Larsson.",songRequest),{action:"clarify",intent:"play"});
+assert.deepEqual(parse("Such nach.",songRequest),{action:"clarify",intent:"search"});
+assert.deepEqual(parse("Pack…",songRequest),{action:"clarify",intent:"queue"});
+assert.equal(parse("Ja, okay. Ähm.",songRequest),null);
+assert.equal(parse("Kannst du mich hören?",songRequest),null);
+assert.deepEqual(parse("Doch nicht.",songRequest),{action:"cancel"});
+
 function track(index,name,artist,opts={}){
   const id=String(index).padStart(22,"x");
   return {type:"track",id,uri:"spotify:track:"+id,name,artists:[{name:artist}],duration_ms:200000,...opts};
@@ -43,6 +80,9 @@ const duplicate=track(2,"Love Is Gone","David Guetta");
 const radio=track(3,"Love Is Gone - Radio Edit","David Guetta",{duration_ms:188000});
 const remix=track(4,"Love Is Gone (Alex D Remix)","David Guetta",{duration_ms:310000});
 const cover=track(5,"Love Is Gone","Unrelated Cover Artist");
+const pretty=track(6,"Pretty Ugly","Zara Larsson",{duration_ms:158000});
+const girlsTrip=track(8,"Pretty Ugly - Girls Trip","Zara Larsson",{duration_ms:148000,
+  artists:[{name:"Zara Larsson"},{name:"JT"},{name:"Margo XS"}]});
 assert.equal(rank("Love Is Gone Radio Edit","David Guetta",[original,radio,remix]).match?.id,radio.id);
 assert.equal(rank("Love Is Gone","David Guetta",[cover,radio,original,remix]).match?.id,original.id);
 const ambiguous=rank("Love Is Gone",undefined,[original,duplicate,cover,radio]);
@@ -56,12 +96,17 @@ assert.equal(rank("Love Is Gone","David Guetta",[
 ]).choices.length,2,"Different recording IDs keep unlike recordings distinct");
 assert.equal(rank("Love / Is Gone","David Guetta",[original]).match?.id,original.id);
 assert.equal(rank("Stressed Out","21 Pilots",[track(7,"Stressed Out","Twenty One Pilots")]).match?.name,"Stressed Out");
+assert.equal(rank("Pretty Ugly","Zara Larsson",[girlsTrip,pretty]).match?.id,pretty.id);
+assert.equal(rank("Pretty Ugly","Zara Larsson",[girlsTrip]).match,null);
+assert.equal(rank("Pretty Ugly Girls Trip","Zara Larsson",[pretty,girlsTrip]).match?.id,girlsTrip.id);
+assert.equal(rank("Pretty Ugly","Sara Larson",[pretty]).match,null,"An uncertain artist becomes a choice");
 assert.deepEqual(rank("Love Is Gone","David Guetta",[
   {...original,uri:"https://example.invalid"}, {...radio,is_playable:false}, {...remix,type:"episode"}, {...duplicate,restrictions:{reason:"market"}}
 ]),{match:null,choices:[]});
 
 (async()=>{
   let rateLimited=false;
+  let findPrettyUgly=false;
   const tested=harness({session:true,preferences:{tempoLookup:false},fetcher:async(url,options,response)=>{
     const parsed=new URL(url);
     if(parsed.pathname==="/v1/search"){
@@ -71,6 +116,7 @@ assert.deepEqual(rank("Love Is Gone","David Guetta",[
       assert.equal(parsed.searchParams.get("limit"),"10");
       assert.deepEqual([...parsed.searchParams.keys()],["q","type","limit"]);
       const q=parsed.searchParams.get("q");
+      if(findPrettyUgly)return response({tracks:{items:q==="track:pretty ugly"?[girlsTrip,pretty]:[]}});
       return response({tracks:{items:q.startsWith("track:")?[]:[radio,cover]}});
     }
     if(parsed.pathname.endsWith("devices"))return response({devices:[]});
@@ -90,6 +136,15 @@ assert.deepEqual(rank("Love Is Gone","David Guetta",[
   await assert.rejects(tested.run("JarvisCommands.searchTracks(request,{signal:cancelled})"),{name:"AbortError"});
   assert.equal(tested.requests.filter(request=>new URL(request.url).pathname==="/v1/search").length,2);
   rateLimited=true;
-  await assert.rejects(tested.run("JarvisCommands.searchTracks(request)"),/zu viele Anfragen/);
+  await assert.rejects(tested.run("JarvisCommands.searchTracks(request)"),{message:/zu viele Anfragen/,status:429});
   assert.equal(tested.requests.filter(request=>new URL(request.url).pathname==="/v1/search").length,3);
+  rateLimited=false;
+  findPrettyUgly=true;
+  tested.context.request=parse("Ähm, Pretty Ugly von Sara Larson.",songRequest);
+  const uncertain=await tested.run("JarvisCommands.searchTracks(request)");
+  assert.equal(uncertain.match,null);
+  assert.equal(uncertain.choices[0].id,pretty.id,"Title-only fallback recovers a transcribed artist typo without playing automatically");
+  assert.deepEqual(tested.requests.filter(request=>new URL(request.url).pathname==="/v1/search").slice(3)
+    .map(request=>new URL(request.url).searchParams.get("q")),
+    ["track:pretty ugly artist:sara larson","pretty ugly sara larson","track:pretty ugly"]);
 })().catch(error=>{console.error(error);process.exitCode=1});

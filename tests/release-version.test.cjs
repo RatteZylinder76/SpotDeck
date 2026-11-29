@@ -10,7 +10,7 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'spotdeck-release-check-'));
 try{
   fs.mkdirSync(path.join(dir,'scripts'));
   fs.mkdirSync(path.join(dir,'voice'));
-  for(const file of ['index.html','mouth-preview.html','indexOLD.html','indexnoclock.html','release.json','scripts/prepare-release.cjs','voice/microphone.js','voice/whisper-worker.mjs'])fs.copyFileSync(path.join(repo,file),path.join(dir,file));
+  for(const file of ['index.html','mouth-preview.html','indexOLD.html','indexnoclock.html','release.json','scripts/prepare-release.cjs','voice/microphone.js','voice/whisper-worker.mjs','voice/natural-voice.mjs'])fs.copyFileSync(path.join(repo,file),path.join(dir,file));
   const worker=path.join(dir,'voice/whisper-worker.mjs');
   fs.appendFileSync(worker,'\n// changed voice worker\n');
   assert.notEqual(command(dir,'--check').status,0,'An updated voice worker needs a new release');

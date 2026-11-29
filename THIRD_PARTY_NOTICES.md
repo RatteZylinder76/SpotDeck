@@ -43,3 +43,7 @@ SpotDeck downloads approximately 66 MB of runtime and model files when the user 
 - **Whisper Tiny multilingual**, copyright OpenAI, MIT License for the upstream code and weights. SpotDeck uses the quantized ONNX conversion pinned to the model revision in the worker. [Whisper license](https://github.com/openai/whisper/blob/main/LICENSE) · [Pinned ONNX conversion](https://huggingface.co/onnx-community/whisper-tiny/tree/ff4177021cc41f7db950912b73ea4fdf7d01d8e7)
 
 The development smoke test transcribed a CC0 German audio sample with the production runtime and model in a simulated worker. It covered model initialization, speech recognition and confirmed zero network requests during transcription. [Public audio sample from Thorsten-Voice](https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/blob/main/samples/testsaetze/10.wav)
+
+# Jarvis workshop voice
+
+The short German replies in `voice/natural-voice.mjs` were generated offline with Piper 1.4.2 and the CC0 Thorsten-Voice model. The deployed files contain only compressed MP3 output. The inference library and model are build-time inputs. [Pinned Thorsten-Voice model and license](https://huggingface.co/Thorsten-Voice/Piper-Thorsten-CC0/tree/9beb8542b91ec176ad58adbf9f6085f96b6caa17) · [Piper source](https://github.com/OHF-Voice/piper1-gpl)

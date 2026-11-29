@@ -8,10 +8,11 @@ function track(name,artist,id=trackId,extra={}){
 }
 const original=track("Stressed Out","Twenty One Pilots");
 const cover=track("Stressed Out","Cover Artist","SPOTDECKvoicecheck0002");
-const playbackData={item:original,device:{id:"living-room",name:"Wohnzimmer"},is_playing:true,progress_ms:7000};
+const pretty=track("Pretty Ugly","Zara Larsson","SPOTDECKvoicecheck0003");
+const playbackData={item:original,device:{id:"living-room",name:"Wohnzimmer",volume_percent:45,supports_volume:true},is_playing:true,progress_ms:7000};
 const songs=[original];
 let nextTranscript="Spiel Stressed Out von Twenty One Pilots.";
-const streams=[],workers=[],recognizers=[],spoken=[],audioNodes=[];
+const streams=[],workers=[],spoken=[],audioNodes=[];
 let transientGrant;
 class AudioContext {
   constructor(){
@@ -42,19 +43,12 @@ class Worker {
   postMessage(message,transfer){
     this.messages.push(message);
     if(message.type==="transcribe"){
-      assert.equal(message.samples.length,4800,"The microphone clip is converted to 16 kHz");
+      assert(message.samples.length>=4800&&message.samples.length<200000,"The microphone clip is converted to bounded 16 kHz PCM");
       assert.equal(transfer[0],message.samples.buffer,"Only PCM is transferred into the local worker");
     }
     queueMicrotask(()=>this.onmessage({data:{id:message.id,type:message.type==="load"?"ready":"transcript",text:nextTranscript}}));
   }
   terminate(){this.closed=true}
-}
-class Recognition {
-  static available(){return Promise.resolve("available")}
-  set processLocally(value){this.local=value}
-  start(){assert.equal(this.local,true);recognizers.push(this)}
-  abort(){this.closed=true}
-  hear(transcript){this.onresult?.({resultIndex:0,results:[Object.assign([{transcript}],{isFinal:true})]})}
 }
 class Utterance {constructor(text){this.text=text}}
 const speechSynthesis={
@@ -70,7 +64,7 @@ function createStream(){
 const h=harness({
   session:true,preferences:{tempoLookup:false},
   setupBrowser({window,navigator,location}){
-    Object.assign(window,{AudioContext,AudioWorkletNode,Worker,SpeechRecognition:Recognition,SpeechSynthesisUtterance:Utterance,speechSynthesis});
+    Object.assign(window,{AudioContext,AudioWorkletNode,Worker,SpeechSynthesisUtterance:Utterance,speechSynthesis});
     location.href=location.origin+location.pathname;
     navigator.mediaDevices={getUserMedia:({audio,video})=>{
       assert(audio.echoCancellation&&audio.noiseSuppression);
@@ -86,14 +80,19 @@ const h=harness({
   }
 });
 const press=id=>h.event(h.nodes.get(id),"click");
-const played=()=>h.requests.filter(x=>x.options.method==="PUT"&&new URL(x.url).pathname==="/v1/me/player/play");
-const queued=()=>h.requests.filter(x=>x.options.method==="POST"&&new URL(x.url).pathname==="/v1/me/player/queue");
-async function sayByMic(text){
+const sends=(path,method)=>h.requests.filter(x=>x.options.method===method&&new URL(x.url).pathname==="/v1/me/player/"+path);
+const played=()=>sends("play","PUT");
+const queued=()=>sends("queue","POST");
+async function sayByMic(text,{open=true,pause=false}={}){
   nextTranscript=text;
-  press("jarvisMic");
+  if(open)press("jarvisMic");
   await h.flush();
   assert.equal(h.run("jarvis.mode"),"recording");
   h.run("jarvisHandleBlock(jarvis.capture,new Float32Array(14400).fill(.09))");
+  if(pause){
+    h.run("jarvisHandleBlock(jarvis.capture,new Float32Array(57600))");
+    assert.equal(h.run("jarvis.mode"),"recording","A 1.2-second pause no longer ends the recording");
+  }
   press("jarvisCapture");
   await h.flush();
 }
@@ -102,12 +101,17 @@ async function sayByMic(text){
   assert.equal(streams.length,0,"No microphone access before an explicit action");
   assert.equal(workers.length,0,"The Whisper model is not loaded on startup");
   assert.equal(h.nodes.get("jarvisMic").hidden,false);
+  assert.equal(h.nodes.get("jarvisVoice").value,"","New users get the natural voice");
+  h.nodes.get("jarvisVoice").value="system";
+  h.event(h.nodes.get("jarvisVoice"),"change");
   await sayByMic("Spiel Stressed Out von Twenty One Pilots.");
   assert.equal(played().length,1);
   assert.equal(new URL(played()[0].url).searchParams.get("device_id"),"living-room");
   assert.deepEqual(JSON.parse(played()[0].options.body),{uris:[original.uri]});
   assert(streams[0].microphone.stopped,"The microphone stops before playback");
   assert.match(spoken[0],/Spiele Stressed Out/);
+  assert.equal(h.nodes.get("jarvisTranscript").textContent,"Spiel Stressed Out von Twenty One Pilots.");
+  assert.equal(h.nodes.get("jarvisHeard").hidden,false);
   assert(![...h.store.values()].some(value=>value.includes("Spiel Stressed Out")),"Spoken transcripts are not saved");
 
   songs.push(cover);
@@ -122,19 +126,61 @@ async function sayByMic(text){
   assert.equal(queued().length,1);
   assert.equal(new URL(queued()[0].url).searchParams.get("uri"),original.uri);
 
+  songs.push(pretty);
+  await sayByMic("Spiel.",{pause:true});
+  assert.equal(played().length,2);
+  assert.equal(h.run("jarvis.mode"),"recording","A single follow-up starts after the spoken question");
+  assert.equal(h.nodes.get("jarvisTranscript").textContent,"Spiel.","Recognized text remains visible during follow-up");
+  assert.equal(spoken.at(-1),"Welchen Song soll ich spielen?");
+  await sayByMic("Pretty Ugly von Zara Larsson.",{open:false});
+  assert.equal(played().length,3);
+  assert.deepEqual(JSON.parse(played().at(-1).options.body),{uris:[pretty.uri]});
+  assert.equal(h.nodes.get("jarvisTranscript").textContent,"Pretty Ugly von Zara Larsson.");
+
+  await sayByMic("Prititug lief von Zara Larsen.");
+  assert.equal(played().length,3);
+  assert.equal(h.nodes.get("jarvisCorrection").hidden,false);
+  h.nodes.get("jarvisCorrectionText").value="Pretty Ugly von Zara Larsson";
+  h.event(h.nodes.get("jarvisCorrection"),"submit");
+  await h.flush();
+  assert.equal(played().length,4,"A typed correction uses the same track selection");
+
+  await sayByMic("Lauter.");
+  const volume=sends("volume","PUT");
+  assert.equal(volume.length,1);
+  assert.equal(new URL(volume[0].url).searchParams.get("volume_percent"),"55");
+  await sayByMic("Stopp.");
+  assert.equal(sends("pause","PUT").length,1);
+  await sayByMic("Mach mal das nächste Lied an.");
+  assert.equal(sends("next","POST").length,1);
+  await sayByMic("Mach das vorherige Lied an.");
+  assert.equal(sends("previous","POST").length,1);
+
   const wake=h.nodes.get("jarvisWakeSetting");
   assert.equal(wake.checked,false);
   wake.checked=true;
   h.event(wake,"change");
   await h.flush();
-  const listener=recognizers.at(-1);
-  assert.equal(listener.local,true);
-  listener.hear("Hallo Jarvis spiel Stressed Out.");
-  assert.equal(listener.closed,undefined);
-  listener.hear("Jarvis.");
+  assert.equal(h.run("jarvis.wakeInput.ready"),true);
+  const trainingStream=streams.at(-1);
+  const beforeWake=workers.flatMap(worker=>worker.messages).filter(message=>message.type==="transcribe").length;
+  const tone=offset=>h.run(`{
+    const clip=Float32Array.from({length:18000},(_,i)=>.13*Math.sin(2*Math.PI*i*(190+${offset}+i*.007)/48000));
+    jarvisWakeBlock(jarvis.wakeInput,clip);
+    jarvisWakeBlock(jarvis.wakeInput,new Float32Array(24000));
+  }`);
+  for(let i=0;i<3;i++){tone(i);h.step(360)}
+  assert.equal(h.run("jarvis.profiles.length"),3);
+  const stored=JSON.parse(h.store.get("spotdeck.jarvis.wakeProfiles"));
+  assert(stored.every(({duration,values})=>duration<2&&values.length===336),"Enrollment retains compact features only");
+  tone(850);
+  assert.equal(h.run("jarvis.mode"),"idle","An unrelated sound does not open the command microphone");
+  tone(1);
   await h.flush();
-  assert.equal(listener.closed,true);
+  assert.equal(trainingStream.microphone.stopped,true);
+  assert.equal(workers.flatMap(worker=>worker.messages).filter(message=>message.type==="transcribe").length,beforeWake,"Wake detection uses no Whisper inference over background speech");
   assert.equal(h.run("jarvis.mode"),"recording");
+  assert.equal(h.nodes.get("jarvisTranscript").textContent,"Jarvis");
   const wakingStream=streams.at(-1);
   h.document.visibilityState="hidden";
   h.event(h.document,"visibilitychange");
@@ -167,5 +213,5 @@ async function sayByMic(text){
   assert.equal(posted[1].length,276);
   assert.equal(posted[1][0],.25);
   assert.equal(posted[2],"flushed");
-  console.log("PASS opt-in microphone, local worker transport, Spotify play and queue, confirmation, local speech and wake cleanup.");
+  console.log("PASS opt-in microphone, two-turn requests, transcripts and corrections, Spotify controls, local speech and trained wake cleanup.");
 })().catch(error=>{console.error(error);process.exitCode=1});
