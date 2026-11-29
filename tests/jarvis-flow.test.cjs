@@ -187,22 +187,35 @@ async function sayByMic(text,{open=true,pause=false,alternate=""}={}){
   assert.equal(h.run("jarvis.wakeInput.ready"),true);
   const trainingStream=streams.at(-1);
   const beforeWake=workers.flatMap(worker=>worker.messages).filter(message=>message.type==="transcribe").length;
-  const tone=offset=>h.run(`{
-    const clip=Float32Array.from({length:18000},(_,i)=>.13*Math.sin(2*Math.PI*i*(190+${offset}+i*.007)/48000));
-    jarvisWakeBlock(jarvis.wakeInput,clip);
-    jarvisWakeBlock(jarvis.wakeInput,new Float32Array(24000));
+  press("settingsBtn");
+  const tone=(offset,gain=.13,noise=0,sampleCount=55296)=>h.run(`{
+    const input=jarvis.wakeInput;
+    let seed=17;
+    const clip=Float32Array.from({length:${sampleCount}},(_,i)=>{
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      const t=i-10240;
+      const wave=t>=0&&t<18000?${gain}*Math.sin(2*Math.PI*t*(190+${offset}+t*.007)/48000):0;
+      return wave+${noise}*(seed/2**31-1);
+    });
+    for(let i=0;i<clip.length;i+=1024)jarvisWakeBlock(input,clip.slice(i,i+1024));
   }`);
-  for(const offset of [0,220,2]){tone(offset);h.step(360)}
+  for(const offset of [0,220,2])tone(offset);
   assert.equal(h.run("jarvis.profiles.length"),3);
+  assert.match(h.nodes.get("jarvisWakeStatus").textContent,/noch einmal.*testen/);
   const stored=JSON.parse(h.store.get("spotdeck.jarvis.wakeProfiles"));
   assert(stored.every(({duration,values})=>duration<2&&values.length===336),"Enrollment retains compact features only");
+  tone(0,0,.025,96256);
+  assert.equal(h.run("jarvis.wakeInput.heard"),false,"Steady background noise does not keep the listener stuck in an utterance");
   tone(850);
   assert.equal(h.run("jarvis.mode"),"idle","An unrelated sound does not open the command microphone");
-  tone(1);
+  assert.match(h.nodes.get("jarvisWakeStatus").textContent,/passte noch nicht/);
+  assert.equal(h.nodes.get("settings").classList.contains("open"),true);
+  tone(1,.009);
   await h.flush();
   assert.equal(trainingStream.microphone.stopped,true);
   assert.equal(workers.flatMap(worker=>worker.messages).filter(message=>message.type==="transcribe").length,beforeWake,"Wake detection uses no Whisper inference over background speech");
   assert.equal(h.run("jarvis.mode"),"recording");
+  assert.equal(h.nodes.get("settings").classList.contains("open"),false,"A recognized wake word reveals the active voice panel even when settings were open");
   assert.equal(h.nodes.get("jarvisTranscript").textContent,"Jarvis");
   const wakingStream=streams.at(-1);
   h.document.visibilityState="hidden";
