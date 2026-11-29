@@ -1001,7 +1001,17 @@
     .app:not([data-season="winter"]) .winter-controls{display:none}
     @media(prefers-reduced-transparency:reduce){.app[data-season="winter"]{--glass:#192a43fa;--glass-clear:#293c55fa;--glass2:#122138fb}}
 
-    #viceAmbient,#viceStory{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+    #eveningBackdrop,#eveningRain,#viceAmbient,#viceStory{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+    #eveningBackdrop{z-index:-1}
+    .app[data-season="evening"]{--bg:#0e1727;--accent:#edc6a1;--glass:#172235d9;--glass-clear:#a6b5dc1a;--glass2:#121a28fa;--glass-edge:#b6c1df42}
+    .app[data-season="evening"] :is(.bg,.shade){visibility:hidden}
+    .app[data-season="evening"] .tint{background:linear-gradient(158deg,#141f33,#0e1727 48%,#181b2c 76%,#0c1420)}
+    .app[data-season="evening"] .controls{background:#151e2eea;border-color:#acb9d630;box-shadow:0 6px 26px #080d175e}
+    .app[data-season="evening"] .ctrl.primary{background:#edc6a1;color:#201a24}
+    .app[data-season="evening"] :is(#barInner,#partyProgressFill){background:#d9b292}
+    .app[data-season="evening"] .vibe-face .face-orb{opacity:.36;transform:none;background:radial-gradient(ellipse,#b2c1e118,transparent 70%)}
+    .app[data-season="evening"] .vibe-face .face-easteregg{visibility:hidden}
+    .app:not([data-season="evening"]) .evening-controls{display:none}
     .vice-controls{display:none}.app[data-season="vice"] .vice-controls{display:block}
     .app[data-season="vice"]{--bg:#171429;--vice-pink:#ff83b8;--vice-mint:#79e2d5;--vice-gold:#ffc997;--glass:rgba(33,22,49,.76);--glass-clear:rgba(246,189,235,.1);--glass2:rgba(22,15,37,.97);--glass-edge:#ffafd879;--accent:#ffb7d5;transition:background-color 1.6s}
     .app[data-season="vice"][data-vice-mood="night"]{--bg:#080e20;--vice-pink:#f17ee1;--vice-mint:#6fe4f0;--vice-gold:#e9b2f1;--glass:rgba(16,17,39,.78)}
@@ -1039,6 +1049,8 @@
   <div class="tint"></div>
   <div class="shade"></div>
   <canvas id="christmasVillage" aria-hidden="true" hidden></canvas>
+  <canvas id="eveningBackdrop" aria-hidden="true" hidden width="1" height="1"></canvas>
+  <canvas id="eveningRain" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="festiveAmbient" aria-hidden="true" hidden></canvas>
   <canvas id="festiveStory" aria-hidden="true" hidden></canvas><canvas id="viceAmbient" aria-hidden="true" hidden></canvas><canvas id="viceStory" aria-hidden="true" hidden></canvas>
   <div id="sceneSafeArea" aria-hidden="true"></div>
@@ -1270,12 +1282,13 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.11.27.1" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.11.29.1" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
         <h3 id="partyTitle">Party &amp; Jahreszeiten</h3>
-        <label class="label" for="seasonSetting">Theme</label><select class="setting-field" id="seasonSetting"><option value="winter">Weihnachten &amp; Winter</option><option value="halloween">Halloween</option><option value="off">Standard</option><option value="vice">Vice Nights · GTA-inspiriert</option></select>
+        <label class="label" for="seasonSetting">Theme</label><select class="setting-field" id="seasonSetting"><option value="winter">Weihnachten &amp; Winter</option><option value="halloween">Halloween</option><option value="off">Standard</option><option value="vice">Vice Nights · GTA-inspiriert</option><option value="evening">Abendlicht</option></select>
+        <p class="setting-note evening-controls">Sanftes Wippen und keine Überraschungsszenen. Über „Ambient-Hintergrund“ kannst du Regen und Lichtreflexe ausblenden.</p>
         <input type="checkbox" id="halloweenSetting" hidden aria-hidden="true" tabindex="-1">
         <div class="winter-controls"><label class="label" for="winterCycleMode">Winter-Auswahl</label><select class="setting-field" id="winterCycleMode"><option value="manual">Manuell</option><option value="auto">Auto · alle fünf Minuten</option></select><p class="setting-note" id="winterCycleStatus"></p><label class="setting-row"><span>Harry-Potter-Zauber</span><input type="checkbox" id="magicModeSetting"></label><p class="setting-note">Ohne Haken bleiben Lichterkette und Kugeln. Mit Haken kommen schwebende Kerzen und Zauberszenen dazu. Im Auto-Modus wechseln Weihnachten und Zauberwelt etwa alle fünf Minuten nach der laufenden Szene; in den letzten 45 Sekunden eines Lieds erst am Songende.</p><label class="label" for="winterPreviewChoice">Winterszene auswählen</label><select class="setting-field" id="winterPreviewChoice"><option value="random">Überraschung</option></select><details class="advanced-settings"><summary>26 Winter- und Zauberideen anpassen</summary><div id="festiveFeatureList" class="festive-list"></div></details><button type="button" class="setting-action glass glass-clear" id="clearDecorations">Geschenke und Deko aufräumen</button><p class="setting-note">Der Schnee bleibt eine dünne Schicht; Überschuss schmilzt. Schnee sammelt sich am Boden und auf dem Smiley. Mit Maus oder Finger kannst du die Bodenhaufen verschieben. Bei reduzierter Bewegung bleibt der Schnee ruhig.</p><div class="winter-actions"><button type="button" class="setting-action glass glass-clear" id="previewWinter">Winterszene zeigen</button><button type="button" class="setting-action glass glass-clear" id="clearSnow">Schnee räumen</button>
           <button class="setting-action glass glass-clear" id="previewShovel">Schneehaufen &amp; Kind zeigen</button></div></div>
@@ -1322,7 +1335,7 @@
           <div class="setting-row"><button class="setting-action glass glass-clear" id="tapTempo">Im Takt tippen</button><button class="setting-action glass glass-clear" id="autoTempo">Zurück auf automatisch</button></div>
           <div class="setting-grid">
             <div><label class="label" for="manualBpm">Tempo selbst festlegen (BPM)</label><input class="setting-field" id="manualBpm" type="number" min="30" max="400" step="0.1" placeholder="Automatisch"></div>
-            <div><label class="label" for="tempoFactor">Tanzgeschwindigkeit</label><select class="setting-field" id="tempoFactor"><option value="0.5">Halb so schnell</option><option value="1">Normal</option><option value="2">Doppelt so schnell</option></select></div>
+            <div><label class="label" for="tempoFactor">Tanzgeschwindigkeit</label><select class="setting-field" id="tempoFactor"><option value="auto">Automatisch</option><option value="original">Originaltempo</option><option value="0.5">Halbes Tempo</option><option value="2">Doppeltes Tempo</option></select></div>
           </div>
           <h4>Falls Bewegung oder Text zu früh kommen</h4>
           <div class="setting-grid">
@@ -1339,8 +1352,8 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.11.27.1</strong>
-        <span id="appReleaseDate">Stand: 27.11.2026</span>
+        <strong id="appVersion">Version 2026.11.29.1</strong>
+        <span id="appReleaseDate">Stand: 29.11.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
     </div>
@@ -2023,7 +2036,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.11.27.1","releasedAt":"2026-11-27","sourceId":"3b67563368561959356cdad1f88423d6398fc61b65f16dce2cd313d6b6d8472b"});
+  const APP_RELEASE = Object.freeze({"version":"2026.11.29.1","releasedAt":"2026-11-29","sourceId":"b24635d5d1c8cbeab23b66ea7c43b6aec869d4304d00a5e9d09bcca8c12225cd"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -2162,15 +2175,15 @@ THE SOFTWARE.
   }
 
   function readFacePreferences(){
-    const defaults={articulationLanguage:"auto",motion:"system",sound:false,size:"large",transparency:"system",halloween:false,season:"winter",party:false,effects:"normal",ambient:true,surprises:true,magicMode:false,winterCycleMode:"manual",viceCycleMode:"manual",viceMood:"sunset",viceIntensity:"party",viceAction:true,viceAccessories:true,viceDisabled:[],showMode:false,homeLyrics:false,dance:"auto",manualBpm:0,beatOffset:0,lyricsOffset:0,tempoFactor:1,tempoLookup:true,performance:"auto",festiveDisabled:[]};
+    const defaults={articulationLanguage:"auto",motion:"system",sound:false,size:"large",transparency:"system",halloween:false,season:"winter",party:false,effects:"normal",ambient:true,surprises:true,magicMode:false,winterCycleMode:"manual",viceCycleMode:"manual",viceMood:"sunset",viceIntensity:"party",viceAction:true,viceAccessories:true,viceDisabled:[],showMode:false,homeLyrics:false,dance:"auto",manualBpm:0,beatOffset:0,lyricsOffset:0,tempoFactor:"auto",tempoLookup:true,performance:"auto",festiveDisabled:[]};
     try{
       const saved=JSON.parse(localStorage.getItem("spotdeck.facePreferences") || "{}");
       if(!saved||typeof saved!=="object")return defaults;
       for(const [key,choices]of Object.entries({articulationLanguage:["auto","de","en"],performance:["auto","quality","tv"],motion:["system","reduced","normal","lively"],size:["normal","large","extra"],transparency:["system","reduced"],winterCycleMode:["manual","auto"],viceCycleMode:["manual","auto"],viceMood:["sunset","night","dawn"],viceIntensity:["calm","party","action"],effects:["few","normal","many"],dance:["auto","bounce","sway","shuffle"]}))if(choices.includes(saved[key]))defaults[key]=saved[key];
       for(const key of ["sound","party","ambient","surprises","tempoLookup","magicMode","showMode","homeLyrics","viceAction","viceAccessories"])if(typeof saved[key]==="boolean")defaults[key]=saved[key];
       for(const [key,a,b]of [["manualBpm",30,400],["beatOffset",-2000,2000],["lyricsOffset",-5000,5000]])if(typeof saved[key]==="number"&&Number.isFinite(saved[key])&&saved[key]>=a&&saved[key]<=b)defaults[key]=saved[key];
-      if([.5,1,2].includes(saved.tempoFactor))defaults.tempoFactor=saved.tempoFactor;
-      if(["winter","halloween","off","vice"].includes(saved.season))defaults.season=saved.season;
+      if([.5,2,"original"].includes(saved.tempoFactor))defaults.tempoFactor=saved.tempoFactor;
+      if(["winter","halloween","off","vice","evening"].includes(saved.season))defaults.season=saved.season;
       defaults.halloween=defaults.season==="halloween";
       const festiveKeys=["aurora","lights","star","gifts","reindeer","train","elf","baubles","frost","gingerbread","tree","chimney","forest","village","globe","constellation","angel","candy","bells","unwrap","wand","levitate","spellbook","broom","candles","wizardlook"];
       if(Array.isArray(saved.festiveDisabled))defaults.festiveDisabled=[...new Set(saved.festiveDisabled.filter(key=>festiveKeys.includes(key)))];
@@ -2823,6 +2836,7 @@ THE SOFTWARE.
       timedSection("winter-snow",()=>winterSnow.tick(now));
       timedSection("christmas-world",()=>festiveWorld.tick(now));
       timedSection("vice-world",()=>viceWorld.tick(now));
+      if(eveningBackdrop.canvas.hidden===false)timedSection("evening",()=>tickEvening(now));
       observeFrame(now,performance.now()-workStart);
       if(vibeEggUntil && performance.now()>=vibeEggUntil){
         vibeFace.classList.remove("easteregg");
@@ -3351,7 +3365,7 @@ THE SOFTWARE.
       vibeSceneWord=-1;
       if(syncedLyrics[idx]?.refrain)queueEffect({kind:"emotion",name:"party",key:"chorus",priority:1,cooldown:35000,ttl:1000});
     }
-    const token=vibeSpeechPlan.find(word=>positionMs>=word.start && positionMs<word.end);
+    const token=activeSeason()==="evening"?null:vibeSpeechPlan.find(word=>positionMs>=word.start && positionMs<word.end);
     if(token){
       const eligible=token.timing==="word"?positionMs>=token.start:positionMs>=token.start+Math.min(120,(token.end-token.start)*.35);
       if(eligible&&token.index!==vibeSceneWord){
@@ -3641,6 +3655,10 @@ THE SOFTWARE.
   }
 
   function registerVibeTap(){
+    if(activeSeason()==="evening"){
+      startVibeExpression("dreamy",1400);
+      return;
+    }
     const now=performance.now();
     if(now<vibeEggCooldown) return;
     if(vibeEggTaps.length && now-vibeEggTaps[vibeEggTaps.length-1]>650) vibeEggTaps=[];
@@ -3724,7 +3742,7 @@ THE SOFTWARE.
       vibeExpression="";
       delete vibeFace.dataset.expression;
     }
-    if(!vibeExpression && now>=vibeNextExpression){
+    if(!vibeExpression && now>=vibeNextExpression && activeSeason()!=="evening"){
       const gestures=playing ? ["sideLeft","sideRight","wink","grin","skeptic","surprise","laugh","thinking","proud","curious","crossEyed","dreamy"] : ["sleepy","sideLeft","sideRight","wink","thinking","yawn","dreamy","shy","curious","crossEyed"];
       startVibeExpression(gestures[Math.floor(Math.random()*gestures.length)],2800+Math.random()*1000);
     }
@@ -3780,12 +3798,19 @@ THE SOFTWARE.
     const now=performance.now();
     const dt=Math.min(50,Math.max(8,now-vibeMotionLast));
     vibeMotionLast=now;
+    const evening=activeSeason()==="evening";
     const playing=!!playback?.is_playing || (effects.active && ["skeleton","pumpkin"].includes(effects.active.name));
     updateVibeExpression(now,dt,!!playing);
     const singing=playing && vibeSpeech.long;
     let targetX=0, targetY=0, targetRotate=0, targetScaleX=1, targetScaleY=1;
 
-    if(playing){
+    if(evening){
+      const phase=playing?beatEngine.state(now).beats*Math.PI/2:now/2700;
+      targetX=1.45*Math.sin(phase);
+      targetY=-.8*Math.sin(phase)**2;
+      targetRotate=.42*Math.sin(phase-.5);
+      setFaceProperty("--beat-eye","1");
+    }else if(playing){
       const rhythm=beatEngine.state(now),beatPosition=rhythm.beats,phase=rhythm.phase;
       const energy=ownPlayback.active||liveBeat.active&&rhythm.measured?rhythm.energy:clamp(.45+.10*Math.sin(now/17000),.2,.7);
       vibeEnergy+=(energy-vibeEnergy)*.08;
@@ -3817,12 +3842,12 @@ THE SOFTWARE.
       targetScaleY=1-Math.sin(now/1450)*.003;
     }
 
-    const ease=1-Math.exp(-dt/(playing?82:180));
-    const level=motionLevel();
-    if(playing && level>0 && now>=vibeNextStumble && !vibeExpression && now>=vibeEggUntil){
+    const ease=1-Math.exp(-dt/(evening?175:playing?82:180));
+    const level=evening?Math.min(1,motionLevel()):motionLevel();
+    if(!evening && playing && level>0 && now>=vibeNextStumble && !vibeExpression && now>=vibeEggUntil){
       vibeStumbleStart=now;vibeNextStumble=now+55000+Math.random()*60000;
     }
-    const stumbleAge=now-vibeStumbleStart;
+    const stumbleAge=evening?Infinity:now-vibeStumbleStart;
     if(stumbleAge>=0 && stumbleAge<1900){
       const slip=Math.sin(stumbleAge/190)*Math.exp(-stumbleAge/550);
       targetRotate+=slip*8;targetX+=slip*5;
@@ -3837,7 +3862,8 @@ THE SOFTWARE.
     }
     const winterPose=effects.active?.kind==="vice"?viceWorld.facePose(effects.active,now):winterMotion(now);targetX+=winterPose.x;targetY+=winterPose.y||0;targetRotate+=winterPose.rotate;
     targetRotate+=vibeExpressionPose.tilt;
-    targetX*=level*faceMotionScale;targetY*=level*faceMotionScale;targetRotate*=level;
+    const motionScale=evening?Math.min(1.6,faceMotionScale):faceMotionScale;
+    targetX*=level*motionScale;targetY*=level*motionScale;targetRotate*=level;
     targetScaleX=1+(targetScaleX-1)*level;targetScaleY=1+(targetScaleY-1)*level;
     vibeMotion.x+=(targetX-vibeMotion.x)*ease;
     vibeMotion.y+=(targetY-vibeMotion.y)*ease;
@@ -3917,7 +3943,7 @@ THE SOFTWARE.
   class BeatEngine{
     constructor(){this.reset()}
     reset(kind="free"){
-      this.kind=kind;this.bpm=null;this.source="none";this.confidence=0;this.offset=0;this.factor=1;
+      this.kind=kind;this.bpm=null;this.source="none";this.confidence=0;this.offset=0;this.factor="auto";
       this.position=0;this.anchorAt=performance.now();this.running=false;this.correction=0;this.taps=[];this.onsets=[];this.energy=.3;this.phaseOrigin=0;this.beatMap=null;this.phaseKnown=false;this.catalogResult=null;
     }
     positionAt(now=performance.now()){
@@ -3942,12 +3968,20 @@ THE SOFTWARE.
       this.setTempo(result.record.bpm,this.phaseKnown?"catalog-grid":"catalog-tempo",clamp(result.match?.score||.8,0,.95));
       this.catalogResult=result;this.phaseOrigin=0;return true;
     }
+    danceFactor(){
+      if(this.factor==="auto"){
+        // Tempo-only providers can count subdivisions. Beat maps already specify the pulse.
+        return this.source==="catalog-tempo"&&this.bpm>160?.5:1;
+      }
+      return this.factor==="original"?1:this.factor;
+    }
     danceBpm(){
       let bpm=this.bpm || 96;
-      if(["live","catalog"].includes(this.kind)&&this.bpm)return bpm*this.factor;
+      const factor=this.danceFactor();
+      if(this.factor==="original"||(["live","catalog"].includes(this.kind)&&this.bpm))return bpm*factor;
       while(bpm<80)bpm*=2;
       while(bpm>160)bpm/=2;
-      return bpm*this.factor;
+      return bpm*factor;
     }
     state(now=performance.now()){
       if(this.kind==="catalog"&&this.beatMap?.length){
@@ -3955,7 +3989,8 @@ THE SOFTWARE.
         let low=0,high=map.length-1;
         while(low<=high){const mid=(low+high)>>1;if(map[mid]<=position)low=mid+1;else high=mid-1}
         const index=clamp(high,0,map.length-2),interval=map[index+1]-map[index];
-        const beats=(index+(position-map[index])/interval)*this.factor,period=interval/this.factor;
+        const factor=this.danceFactor();
+        const beats=(index+(position-map[index])/interval)*factor,period=interval/factor;
         return {period,beats,phase:((beats%1)+1)%1,measured:true,phaseKnown:position>=map[0]&&position<=map.at(-1),energy:this.energy};
       }
       const period=60000/this.danceBpm();
@@ -4112,7 +4147,7 @@ THE SOFTWARE.
   const partyPresentation={value:0,from:0,target:0,start:0};
   let partyWakeKey=null;
   const effects={queue:[],active:null,hiddenAt:null,viceDueSince:null,surprisesEnabled:null,nextAt:performance.now()+60000,last:new Map(),lastKind:"",lastWordKey:""};
-  function activeSeason(){return facePreferences.halloween?"halloween":["winter","vice"].includes(facePreferences.season)?facePreferences.season:"off"}
+  function activeSeason(){return facePreferences.halloween?"halloween":["winter","vice","evening"].includes(facePreferences.season)?facePreferences.season:"off"}
   const winterLayer=$("winterLayer"),winterSnowCanvas=$("winterSnow"),winterCap=$("winterSnowCap");
   const winterKinds=["sleigh","hat","scarf","freeze","snowman","shake"];
   const winterVisuals={
@@ -5606,9 +5641,194 @@ THE SOFTWARE.
   }
   const festiveWorld=new FestiveWorld($("festiveAmbient"),$("festiveStory"),$("christmasVillage"));
   runtime.festiveWorld=festiveWorld;
+  // Abendlicht shares the animation clock and rasterizes the static layer only on resize.
+  // BEGIN QUIET EVENING
+  const QuietEvening = (() => {
+    const lights = [
+      {x:.026,y:.69,r:1.08,color:[216,144,83]},
+      {x:.110,y:.79,r:.57,color:[192,115,91]},
+      {x:.181,y:.71,r:.32,color:[222,171,111]},
+      {x:.220,y:.85,r:.38,color:[165,169,215]},
+      {x:.812,y:.85,r:.42,color:[162,137,198]},
+      {x:.886,y:.74,r:.36,color:[157,185,227]},
+      {x:.941,y:.67,r:.71,color:[222,150,87]},
+      {x:.983,y:.80,r:.61,color:[207,137,101]}
+    ];
+    const clamp01 = value => Math.min(1, Math.max(0, value));
+    const rgba = (color, opacity) => `rgba(${color.join(",")},${opacity})`;
+    function random(seed) {
+      let bits = Math.imul((seed+1) ^ ((seed+1) >>> 16), 0x7feb352d);
+      bits = Math.imul(bits ^ (bits >>> 15), 0x846ca68b);
+      return ((bits ^ (bits >>> 16)) >>> 0) / 4294967296;
+    }
+
+    function tint(ctx, x, y, rx, ry, color, strength) {
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(rx,ry);
+      if (ctx.createRadialGradient) {
+        const halo = ctx.createRadialGradient(0,0,0,0,0,1);
+        halo.addColorStop(0, rgba(color,strength));
+        halo.addColorStop(.35, rgba(color,strength*.56));
+        halo.addColorStop(.72, rgba(color,strength*.14));
+        halo.addColorStop(1, rgba(color,0));
+        ctx.beginPath();
+        ctx.arc(0,0,1,0,Math.PI*2);
+        ctx.fillStyle = halo;
+        ctx.fill();
+      } else {
+        for (const radius of [1,.76,.50,.26]) {
+          ctx.beginPath();
+          ctx.arc(0,0,radius,0,Math.PI*2);
+          ctx.fillStyle = rgba(color,strength*.2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawBackdrop(ctx, {width, height, lowPower = false}) {
+      if (!ctx || !(width > 0 && height > 0)) return;
+      const unit = Math.max(1, Math.min(width, height));
+      ctx.save();
+      const glass = ctx.createLinearGradient(0,0,width*.14,height);
+      glass.addColorStop(0,"#141f33");
+      glass.addColorStop(.45,"#0e1727");
+      glass.addColorStop(.72,"#171b2c");
+      glass.addColorStop(1,"#0c1420");
+      ctx.fillStyle = glass;
+      ctx.fillRect(0,0,width,height);
+
+      tint(ctx,width*.02,height*.59,unit*.75,unit*.77,[124,78,57],.32);
+      tint(ctx,width*.99,height*.34,unit*.67,unit*.93,[70,104,156],.29);
+      tint(ctx,width*.58,height*.99,unit*.69,unit*.37,[95,91,129],.16);
+
+      const portrait = width / height < .85;
+      const radius = Math.min(36,unit*.063);
+      for (let i=0; i<lights.length; i++) {
+        const light = lights[i];
+        if ((portrait || lowPower) && i % 3 === 2) continue;
+        const x = light.x * width;
+        const y = light.y * height;
+        const r = radius * light.r;
+        const intensity = i === 0 || i === 6 ? .45 : .26;
+        tint(ctx,x,y,r*2.4,r*2.1,light.color,intensity*.37);
+        tint(ctx,x,y,r,r*.84,light.color,intensity);
+        tint(ctx,x+1,y+r+unit*.042,r*.70,Math.max(1,unit*.099),light.color,intensity*.28);
+        if (!lowPower) tint(ctx,x+r*.31,y+r*.20,r*.41,r*.32,light.color,intensity*.25);
+      }
+      const lowerShade = ctx.createLinearGradient(0,height*.65,0,height);
+      lowerShade.addColorStop(0,"#0a101e00");
+      lowerShade.addColorStop(1,"#090e19a8");
+      ctx.fillStyle = lowerShade;
+      ctx.fillRect(0,height*.65,width,height*.35);
+      ctx.restore();
+    }
+
+    function rainOpacity(x, top, bottom, width, obstacles) {
+      let opacity = 1;
+      for (const box of obstacles) {
+        if (!box || ![box.left,box.top,box.right,box.bottom].every(Number.isFinite)) continue;
+        const dx = Math.max(box.left-x-4,x-box.right-4,0);
+        const dy = Math.max(box.top-bottom-5,top-box.bottom-5,0);
+        opacity = Math.min(opacity, clamp01(Math.hypot(dx,dy)/21));
+        if (opacity === 0) break;
+      }
+      return opacity * (.65 + .35 * clamp01(Math.abs(x-width*.5)/(width*.48)));
+    }
+
+    function drawRain(ctx, {width, height, now = 0, reduced = false, lowPower = false, obstacles = []}) {
+      if (!ctx || !(width > 0 && height > 0)) return;
+      ctx.clearRect(0,0,width,height);
+      if (reduced) return;
+      const compact = width < 540 || height < 410;
+      const count = compact || lowPower ? 18 : 30;
+      const time = Math.max(0, Number.isFinite(now) ? now : 0) / 1000;
+      ctx.save();
+      ctx.lineCap = "round";
+      for (let i=0; i<count; i++) {
+        const seed = i * 17;
+        const side = i % 2;
+        const distance = .018 + random(seed+3) * (compact ? .21 : .30);
+        const x = (side ? 1-distance : distance) * width;
+        const length = 5 + random(seed+6) * (compact ? 8 : 14);
+        const cycle = 16 + random(seed+8) * 19;
+        const phase = (time/cycle + random(seed+11)) % 1;
+        const top = phase*height - length;
+        const bottom = top + length;
+        if (bottom <= 0 || top >= height) continue;
+        const fade = Math.sin(phase * Math.PI);
+        const opacity = (.08 + random(seed+14)*.11) * fade * rainOpacity(x,top,bottom,width,obstacles);
+        if (opacity < .015) continue;
+        const color = side ? [167,196,231] : [191,174,176];
+        ctx.lineWidth = i % 5 === 0 ? 1.15 : .75;
+        ctx.strokeStyle = rgba(color,opacity*.56);
+        ctx.beginPath();
+        ctx.moveTo(x-.6,top);
+        ctx.quadraticCurveTo(x-.7,top+length*.36,x,bottom-length*.28);
+        ctx.stroke();
+        ctx.strokeStyle = rgba(color,opacity);
+        ctx.beginPath();
+        ctx.moveTo(x,bottom-length*.28);
+        ctx.lineTo(x+.34,bottom);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    return {drawBackdrop, drawRain};
+  })();
+  // END QUIET EVENING
+  const eveningBackdrop={canvas:$("eveningBackdrop"),key:""};
+  const eveningRain={canvas:$("eveningRain"),key:"",ctx:null,last:-Infinity,obstacles:[]};
+  const eveningObstacles=[vibeFace,$("homeLyrics"),...[".art-wrap",".meta",".timeline",".controls",".mini-actions"].map(selector=>document.querySelector(selector))].filter(Boolean);
+  function releaseEveningLayer(layer){
+    layer.canvas.hidden=true;
+    if(!layer.key)return;
+    layer.canvas.width=1;
+    layer.canvas.height=1;
+    layer.key="";
+  }
+  function configureEvening(){
+    if(activeSeason()==="evening"&&facePreferences.ambient){
+      eveningBackdrop.canvas.hidden=false;
+      sceneViewport.dirty=true;
+    }else{
+      releaseEveningLayer(eveningBackdrop);
+      releaseEveningLayer(eveningRain);
+    }
+  }
+  function fitEveningLayer(layer,width,height,maxRatio,pixelBudget){
+    const ratio=Math.min(window.devicePixelRatio||1,maxRatio,Math.sqrt(pixelBudget/(width*height)));
+    layer.canvas.width=Math.max(1,Math.round(width*ratio));
+    layer.canvas.height=Math.max(1,Math.round(height*ratio));
+    const ctx=layer.canvas.getContext("2d");
+    ctx?.setTransform(layer.canvas.width/width,0,0,layer.canvas.height/height,0,0);
+    return ctx;
+  }
+  function tickEvening(now){
+    const width=window.innerWidth,height=window.innerHeight;
+    if(width<1||height<1)return;
+    const lowPower=effectivePerformance()==="tv";
+    const key=`${width}:${height}:${window.devicePixelRatio||1}:${lowPower}`;
+    const size={width,height,lowPower};
+    if(eveningBackdrop.key!==key){
+      eveningBackdrop.key=key;
+      QuietEvening.drawBackdrop(fitEveningLayer(eveningBackdrop,width,height,lowPower?1:2,2400000),size);
+    }
+    if(!motionLevel()){releaseEveningLayer(eveningRain);return}
+    const resized=eveningRain.key!==key;
+    if(!resized&&now-eveningRain.last<(lowPower?100:66))return;
+    eveningRain.canvas.hidden=false;
+    if(resized)eveningRain.ctx=fitEveningLayer(eveningRain,width,height,lowPower?1:1.25,420000);
+    eveningRain.key=key;
+    eveningRain.last=now;
+    QuietEvening.drawRain(eveningRain.ctx,{...size,now,obstacles:eveningRain.obstacles});
+  }
   function refreshSceneGeometry(){
     sceneViewport.measure();festiveWorld.measureCover();runtime.viceWorld?.measureCover();winterSnow.geometryDirty=true;winterSnow.measure();faceScene.style.setProperty("--scene-flight",Math.min(190,(vibeFace.offsetWidth||200)*.65)+"px");
     const v=sceneViewport,face=vibeFace.getBoundingClientRect();
+    if(!eveningBackdrop.canvas.hidden)eveningRain.obstacles=eveningObstacles.map(node=>node.getBoundingClientRect()).filter(rect=>rect.width&&rect.height);
     const fitted=[...Array.from(winterLayer.children,prop=>[winterLayer,prop]),...Array.from(halloweenLayer.children,prop=>[halloweenLayer,prop]),...Array.from($("viceLayer").children,prop=>[$("viceLayer"),prop]),[faceScene,faceScene],[$("faceEasteregg"),$("faceEasteregg")]];
     for(const [layer,prop]of fitted){
       prop.style.setProperty("--decor-fit-x","0px");prop.style.setProperty("--decor-fit-y","0px");prop.style.setProperty("--decor-fit-scale","1");
@@ -5956,6 +6176,13 @@ THE SOFTWARE.
     const seasonChanged=app.dataset.season!==activeSeason(),autoEnabled=facePreferences.surprises&&effects.surprisesEnabled===false;
     if(seasonChanged){effects.queue=[];themeCycle.last=null;festiveWorld.previewUntil=0;viceWorld.previewUntil=0;viceWorld.autoCount=0}
     app.dataset.season=activeSeason();$("seasonSetting").value=activeSeason();
+    configureEvening();
+    if(seasonChanged&&activeSeason()==="evening"){
+      resetVibeLyrics();
+      if(vibeSingleTapTimer)clearTimeout(vibeSingleTapTimer);
+      vibeSingleTapTimer=null;vibeEggTaps=[];vibeEggUntil=0;vibeStumbleStart=-Infinity;
+      vibeFace.classList.remove("easteregg");
+    }
     winterSnow.configure();festiveWorld.configure();runtime.viceWorld?.configure();syncMagicModeControls();syncNewThemeControls();updateHomeLyrics();
     app.dataset.halloween=String(facePreferences.halloween);app.dataset.party=String(facePreferences.party||facePreferences.showMode);app.dataset.showMode=String(facePreferences.showMode);app.dataset.homeLyrics=String(facePreferences.homeLyrics);
     app.dataset.ambient=String(facePreferences.ambient);app.dataset.dance=facePreferences.dance;
@@ -5984,7 +6211,7 @@ THE SOFTWARE.
     renderTempoStatus();
     const active=ownPlayback.active||liveBeat.active||beatEngine.kind==="catalog";
     const source=active?sources[beatEngine.source]:syncedLyrics.length?"Freier Tanz · Mitsingen nach Lyrics":"Freie Animation · ohne Beatdaten";
-    const bpm=active&&beatEngine.bpm?`${beatEngine.bpm.toFixed(1)} BPM${beatEngine.beatMap?" · Puls nach Archiv-Zeitmarken":` · Tanz ${beatEngine.danceBpm().toFixed(1)} BPM`}`:"Kein Tempo verfügbar";
+    const bpm=active&&beatEngine.bpm?`${beatEngine.bpm.toFixed(1)} BPM Quelle · Smiley ${beatEngine.danceBpm().toFixed(1)} BPM${beatEngine.beatMap?" · nach Archiv-Zeitmarken":""}`:"Kein Tempo verfügbar";
     const quality=(ownPlayback.active||liveBeat.active)&&beatEngine.bpm?` · Konfidenz ${Math.round(beatEngine.confidence*100)} % (keine Genauigkeitsgarantie)`:"";
     const message=`${bpm}. ${source}${quality}. Beatversatz ${Math.round(beatEngine.offset)} ms; Lyricsversatz ${ownPlayback.active?facePreferences.lyricsOffset:0} ms. ${ownPlayback.active||syncedLyrics.length?lyricsTimingLabel():"Emotionen und Überraschungen bleiben eigenständig aktiv."}`;
     if(beatDiagnostic.textContent!==message)beatDiagnostic.textContent=message;
@@ -6091,6 +6318,7 @@ THE SOFTWARE.
     return vibeThemes.find(theme=>(theme.key!=="halloween"||facePreferences.halloween)&&(theme.key!=="christmas"||activeSeason()==="winter")&&variants.some(value=>theme.words.test(value)));
   }
   function queueEffect(event){
+    if(activeSeason()==="evening")return false;
     const now=performance.now();
     if(event.kind==="halloween"&&!facePreferences.halloween)return false;
     if(event.kind==="winter"&&activeSeason()!=="winter")return false;
@@ -6124,6 +6352,7 @@ THE SOFTWARE.
     effects.nextAt=now+duration+sceneGap();return true;
   }
   function tickEffects(now){
+    if(activeSeason()==="evening")return;
     effects.queue=effects.queue.filter(event=>event.expires>now);
     if(now<vibeEggUntil){if(effects.active)clearHalloween();return}
     if(activeSeason()==="vice"&&facePreferences.surprises&&!effects.active&&now>=effects.nextAt){
@@ -6329,7 +6558,12 @@ THE SOFTWARE.
   manualBpm.addEventListener("change",()=>{facePreferences.manualBpm=numberIn(manualBpm.value,30,400,0);if(!manualBpm.value)facePreferences.manualBpm=0;if(facePreferences.manualBpm){beatEngine.setTempo(facePreferences.manualBpm,"manual");if(!ownPlayback.active&&!liveBeat.active)applyCatalogTempo()}else{beatEngine.bpm=null;beatEngine.source="none";beatEngine.confidence=0;beatEngine.catalogResult=null;beatEngine.onsets=[];applyCatalogTempo()}persistPartyPreferences();renderBeatDiagnostic(true)});
   beatOffset.addEventListener("change",()=>{facePreferences.beatOffset=numberIn(beatOffset.value,-2000,2000);beatEngine.offset=facePreferences.beatOffset;persistPartyPreferences();renderBeatDiagnostic(true)});
   lyricsOffset.addEventListener("change",()=>{facePreferences.lyricsOffset=numberIn(lyricsOffset.value,-5000,5000);resetVibeLyrics();effects.queue=[];persistPartyPreferences();renderBeatDiagnostic(true)});
-  tempoFactor.addEventListener("change",()=>{facePreferences.tempoFactor=[.5,1,2].includes(Number(tempoFactor.value))?Number(tempoFactor.value):1;beatEngine.factor=facePreferences.tempoFactor;persistPartyPreferences();renderBeatDiagnostic(true)});
+  tempoFactor.addEventListener("change",()=>{
+    const value=tempoFactor.value;
+    facePreferences.tempoFactor=value==="original"?value:value==="0.5"||value==="2"?Number(value):"auto";
+    beatEngine.factor=facePreferences.tempoFactor;
+    persistPartyPreferences();renderBeatDiagnostic(true);
+  });
   ownedFile.addEventListener("change",()=>{
     stopOwnedAudio();if(ownPlayback.url)URL.revokeObjectURL(ownPlayback.url);ownPlayback.url=null;ownPlayback.file=null;ownPlayback.lyrics=[];ownPlayback.plainText="";
     ownedRights.checked=false;
@@ -6652,7 +6886,13 @@ THE SOFTWARE.
       const lookup=lookupState.tempo;state=lookup.status;
       if(["manual","tap"].includes(beatEngine.source)){state="manual";message=`${beatEngine.source==="tap"?"Getipptes":"Selbst festgelegtes"} Tempo: ${beatEngine.bpm.toFixed(1)} BPM. „Zurück auf automatisch“ übernimmt wieder die Datenbankquelle.`}
       else if(state==="searching")message="Beat-Zeitmarken und Tempo werden in freien Musikdatenbanken gesucht …";
-      else if(state==="found"&&Number.isFinite(lookup.result?.record?.bpm))message=lookup.result.phaseKnown?`Beat-Zeitmarken aus Archiv · AcousticBrainz · ${lookup.result.record.bpm.toFixed(1)} BPM. Folgen der Spotify-Songposition, auch auf anderen Geräten. Aufnahme- und Ausgabelatenz bei Bedarf mit Beatversatz anpassen.`:`${lookup.result.source}: ${lookup.result.record.bpm.toFixed(1)} BPM · Tempo übernommen, Beatposition geschätzt. Für diese Aufnahme liegen keine passenden Beat-Zeitmarken vor.`;
+      else if(state==="found"&&Number.isFinite(lookup.result?.record?.bpm)){
+        const raw=lookup.result.record.bpm;
+        const dance=beatEngine.catalogResult===lookup.result?beatEngine.danceBpm():raw;
+        const automaticHalf=beatEngine.factor==="auto"&&dance===raw/2;
+        const rates=`${lookup.result.source} · ${raw.toFixed(1)} BPM Quelle · Smiley ${dance.toFixed(1)} BPM`;
+        message=lookup.result.phaseKnown?`${rates} · Beat-Zeitmarken aus dem Archiv.`:`${rates}${automaticHalf?" (automatisch halbiert)":""} · Beatposition geschätzt.`;
+      }
       else if(state==="ambiguous")message="Die Aufnahme lässt sich nicht eindeutig zuordnen. Es wird kein vermeintlich sicheres Tempo übernommen.";
       else if(state==="missing")message="Keine verlässlichen BPM-Daten zu dieser Aufnahme gefunden. Vibe Face bewegt sich weiter frei.";
       else if(state==="limited")message="Die Datenbanksuche macht eine kurze Pause. Bitte später erneut versuchen.";

@@ -50,6 +50,10 @@ function prepareLookup(h,data){h.context.data=data;h.run('renderPlayback(data);f
   h.context.variable=catalog({beatMap:variable});h.run('gridEngine.setCatalog(variable);gridEngine.anchor(20300,false,1000,true)');
   close(h.run('gridEngine.state(1000).phase'),.5,'Variable-tempo grid interpolates between neighbouring timestamps');
   close(h.run('gridEngine.state(1000).period'),600,'Grid uses local tempo instead of global BPM');
+  h.context.fastGrid=catalog({record:record({bpm:170}),beatMap:Array.from({length:81},(_,i)=>i*350)});
+  h.run('gridEngine.factor="auto";gridEngine.setCatalog(fastGrid);gridEngine.anchor(1225,false,1000,true)');
+  close(h.run('gridEngine.state(1000).phase'),.5,'Auto keeps the phase of real fast beat timestamps');
+  close(h.run('gridEngine.state(1000).period'),350,'Auto does not divide a timestamped beat grid');
   console.log('PASS catalog pause/seek/play clocks, known versus estimated phase, local tempo and timing controls.');
 
   const archived=harness({preferences:{tempoLookup:false},fetcher:async(url,options,res)=>{
@@ -81,20 +85,35 @@ function prepareLookup(h,data){h.context.data=data;h.run('renderPlayback(data);f
   assert.equal(archived.run('beatEngine.beatMap'),null,'A track switch immediately clears the old beat map');assert.equal(archived.run('beatEngine.bpm'),null,'A new song never briefly dances to the old tempo');
   console.log('PASS full archived beat map, automatic application, recording cache and no credential transmission.');
 
-  const fallback=harness({preferences:{tempoLookup:false},fetcher:async(url,options,res)=>{
+  const fallback=harness({preferences:{tempoLookup:false,tempoFactor:1},fetcher:async(url,options,res)=>{
     if(url.includes('musicbrainz.org'))return res({recordings:[mbRecord]});
     if(url.includes('acousticbrainz.org'))return Object.assign(res(null,429),{headers:{get:name=>name==='Retry-After'?'60':null}});
     if(url.includes('api.reccobeats.com/v1/track?'))return res({content:[reccoRecord]});
-    if(url.includes(`/v1/track/${reccoId}/audio-features`))return res(featureRecord);
+    if(url.includes(`/v1/track/${reccoId}/audio-features`))return res({...featureRecord,tempo:170});
     return res(null,204);
   }});
   prepareLookup(fallback,{is_playing:true,progress_ms:10000,device:{id:'external-headphones'},item:track()});
   await settle(fallback,'findTempoMetadata(trackIdentity(playback.item),false,lookupState.tempo.controller)');
   assert.equal(fallback.run('lookupState.tempo.status'),'found','An archive provider cooldown does not block a separate provider');
-  assert.equal(fallback.run('lookupState.tempo.result.source'),'ReccoBeats');close(fallback.run('beatEngine.bpm'),123.4,'Fallback tempo applied');
+  assert.equal(fallback.run('lookupState.tempo.result.source'),'ReccoBeats');
+  assert.equal(fallback.run('beatEngine.bpm'),170,'Automatic half-time preserves ReccoBeats source BPM');
+  assert.equal(fallback.run('beatEngine.danceBpm()'),85,'The previous generic Normal setting migrates to automatic half-time');
+  close(fallback.run('beatEngine.state().period'),60000/85,'Fallback animation actually follows 85 BPM');
+  assert.match(fallback.nodes.get('tempoSummary').textContent,/170\.0 BPM Quelle · Smiley 85\.0 BPM \(automatisch halbiert\)/);
   assert.equal(fallback.run('beatEngine.state().phaseKnown'),false,'A tempo fallback stays visibly approximate');
   const reccoQuery=fallback.requests.find(r=>r.url.includes('api.reccobeats.com/v1/track?'));assert.equal(new URL(reccoQuery.url).searchParams.get('ids'),trackId,'Fallback searches the exact Spotify ID');
   assert.equal(fallback.run('beatEngine.source'),'catalog-tempo');
+  const rateSetting=fallback.nodes.get('tempoFactor');
+  rateSetting.value='original';fallback.event(rateSetting,'change');
+  assert.equal(fallback.run('beatEngine.danceBpm()'),170,'Originaltempo restores the unaltered tempo for genuinely fast music');
+  assert.equal(JSON.parse(fallback.store.get('spotdeck.facePreferences')).tempoFactor,'original','The explicit full-speed choice survives reload');
+  rateSetting.value='0.5';fallback.event(rateSetting,'change');
+  assert.equal(fallback.run('beatEngine.danceBpm()'),85,'Explicit half-time does not double-apply the automatic reduction');
+  rateSetting.value='2';fallback.event(rateSetting,'change');
+  assert.equal(fallback.run('beatEngine.danceBpm()'),340,'Explicit double-time applies to the original source');
+  rateSetting.value='auto';fallback.event(rateSetting,'change');
+  fallback.run('beatEngine.setTempo(170,"manual");applyCatalogTempo()');
+  assert.equal(fallback.run('beatEngine.danceBpm()'),170,'Auto never divides a manually entered tempo');
 
   const mismatched=harness({preferences:{tempoLookup:false},fetcher:async(url,options,res)=>{
     if(url.includes('musicbrainz.org'))return res({recordings:[]});
