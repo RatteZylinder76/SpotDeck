@@ -1030,6 +1030,7 @@
     .jarvis-heard{margin:8px 0;padding:7px 9px;border-left:2px solid #72c4d8;background:#ffffff09}
     .jarvis-heard span{color:#b1d0dd;font-size:12px;font-weight:650}
     .jarvis-panel .jarvis-heard p{margin:3px 0;overflow-wrap:anywhere}
+    .jarvis-panel .jarvis-alternative{color:#b1d0dd;font-size:12px}
     .jarvis-panel .setting-action{display:block;width:100%;margin:6px 0 0;text-align:left;white-space:normal}
     #jarvisMic[aria-pressed="true"]{background:#ffbc86;color:#261810}
     .jarvis-listener{position:fixed;z-index:43;left:max(12px,var(--safe-l));bottom:calc(var(--safe-b) + 8px);padding:4px 8px;border-radius:8px;background:#10202fee;color:#d5ecf4;font-size:11px;pointer-events:none}
@@ -1118,7 +1119,7 @@
   <section class="jarvis-panel" id="jarvisPanel" aria-labelledby="jarvisPanelTitle" hidden>
     <div class="jarvis-panel-head"><strong id="jarvisPanelTitle">Jarvis</strong><button type="button" class="close glass glass-clear" id="jarvisClose" aria-label="Sprachsteuerung schließen">×</button></div>
     <p id="jarvisStatus" role="status"></p>
-    <div class="jarvis-heard" id="jarvisHeard" aria-live="polite" hidden><span>Erkannt</span><p id="jarvisTranscript"></p></div>
+    <div class="jarvis-heard" id="jarvisHeard" aria-live="polite" hidden><span>Erkannt</span><p id="jarvisTranscript"></p><p class="jarvis-alternative" id="jarvisAlternative" hidden></p></div>
     <button type="button" class="setting-action glass glass-clear" id="jarvisCapture" hidden>Aufnahme beenden</button>
     <button type="button" class="setting-action glass glass-clear" id="jarvisRetry" hidden>Mikrofon starten</button>
     <form id="jarvisCorrection" hidden>
@@ -1329,7 +1330,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.11.29.4" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.11.29.5" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1404,9 +1405,12 @@
       <section class="party-section" aria-labelledby="jarvisSettingsTitle">
         <h3 id="jarvisSettingsTitle">Jarvis-Sprachsteuerung</h3>
         <button type="button" class="setting-action glass glass-clear" id="jarvisTalkSetting">Mit Jarvis sprechen</button>
-        <p class="setting-note" id="jarvisHelp">„Spiel Stressed Out von Twenty One Pilots.“ Beim ersten Einsatz lädt SpotDeck Whisper Tiny und die Laufzeitdateien. Die Aufnahme bleibt auf diesem Gerät.</p>
+        <p class="setting-note" id="jarvisHelp">„Spiel Stressed Out von Twenty One Pilots.“ Beim ersten Einsatz lädt SpotDeck das gewählte Modell. Die Aufnahme bleibt auf diesem Gerät.</p>
+        <label class="label" for="jarvisRecognition">Spracherkennung</label>
+        <select class="setting-field" id="jarvisRecognition"><option value="tiny">Schnell · Whisper Tiny</option><option value="small">Genauer · Whisper Small</option></select>
+        <p class="setting-note" id="jarvisRecognitionNote">Kürzere Wartezeit. Bei unsicheren englischen Songnamen prüft SpotDeck eine zweite Lesart.</p>
         <label class="setting-row"><span>Auf „Jarvis“ hören</span><input type="checkbox" id="jarvisWakeSetting"></label>
-        <p class="setting-note" id="jarvisWakeStatus" role="status">Aus. Für die lokale Aktivierung lernt SpotDeck einmal, wie du „Jarvis“ aussprichst.</p>
+        <p class="setting-note" id="jarvisWakeStatus" role="status">Aus. Für die lokale Aktivierung kannst du „Jarvis“ dreimal ganz natürlich aussprechen.</p>
         <button type="button" class="setting-action glass glass-clear" id="jarvisWakeReset">„Jarvis“ neu anlernen</button>
         <label class="label" for="jarvisVoice">Antwortstimme</label>
         <select class="setting-field" id="jarvisVoice"><option value="">Werkstattstimme</option><option value="system">Systemstimme · automatisch</option><option value="off">Stumm</option></select>
@@ -1421,7 +1425,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.11.29.4</strong>
+        <strong id="appVersion">Version 2026.11.29.5</strong>
         <span id="appReleaseDate">Stand: 29.11.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2105,7 +2109,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.11.29.4","releasedAt":"2026-11-29","sourceId":"2e68eb755d790ea61f5f33cd865f1776659c8b121c5171f3f5dead1b994ca409"});
+  const APP_RELEASE = Object.freeze({"version":"2026.11.29.5","releasedAt":"2026-11-29","sourceId":"762794431aa3a2cc92c4d7ecc52c0e3913b95cb8874f2590fef0f22ff40b6c0b"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -7951,7 +7955,7 @@ const JarvisCommands=(()=>{
       .replace(/^(?:(?:das|den)\s+)?(?:lied|song|titel|track)(?:\s+|$)/iu,"")
       .replace(/^nach\s+/iu,"").replace(/\s+bitte$/iu,"").trim();
     const quoted=target.match(/^["“”„«»](.+?)["“”„«»](?:\s+(?:von|by)\s+(.+))?$/iu);
-    const credited=quoted||target.match(/^(.+)\s+von\s+(.+)$/iu);
+    const credited=quoted||target.match(/^(.+)\s+(?:von|by|from)\s+(.+)$/iu);
     let title=unquote(credited?.[1]||target),artist=unquote(credited?.[2]||"");
     const withVersion=artist.match(/^(.+?)(?:,\s*(?:und zwar\s+)?|\s+(?:als|in (?:der|den|dem))\s+)(?:(?:die|den|das)\s+)?(.+)$/iu);
     if(withVersion&&variants.test(" "+withVersion[2])){
@@ -7970,6 +7974,7 @@ const JarvisCommands=(()=>{
     const phrase=clean(text,maxTranscript)
       .replace(/^jarvis(?=$|[\s,.:!?…–—-])[\s,.:!?…–—-]*/iu,"")
       .replace(/^(?:(?:äh+m?|uh+m?|hm+|ja|also|okay|ok|gut)\s*[,;:–—-]\s*|(?:äh+m?|uh+m?|hm+)\s+)+/iu,"")
+      .replace(/^((?:spiel|start|such|play)(?:e)?)\s*[-–—:]\s*/iu,"$1 ")
       .replace(/[.!?…]+$/u,"").trim();
     const simple=foldText(phrase).replace(/^bitte\s+|\s+bitte$/g,"");
     for(const [action,pattern] of controls)if(pattern.test(simple))return {action};
@@ -8005,42 +8010,87 @@ const JarvisCommands=(()=>{
     const artists=Array.isArray(item.artists)?item.artists.slice(0,8).map(value=>clean(value?.name,200)).filter(Boolean):[];
     if(!name||!artists.length)return null;
     const artist=artists.join(", ");
+    const album=clean(item.album?.name,180);
     const isrc=typeof item.external_ids?.isrc==="string"&&/^[A-Z]{2}[A-Z0-9]{3}\d{7}$/i.test(item.external_ids.isrc)?item.external_ids.isrc.toUpperCase():"";
+    const linkedId=typeof item.linked_from?.id==="string"&&/^[A-Za-z0-9]{22}$/u.test(item.linked_from.id)?item.linked_from.id:"";
     const durationMs=Number.isFinite(item.duration_ms)&&item.duration_ms>0?item.duration_ms:null;
-    return {id,uri:item.uri,name,artist,artists,isrc,durationMs,version:trackVersion(name)};
+    return {id,uri:item.uri,name,artist,artists,album,isrc,linkedId,durationMs,version:trackVersion(name)};
+  }
+  function pronunciationKey(value){
+    return foldText(value).replace(/sch|ch|sh/g,"x").replace(/ph/g,"f")
+      .replace(/[bp]/g,"p").replace(/[dt]/g,"t").replace(/[ckgq]/g,"k")
+      .replace(/[vz]/g,letter=>letter==="v"?"f":"s")
+      .replace(/[aeiouyh\s]/g,"").replace(/(.)\1+/g,"$1");
+  }
+  function keySimilarity(left,right){
+    // Very short keys provide too little evidence unless they are identical.
+    if(left.length<3||right.length<3)return 0;
+    return left===right?1:Math.min(left.length,right.length)<5?0:textSimilarity(left,right);
+  }
+  function artistEvidence(wanted,artist){
+    const artistKey=name=>foldText(name).replace(/\bund\b/g,"and").replace(/\btwenty one\b/g,"21");
+    const expected=artistKey(wanted),given=artistKey(artist),literal=textSimilarity(expected,given);
+    const spokenNumber=name=>name.replace(/\b([2-9]0) (?:one|won|ohne|1)\b/g,(_,decade)=>String(Number(decade)+1));
+    const firstKey=pronunciationKey(spokenNumber(expected)),secondKey=pronunciationKey(spokenNumber(given));
+    const startsTogether=!!firstKey&&firstKey[0]===secondKey[0];
+    const spoken=startsTogether?keySimilarity(firstKey,secondKey):0;
+    const parts=expected.split(" "),givenParts=given.split(" ");
+    let surname=0;
+    if(parts.length===givenParts.length&&parts.length>=2&&
+      pronunciationKey(parts.at(-1)).length>=3&&pronunciationKey(parts.at(-1))===pronunciationKey(givenParts.at(-1))){
+      const start=pronunciationKey(parts.slice(0,-1).join(" ")),otherStart=pronunciationKey(givenParts.slice(0,-1).join(" "));
+      if(Math.min(start.length,otherStart.length)>=2&&start[0]===otherStart[0]&&
+        (start.includes(otherStart)||otherStart.includes(start)||textSimilarity(parts[0],givenParts[0])>=.5))surname=.84;
+    }
+    return {literal,sound:Math.max(surname,spoken),startsTogether};
   }
   function trackScore(track,wanted,wantedArtist){
     const version=track.version;
     const title=Math.max(textSimilarity(wanted.full,version.full),textSimilarity(wanted.base,version.base));
-    if(title<.60)return null;
-    const artistKey=name=>foldText(name).replace(/\bund\b/g,"and").replace(/\btwenty one\b/g,"21");
-    const artist=wantedArtist?Math.max(...[...track.artists,track.artists.join(" and ")].map(name=>textSimilarity(artistKey(wantedArtist),artistKey(name)))):1;
-    if(artist<.66)return null;
+    const titleSound=keySimilarity(pronunciationKey(wanted.base),pronunciationKey(version.base));
+    const artistNames=[...track.artists,track.artists.join(" and ")];
+    const evidence=wantedArtist?artistNames.map(name=>artistEvidence(wantedArtist,name)):[{literal:1,sound:0}];
+    const artist=Math.max(...evidence.map(score=>score.literal)),artistSound=Math.max(...evidence.map(score=>score.sound));
+    if(artist<.8&&!evidence.some(score=>score.startsTogether))return null;
+    const recoveredTitle=title<.60&&titleSound>=.80&&title>=.25&&wantedArtist&&(artist>=.62||artistSound>=.82);
+    const recoveredArtist=artist<.66&&artist>=.38&&artistSound>=.75&&title>=.84;
+    if((title<.60&&!recoveredTitle)||(artist<.66&&!recoveredArtist))return null;
     const original=version.flags.every(flag=>flag==="original"||flag==="remaster");
     const versionMatch=wanted.flags.every(flag=>flag==="original"?original:version.flags.includes(flag));
     const descriptorScore=wanted.descriptor&&wanted.flags.length?textSimilarity(wanted.descriptor,version.descriptor):1;
     const typeScore=wanted.flags.length?Number(versionMatch):version.flags.length===0?1:original?.85:.4;
     const exact=wanted.full===version.full;
-    const score=.60*title+.24*artist+.12*typeScore+.04*descriptorScore+(exact?.06:0);
-    const reliable=title>=.86&&artist>=.85&&versionMatch&&descriptorScore>=.8&&(wanted.flags.length>0||original||exact);
+    const titleScore=recoveredTitle?Math.max(title,titleSound*.73):title;
+    const artistScore=recoveredArtist?Math.max(artist,artistSound*.87):artist;
+    const score=.60*titleScore+.24*artistScore+.12*typeScore+.04*descriptorScore+(exact?.06:0);
+    const reliable=!recoveredTitle&&!recoveredArtist&&title>=.86&&artist>=.85&&versionMatch&&descriptorScore>=.8&&(wanted.flags.length>0||original||exact);
     return {track,score,reliable};
   }
   function sameRecording(a,b){
     if(a.id===b.id)return true;
-    if(a.isrc&&b.isrc)return a.isrc===b.isrc&&a.version.label===b.version.label;
+    if(a.version.label!==b.version.label)return false;
+    if(a.linkedId===b.id||b.linkedId===a.id||a.linkedId&&a.linkedId===b.linkedId)return true;
+    if(a.isrc&&b.isrc)return a.isrc===b.isrc;
     return a.version.full===b.version.full&&foldText(a.artists[0])===foldText(b.artists[0])
       &&a.durationMs!==null&&b.durationMs!==null&&Math.abs(a.durationMs-b.durationMs)<2500;
+  }
+  function preferRecordingEvidence(track,other){
+    // A duplicate with a known ISRC can distinguish a later, identically
+    // titled recording. Keep the displayed track and enrich the evidence.
+    if(track.isrc||!other.isrc)return track;
+    return {...track,isrc:other.isrc};
   }
   function chooseTrack(command,items){
     const title=clean(command?.title,maxTitle),artist=clean(command?.artist,maxArtist);
     if(!title||!Array.isArray(items))return {match:null,choices:[]};
     const wanted=trackVersion(title);
-    const scored=items.slice(0,20).map(spotifyTrack).filter(Boolean)
+    const scored=items.slice(0,40).map(spotifyTrack).filter(Boolean)
       .map(track=>trackScore(track,wanted,artist)).filter(Boolean).sort((a,b)=>b.score-a.score);
     const candidates=[];
     for(const result of scored){
-      if(candidates.some(previous=>sameRecording(previous.track,result.track)))continue;
-      candidates.push(result);
+      const previous=candidates.find(candidate=>sameRecording(candidate.track,result.track));
+      if(previous)previous.track=preferRecordingEvidence(previous.track,result.track);
+      else candidates.push(result);
     }
     const top=candidates[0];
     if(!top)return {match:null,choices:[]};
@@ -8050,30 +8100,73 @@ const JarvisCommands=(()=>{
     const choices=candidates.slice(0,3).filter(result=>result.score>=top.score-.18).map(result=>result.track);
     return {match,choices};
   }
-  async function searchTracks(command,{signal}={}){
+  function trackQueries(command){
     const title=foldText(clean(command?.title,maxTitle)),artist=foldText(clean(command?.artist,maxArtist));
-    if(!title)return {match:null,choices:[]};
-    const wanted=trackVersion(title),base=wanted.base||title;
-    const strict=[`track:${base}`,artist&&`artist:${artist}`].filter(Boolean).join(" ");
-    const flexible=[title,artist].filter(Boolean).join(" ");
-    const queries=[strict,flexible];
-    if(artist)queries.push(`track:${base}`);
-    const found=[];
-    let result={match:null,choices:[]};
-    for(const query of new Set(queries)){
-      if(query===queries[2]&&result.choices.length)return result;
+    if(!title)return null;
+    const version=trackVersion(title),trackOnly=`track:${version.base||title}`;
+    return {
+      strict:artist?`${trackOnly} artist:${artist}`:trackOnly,
+      flexible:artist?`${title} ${artist}`:title,
+      trackOnly,artistOnly:artist?`artist:${artist}`:"",
+      specificVersion:!!version.label,
+    };
+  }
+  async function searchTracks(command,{signal,alternatives=[],getAlternatives}={}){
+    const primary=trackQueries(command),items=[],sent=new Set();
+    if(!primary)return {match:null,choices:[]};
+    const requested=trackVersion(command.title),artist=clean(command.artist,maxArtist);
+    const clearAlternatives=result=>result.choices.length>1&&result.choices.every(track=>
+      track.version.full===requested.full&&trackScore(track,requested,artist)?.reliable);
+    function checkAbort(){
       if(signal?.aborted)throw Object.assign(new Error("Suche abgebrochen."),{name:"AbortError"});
+    }
+    async function lookup(query){
+      checkAbort();
+      if(!query||sent.has(query)||sent.size>=3)return;
+      sent.add(query);
       const params=new URLSearchParams({q:query,type:"track",limit:"10"});
       const response=await api(`/search?${params}`,{signal});
       if(response.status===429)throw Object.assign(new Error("Spotify verarbeitet gerade zu viele Anfragen. Versuch es in einem Moment erneut."),{status:429});
       if(!response.ok)throw new Error("Die Spotify-Suche ist gerade nicht verfügbar.");
       const data=await response.json();
-      if(signal?.aborted)throw Object.assign(new Error("Suche abgebrochen."),{name:"AbortError"});
-      if(Array.isArray(data?.tracks?.items))found.push(...data.tracks.items.slice(0,10));
-      result=chooseTrack(command,found);
-      if(result.match)return result;
+      checkAbort();
+      if(Array.isArray(data?.tracks?.items))items.push(...data.tracks.items.slice(0,10));
     }
-    return result;
+    await lookup(primary.strict);
+    let result=chooseTrack(command,items);
+    if(result.match||clearAlternatives(result))return result;
+    const second=primary.artistOnly&&!primary.specificVersion?primary.trackOnly:primary.flexible;
+    await lookup(second);
+    result=chooseTrack(command,items);
+    if(result.match||clearAlternatives(result))return result;
+    if(typeof getAlternatives==="function"&&!(Array.isArray(alternatives)&&alternatives.length)){
+      try{const retry=await getAlternatives();if(Array.isArray(retry))alternatives=retry}
+      catch(error){if(error?.name==="AbortError")throw error}
+      checkAbort();
+    }
+    const extra=(Array.isArray(alternatives)?alternatives:[]).slice(0,3)
+      .filter(other=>!command.action||other?.action===command.action)
+      .map(other=>[other,trackQueries(other)])
+      .filter(([,queries])=>queries&&queries.strict!==primary.strict);
+    const alternate=[...extra.map(([,queries])=>queries.trackOnly),...extra.map(([,queries])=>queries.strict)].find(query=>!sent.has(query));
+    if(alternate||!result.choices.length){
+      await lookup(alternate||(!sent.has(primary.trackOnly)?primary.trackOnly:primary.artistOnly));
+    }
+    result=chooseTrack(command,items);
+    if(!alternate&&result.match)return result;
+    const known=[...rememberedTracks.values()].slice(-40);
+    const choices=[];
+    const hypotheses=[...extra.map(([other])=>other),command];
+    for(const request of hypotheses){
+      const ranked=chooseTrack(request,items).choices;
+      for(const track of [...ranked,...chooseTrack(request,known).choices]){
+        const index=choices.findIndex(previous=>sameRecording(previous,track));
+        if(index<0)choices.push(track);
+        else choices[index]=preferRecordingEvidence(choices[index],track);
+        if(choices.length===3)return {match:null,choices};
+      }
+    }
+    return {match:null,choices};
   }
   return {parse,chooseTrack,searchTracks};
 })();
@@ -8203,7 +8296,15 @@ const JarvisCommands=(()=>{
       }
       return Math.sqrt(previous[frameCount]/frameCount)+.11*Math.log(ratio);
     }
-    return {extract,distance};
+
+    function matches(profile,examples){
+      if(!valid(profile)||!Array.isArray(examples)||examples.length!==3||!examples.every(valid))return false;
+      const [closest,second]=examples.map(example=>distance(profile,example)).sort((a,b)=>a-b);
+      // A close match can be one of several learned pronunciations.
+      // Two weaker matches must also be close on average.
+      return closest<=.24||(second<=.30&&(closest+second)/2<=.278);
+    }
+    return {extract,distance,matches};
   })();
   // END JARVIS WAKE
   // BEGIN JARVIS NATURAL PLAYER
@@ -8286,15 +8387,24 @@ const JarvisCommands=(()=>{
   // END JARVIS NATURAL PLAYER
   // BEGIN JARVIS CONTROLLER
   const jarvisMic=$("jarvisMic"),jarvisPanel=$("jarvisPanel"),jarvisStatus=$("jarvisStatus");
-  const jarvisHeard=$("jarvisHeard"),jarvisTranscript=$("jarvisTranscript"),jarvisCapture=$("jarvisCapture"),jarvisChoices=$("jarvisChoices"),jarvisRetry=$("jarvisRetry");
+  const jarvisHeard=$("jarvisHeard"),jarvisTranscript=$("jarvisTranscript"),jarvisAlternative=$("jarvisAlternative"),jarvisCapture=$("jarvisCapture"),jarvisChoices=$("jarvisChoices"),jarvisRetry=$("jarvisRetry");
   const jarvisCorrection=$("jarvisCorrection"),jarvisCorrectionText=$("jarvisCorrectionText");
   const jarvisVoice=$("jarvisVoice"),jarvisWakeSetting=$("jarvisWakeSetting"),jarvisWakeStatus=$("jarvisWakeStatus");
+  const jarvisRecognition=$("jarvisRecognition"),jarvisRecognitionNote=$("jarvisRecognitionNote");
   const jarvisAudioContext=window.AudioContext||window.webkitAudioContext;
   const jarvisSupported=typeof window.Worker==="function"&&typeof window.AudioWorkletNode==="function"&&
     typeof jarvisAudioContext==="function"&&typeof navigator.mediaDevices?.getUserMedia==="function";
   const jarvis={epoch:0,mode:"idle",capture:null,controller:null,worker:null,workerReady:null,request:null,id:0,
     wake:false,wakeInput:null,profiles:readJarvisWakeProfiles(),choices:null,followup:null,hideTimer:null,resolveSpeech:null};
   const jarvisNatural=createJarvisNaturalVoice(()=>import(jarvisAsset("natural-voice.mjs").href));
+  let jarvisModelChoice="tiny";
+  try{if(localStorage.getItem("spotdeck.jarvis.model")==="small")jarvisModelChoice="small"}catch{}
+  function updateJarvisRecognition(){
+    jarvisRecognition.value=jarvisModelChoice;
+    jarvisRecognitionNote.textContent=jarvisModelChoice==="small"?
+      "Für schwierige Songnamen am Rechner. Der erste Download umfasst rund 275 MB. Die Erkennung kann deutlich länger dauern.":
+      "Kürzere Wartezeit. Bei unsicheren englischen Songnamen prüft SpotDeck eine zweite Lesart.";
+  }
 
   function jarvisMessage(message,show=true){
     if(jarvisStatus.textContent!==message)jarvisStatus.textContent=message;
@@ -8345,7 +8455,7 @@ const JarvisCommands=(()=>{
     }
   }
 
-  function jarvisWorkerRequest(type,samples){
+  function jarvisWorkerRequest(type,samples,alternative=false){
     if(!jarvis.worker){
       const worker=new window.Worker(jarvisAsset("whisper-worker.mjs"),{type:"module"});
       jarvis.worker=worker;
@@ -8363,7 +8473,7 @@ const JarvisCommands=(()=>{
         if(!complete&&data.type!=="error")return;
         clearTimeout(request.timeout);
         jarvis.request=null;
-        if(complete)request.resolve(data.text||"");
+        if(complete)request.resolve(request.alternative?(Array.isArray(data.alternatives)?data.alternatives:[]):data.text||"");
         else request.reject(new Error("Die lokale Spracherkennung konnte nicht abgeschlossen werden."));
       };
       worker.onerror=event=>{
@@ -8381,9 +8491,11 @@ const JarvisCommands=(()=>{
         jarvis.request=null;
         stopJarvisWorker();
         reject(new Error("Das Sprachmodell hat zu lange gebraucht. Versuche es erneut."));
-      },type==="load"?180000:45000);
-      jarvis.request={id,type,resolve,reject,timeout};
-      try{jarvis.worker.postMessage(samples?{type,id,samples}:{type,id},samples?[samples.buffer]:[])}
+      },type==="load"?(jarvisModelChoice==="small"?300000:180000):70000);
+      jarvis.request={id,type,alternative,resolve,reject,timeout};
+      const message={type,id,model:jarvisModelChoice};
+      if(samples)Object.assign(message,{samples,alternative});
+      try{jarvis.worker.postMessage(message,samples?[samples.buffer]:[])}
       catch{
         clearTimeout(timeout);
         jarvis.request=null;
@@ -8485,6 +8597,8 @@ const JarvisCommands=(()=>{
   function showJarvisTranscript(text=""){
     if(jarvisTranscript.textContent!==text)jarvisTranscript.textContent=text;
     jarvisHeard.hidden=!text;
+    jarvisAlternative.textContent="";
+    jarvisAlternative.hidden=true;
   }
   function setJarvisFollowup(followup=null){
     jarvis.followup=followup;
@@ -8508,7 +8622,7 @@ const JarvisCommands=(()=>{
     const count=jarvis.profiles.length;
     $("jarvisListener").textContent=count<3?`Jarvis anlernen · ${count}/3`:"Jarvis hört lokal";
     jarvisWakeStatus.textContent=count<3?
-      `Sag „Jarvis“ allein und warte einen Moment. ${count} von 3 Beispielen gespeichert.`:
+      `Sag „Jarvis“ ganz natürlich und warte kurz. ${count} von 3 Beispielen aufgenommen.`:
       "Bereit. Sag „Jarvis“, warte auf die Antwort und nenne dann den Song.";
   }
   function hideJarvisLater(epoch,delay){
@@ -8612,22 +8726,24 @@ const JarvisCommands=(()=>{
   function inspectJarvisWake(input,samples){
     const profile=JarvisWakeTemplates.extract(samples);
     samples.fill(0);
-    if(!profile)return;
-    if(jarvis.profiles.length<3){
-      if(jarvis.profiles.some(previous=>JarvisWakeTemplates.distance(previous,profile)>.34)){
-        jarvisWakeStatus.textContent="Das klingt anders als das vorige Beispiel. Sag „Jarvis“ noch einmal allein.";
-      }else{
-        jarvis.profiles.push(profile);
-        updateJarvisWakeStatus();
-        if(jarvis.profiles.length===3)try{localStorage.setItem("spotdeck.jarvis.wakeProfiles",JSON.stringify(jarvis.profiles))}catch{}
+    if(!profile){
+      if(jarvis.profiles.length<3){
+        jarvisWakeStatus.textContent="Ich habe kein kurzes Wort erkannt. Sag „Jarvis“ einzeln und warte danach kurz.";
+        jarvisMessage(jarvisWakeStatus.textContent);
+        hideJarvisLater(jarvis.epoch,7000);
       }
+      return;
+    }
+    if(jarvis.profiles.length<3){
+      jarvis.profiles.push(profile);
+      updateJarvisWakeStatus();
+      if(jarvis.profiles.length===3)try{localStorage.setItem("spotdeck.jarvis.wakeProfiles",JSON.stringify(jarvis.profiles))}catch{}
       jarvisMessage(jarvisWakeStatus.textContent);
       hideJarvisLater(jarvis.epoch,7000);
       input.nextCheck=performance.now()+350;
       return;
     }
-    const near=jarvis.profiles.filter(example=>JarvisWakeTemplates.distance(example,profile)<=.30).length;
-    if(near>=2)void beginJarvisCapture({fromWake:true,wakeText:"Jarvis"});
+    if(JarvisWakeTemplates.matches(profile,jarvis.profiles))void beginJarvisCapture({fromWake:true,wakeText:"Jarvis"});
   }
   function jarvisWakeBlock(input,samples){
     if(!(samples instanceof Float32Array)||!input.ready||input!==jarvis.wakeInput||jarvis.mode!=="idle"||performance.now()<input.nextCheck)return;
@@ -8678,11 +8794,15 @@ const JarvisCommands=(()=>{
       jarvisWakeStatus.textContent="Jarvis konnte lokal nicht starten. Prüfe die Mikrofonfreigabe oder nutze die Mikrofontaste.";
     }
   }
-  async function askJarvis(epoch,message,spoken,key,followup){
+  async function askJarvis(epoch,message,spoken,key,followup,choices=[]){
     if(epoch!==jarvis.epoch)return;
     jarvisMessage(message);
     setJarvisMode("speaking");
     await speakJarvis(spoken,key);
+    for(const phrase of choices){
+      if(epoch!==jarvis.epoch)return;
+      await speakJarvis(phrase);
+    }
     if(epoch===jarvis.epoch)await beginJarvisCapture({followup});
   }
   function jarvisHandleBlock(capture,samples){
@@ -8749,15 +8869,22 @@ const JarvisCommands=(()=>{
       void completeJarvis(epoch,"Ich habe keinen Befehl gehört.",{key:"noSpeech",delay:followup?25000:9500});
       return;
     }
+    const samples=jarvisSamples16k(chunks,length,sampleRate);
     try{
       await loadJarvisWorker();
       if(epoch!==jarvis.epoch)return;
       jarvisMessage("Sprache wird erkannt …");
-      const text=await jarvisWorkerRequest("transcribe",jarvisSamples16k(chunks,length,sampleRate));
-      if(epoch===jarvis.epoch)await dispatchJarvis(epoch,text,followup);
+      const text=await jarvisWorkerRequest("transcribe",samples.slice());
+      const readAlternative=jarvisModelChoice==="tiny"?async()=>{
+        if(epoch!==jarvis.epoch)return [];
+        jarvisMessage("Prüfe die englische Schreibweise …");
+        const alternate=await jarvisWorkerRequest("transcribe",samples.slice(),true);
+        return epoch===jarvis.epoch?alternate:[];
+      }:null;
+      if(epoch===jarvis.epoch)await dispatchJarvis(epoch,text,followup,readAlternative);
     }catch(error){
       if(epoch===jarvis.epoch)void completeJarvis(epoch,error.message,{spoken:""});
-    }
+    }finally{samples.fill(0)}
   }
 
   async function runJarvisTrack(epoch,trackResult,action){
@@ -8788,14 +8915,24 @@ const JarvisCommands=(()=>{
   function showJarvisChoices(epoch,items,action){
     clearJarvisChoices();
     jarvis.choices={items,action};
+    const descriptions=items.map((item,index)=>{
+      const sameTitle=items.filter(other=>other!==item&&foldText(other.name)===foldText(item.name)&&foldText(other.artist)===foldText(item.artist));
+      const album=sameTitle.length&&item.album?item.album:"";
+      const timing=sameTitle.length&&Number.isFinite(item.durationMs)?msToTime(item.durationMs):"";
+      const label=[item.name,item.artist,album,timing].filter(Boolean).join(" · ");
+      const timePhrase=timing?timing.split(":").map(Number):null;
+      const details=[album&&`Album ${album.slice(0,60)}`,timePhrase&&`${timePhrase[0]} Minuten ${timePhrase[1]} Sekunden`].filter(Boolean);
+      const spoken=[`${["Eins","Zwei","Drei"][index]}. ${item.name.slice(0,60)} von ${item.artist.slice(0,42)}`,...details].join(". ")+".";
+      return {label,spoken};
+    });
     jarvisChoices.replaceChildren(...items.map((item,index)=>{
       const button=document.createElement("button");
       button.type="button";button.className="setting-action glass glass-clear";
-      button.textContent=`${index+1}. ${item.name} · ${item.artist}`;
+      button.textContent=`${index+1}. ${descriptions[index].label}`;
       button.addEventListener("click",()=>chooseJarvisTrack(index+1));
       return button;
     }));
-    void askJarvis(epoch,"Welchen Treffer meinst du? Wähle einen Titel oder sag die Nummer.","Welchen Treffer meinst du?","askChoice",{choice:true});
+    void askJarvis(epoch,"Welchen Treffer meinst du? Wähle einen Titel oder sag nach dem Vorlesen die Nummer.","Welchen Treffer meinst du?","askChoice",{choice:true},descriptions.map(choice=>choice.spoken));
   }
   function jarvisCommandError(epoch,error){
     if(epoch!==jarvis.epoch||error?.name==="AbortError")return;
@@ -8804,11 +8941,11 @@ const JarvisCommands=(()=>{
       "Die Spotify-Suche oder Wiedergabe war gerade nicht verfügbar.";
     void completeJarvis(epoch,message,{key:error?.message==="NO_SESSION"||error?.message==="SESSION_EXPIRED"?"connect":"cannotPlay"});
   }
-  async function dispatchJarvis(epoch,text,followup=null,fullTranscript=text){
+  async function dispatchJarvis(epoch,text,followup=null,readAlternative=null){
     if(epoch!==jarvis.epoch)return;
     const heard=String(text||"").trim().slice(0,240);
     const command=JarvisCommands.parse(heard,{allowSongRequest:!followup?.choice,songRequestAction:followup?.intent});
-    if(fullTranscript)showJarvisTranscript(String(fullTranscript).trim().slice(0,240));
+    if(heard)showJarvisTranscript(heard);
     if(command?.action==="cancel"){cancelJarvisTask();return}
     if(command?.action==="choose"){
       if(!chooseJarvisTrack(command.choice))void completeJarvis(epoch,"Dazu gibt es gerade keine passende Auswahl.",{key:"noMatch"});
@@ -8853,7 +8990,28 @@ const JarvisCommands=(()=>{
         return;
       }
       jarvisMessage("Suche bei Spotify …");
-      const result=await JarvisCommands.searchTracks(command,{signal:jarvis.controller.signal});
+      const getAlternatives=readAlternative?async()=>{
+        try{
+          const alternatives=await readAlternative();
+          if(epoch!==jarvis.epoch)return [];
+          const candidates=alternatives.slice(0,2).flatMap(value=>{
+            const text=String(value).trim().slice(0,240);
+            if(!text||foldText(text)===foldText(heard))return [];
+            const parsed=JarvisCommands.parse(text,{allowSongRequest:true,songRequestAction:command.action});
+            return parsed?.title&&["play","queue","search"].includes(parsed.action)?[{text,command:{...parsed,action:command.action}}]:[];
+          });
+          if(candidates.length){
+            jarvisAlternative.textContent=`Weitere Lesart${candidates.length>1?"en":""} · ${candidates.map(candidate=>candidate.text).join(" · ")}`;
+            jarvisAlternative.hidden=false;
+          }
+          jarvisMessage("Suche bei Spotify …");
+          return candidates.map(candidate=>candidate.command);
+        }catch{
+          if(epoch===jarvis.epoch)jarvisMessage("Suche bei Spotify …");
+          return [];
+        }
+      }:null;
+      const result=await JarvisCommands.searchTracks(command,{signal:jarvis.controller.signal,getAlternatives});
       if(epoch!==jarvis.epoch)return;
       if(result.match&&command.action!=="search")await runJarvisTrack(epoch,result.match,command.action);
       else if(result.choices.length)showJarvisChoices(epoch,result.choices,command.action);
@@ -8908,6 +9066,12 @@ const JarvisCommands=(()=>{
     if(jarvisVoiceChoice==="")jarvisNatural.unlock();
     void armJarvisWake();
   });
+  jarvisRecognition.addEventListener("change",()=>{
+    jarvisModelChoice=jarvisRecognition.value==="small"?"small":"tiny";
+    try{localStorage.setItem("spotdeck.jarvis.model",jarvisModelChoice)}catch{}
+    cancelJarvisTask({releaseModel:true});
+    updateJarvisRecognition();
+  });
   jarvisVoice.addEventListener("change",()=>{
     jarvisVoiceChoice=jarvisVoice.value;
     try{localStorage.setItem("spotdeck.jarvis.voice",jarvisVoiceChoice)}catch{}
@@ -8926,6 +9090,7 @@ const JarvisCommands=(()=>{
   });
   window.speechSynthesis?.addEventListener("voiceschanged",updateJarvisVoices);
   updateJarvisVoices();
+  updateJarvisRecognition();
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="hidden"&&(jarvis.mode!=="idle"||jarvis.wake||jarvis.worker))cancelJarvisTask({disableWake:true,releaseModel:true});
   });
