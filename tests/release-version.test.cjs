@@ -9,7 +9,12 @@ assert.equal(command(repo,'--check').status,0,'The repository release stamp and 
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'spotdeck-release-check-'));
 try{
   fs.mkdirSync(path.join(dir,'scripts'));
-  for(const file of ['index.html','mouth-preview.html','indexOLD.html','indexnoclock.html','release.json','scripts/prepare-release.cjs'])fs.copyFileSync(path.join(repo,file),path.join(dir,file));
+  fs.mkdirSync(path.join(dir,'voice'));
+  for(const file of ['index.html','mouth-preview.html','indexOLD.html','indexnoclock.html','release.json','scripts/prepare-release.cjs','voice/microphone.js','voice/whisper-worker.mjs'])fs.copyFileSync(path.join(repo,file),path.join(dir,file));
+  const worker=path.join(dir,'voice/whisper-worker.mjs');
+  fs.appendFileSync(worker,'\n// changed voice worker\n');
+  assert.notEqual(command(dir,'--check').status,0,'An updated voice worker needs a new release');
+  fs.copyFileSync(path.join(repo,'voice/whisper-worker.mjs'),worker);
   fs.appendFileSync(path.join(dir,'index.html'),'\n<!-- changed application document -->\n');
   assert.notEqual(command(dir,'--check').status,0,'Changed code cannot pass with a stale release');
   assert.notEqual(command(dir).status,0,'Ordinary regeneration cannot silently reuse the old release for changed code');
@@ -23,4 +28,4 @@ try{
   assert.equal(command(dir).status,0,'Hash-only preparation is idempotent and needs no new application version');
   assert.equal(command(dir,'--check').status,0);
 }finally{fs.rmSync(dir,{recursive:true,force:true})}
-console.log('PASS visible final settings version, embedded release identity, stale-source rejection, same-day sequence and CSP hash verification.');
+console.log('PASS visible final settings version, embedded release identity, voice asset fingerprint, stale-source rejection, same-day sequence and CSP hash verification.');

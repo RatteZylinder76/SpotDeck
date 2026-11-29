@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 new Function(script);
-function harness({reduced=false,pointer=true,session=false,drm=true,fetcher,preferences,storage,width=1024,height=768,dpr=1}={}){
+function harness({reduced=false,pointer=true,session=false,drm=true,fetcher,preferences,storage,width=1024,height=768,dpr=1,setupBrowser}={}){
   let now=0,nextId=0;
   const timers=new Map(),frames=new Map(),nodes=new Map(),store=new Map(),requests=[],players=[];
   function node(id=''){
@@ -38,8 +38,10 @@ function harness({reduced=false,pointer=true,session=false,drm=true,fetcher,pref
     async getCurrentState(){this.calls.push('state');return this.state||null}
   }
   const window=node('window');Object.assign(window,{innerWidth:width,innerHeight:height,devicePixelRatio:dpr,isSecureContext:true,PointerEvent:pointer?function(){}:undefined,Spotify:{Player:MockPlayer}});
-  const context=vm.createContext({window,document,localStorage,sessionStorage:localStorage,location:{origin:'http://127.0.0.1:8765',pathname:'/index.html',search:'',href:''},history:{replaceState(){}},
-    navigator:drm?{requestMediaKeySystemAccess(){}}:{},
+  const navigator=drm?{requestMediaKeySystemAccess(){}}:{};
+  const location={origin:'http://127.0.0.1:8765',pathname:'/index.html',search:'',href:''};
+  setupBrowser?.({window,navigator,location});
+  const context=vm.createContext({window,document,localStorage,sessionStorage:localStorage,location,history:{replaceState(){}},navigator,
     matchMedia:()=>({matches:reduced,addEventListener(){},addListener(){}}),performance:{now:()=>now},console,URL,URLSearchParams,AbortController,TextDecoder,TextEncoder,Image:class{},Uint8Array,Date,Math,
     setTimeout:(fn,delay=0)=>{timers.set(++nextId,{fn,at:now+delay});return nextId},clearTimeout:id=>timers.delete(id),
     setInterval:(fn,delay)=>{timers.set(++nextId,{fn,at:now+delay,delay});return nextId},clearInterval:id=>timers.delete(id),
