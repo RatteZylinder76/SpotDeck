@@ -1330,7 +1330,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.11.29.5" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.11.29.6" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1425,7 +1425,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.11.29.5</strong>
+        <strong id="appVersion">Version 2026.11.29.6</strong>
         <span id="appReleaseDate">Stand: 29.11.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2109,7 +2109,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.11.29.5","releasedAt":"2026-11-29","sourceId":"762794431aa3a2cc92c4d7ecc52c0e3913b95cb8874f2590fef0f22ff40b6c0b"});
+  const APP_RELEASE = Object.freeze({"version":"2026.11.29.6","releasedAt":"2026-11-29","sourceId":"4980fe0270d0dfd82107f9dc808e1df9dd4011baf59972cd5def088dae191b39"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -8220,7 +8220,7 @@ const JarvisCommands=(()=>{
         energies.push(energy);
         maximum=Math.max(maximum,energy);
       }
-      if(maximum<.009)return null;
+      if(maximum<.0035)return null;
       const sorted=energies.slice().sort((a,b)=>a-b);
       const threshold=Math.min(maximum*.30,Math.max(.0025,maximum*.085,(sorted[Math.floor(sorted.length*.12)]||0)*2.8));
       const first=energies.findIndex(value=>value>=threshold);
@@ -8718,10 +8718,13 @@ const JarvisCommands=(()=>{
     input.node.connect(context.destination);
     return true;
   }
-  function jarvisSpeechLevel(samples){
+  function jarvisAudioEnergy(samples){
     let energy=0;
     for(const value of samples)energy+=value*value;
-    return energy/samples.length>.00015;
+    return energy/samples.length;
+  }
+  function jarvisSpeechLevel(samples){
+    return jarvisAudioEnergy(samples)>.00015;
   }
   function inspectJarvisWake(input,samples){
     const profile=JarvisWakeTemplates.extract(samples);
@@ -8731,23 +8734,39 @@ const JarvisCommands=(()=>{
         jarvisWakeStatus.textContent="Ich habe kein kurzes Wort erkannt. Sag „Jarvis“ einzeln und warte danach kurz.";
         jarvisMessage(jarvisWakeStatus.textContent);
         hideJarvisLater(jarvis.epoch,7000);
+      }else if(input.testing){
+        jarvisWakeStatus.textContent="Ich habe etwas gehört. Sag „Jarvis“ noch einmal einzeln und mach danach kurz Pause.";
       }
       return;
     }
     if(jarvis.profiles.length<3){
       jarvis.profiles.push(profile);
       updateJarvisWakeStatus();
-      if(jarvis.profiles.length===3)try{localStorage.setItem("spotdeck.jarvis.wakeProfiles",JSON.stringify(jarvis.profiles))}catch{}
+      if(jarvis.profiles.length===3){
+        try{localStorage.setItem("spotdeck.jarvis.wakeProfiles",JSON.stringify(jarvis.profiles))}catch{}
+        input.testing=true;
+        jarvisWakeStatus.textContent="Drei Beispiele aufgenommen. Sag jetzt noch einmal „Jarvis“, um das Aktivierungswort zu testen.";
+      }
       jarvisMessage(jarvisWakeStatus.textContent);
       hideJarvisLater(jarvis.epoch,7000);
-      input.nextCheck=performance.now()+350;
       return;
     }
-    if(JarvisWakeTemplates.matches(profile,jarvis.profiles))void beginJarvisCapture({fromWake:true,wakeText:"Jarvis"});
+    if(JarvisWakeTemplates.matches(profile,jarvis.profiles)){
+      jarvisWakeStatus.textContent="„Jarvis“ erkannt. Sprich deinen Befehl nach der Antwort.";
+      void beginJarvisCapture({fromWake:true,wakeText:"Jarvis"});
+    }else if(input.testing){
+      jarvisWakeStatus.textContent="Das Mikrofon hat ein Wort gehört. Es passte noch nicht zu „Jarvis“. Sag es noch einmal.";
+    }
   }
   function jarvisWakeBlock(input,samples){
-    if(!(samples instanceof Float32Array)||!input.ready||input!==jarvis.wakeInput||jarvis.mode!=="idle"||performance.now()<input.nextCheck)return;
-    const rate=input.context.sampleRate,isSpeech=jarvisSpeechLevel(samples);
+    if(!(samples instanceof Float32Array)||!samples.length||!input.ready||input!==jarvis.wakeInput||jarvis.mode!=="idle")return;
+    const rate=input.context.sampleRate,rms=Math.sqrt(jarvisAudioEnergy(samples));
+    input.recentLevels.push(rms);
+    if(input.recentLevels.length>Math.ceil(rate*1.35/samples.length))input.recentLevels.shift();
+    // A low percentile estimates the background even while a short word is being spoken.
+    const levels=input.recentLevels.slice().sort((a,b)=>a-b);
+    const ambient=levels[Math.floor(levels.length*.2)];
+    const isSpeech=levels.length*samples.length>=rate*.15&&rms>Math.max(.0025,ambient*1.8+.0008);
     if(!input.heard&&!isSpeech){
       input.preRoll.push(samples);
       if(input.preRoll.length>Math.ceil(rate*.18/samples.length))input.preRoll.shift();
@@ -8777,7 +8796,7 @@ const JarvisCommands=(()=>{
     let input;
     const current=()=>jarvis.wake&&jarvis.mode==="idle"&&jarvis.wakeInput===input;
     try{
-      input={context:new jarvisAudioContext(),preRoll:[],chunks:[],length:0,lastSound:0,voice:0,heard:false,ready:false,nextCheck:0};
+      input={context:new jarvisAudioContext(),preRoll:[],chunks:[],recentLevels:[],length:0,lastSound:0,voice:0,heard:false,ready:false,testing:false};
       jarvis.wakeInput=input;
       jarvisWakeStatus.textContent="Mikrofon wird geöffnet …";
       const opened=await openJarvisInput(input,current,({data})=>jarvisWakeBlock(input,data));
@@ -8814,6 +8833,7 @@ const JarvisCommands=(()=>{
     if(!capture.finishing&&(elapsed>=11||capture.lastSound>0&&elapsed-capture.lastSound>=1.55||!capture.lastSound&&elapsed>=4.5))void finishJarvisCapture();
   }
   async function beginJarvisCapture({fromWake=false,followup=null,wakeText=""}={}){
+    if(fromWake)closeSettingsPanel();
     const epoch=startJarvisTask({preserveHeard:!!followup});
     if(!jarvisSupported){void completeJarvis(epoch,"Dieser Browser unterstützt die lokale Mikrofonaufnahme nicht.",{spoken:""});return}
     if(fromWake){
