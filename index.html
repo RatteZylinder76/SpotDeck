@@ -1023,6 +1023,17 @@
     .app[data-season="workshop"] .ctrl.primary{background:#ffbd8b;color:#281c19}
     .app[data-season="workshop"] :is(#barInner,#partyProgressFill){background:linear-gradient(90deg,#72c4d8,#ffbd8b)}
     .app:not([data-season="workshop"]) .workshop-controls{display:none}
+    .jarvis-panel{position:fixed;z-index:45;top:calc(var(--safe-t) + 68px);right:max(12px,var(--safe-r));width:min(360px,calc(100% - 24px));max-height:calc(100dvh - 86px);overflow:auto;padding:14px;border:1px solid #83ccdc45;border-radius:16px;background:#10202ff5;box-shadow:0 10px 34px #050b15a0}
+    .jarvis-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .jarvis-panel-head .close{flex:0 0 auto}
+    .jarvis-panel p{margin:6px 0;color:#e5f1f6;font-size:14px}
+    .jarvis-panel .jarvis-heard{color:#b1d0dd;overflow-wrap:anywhere}
+    .jarvis-panel .setting-action{display:block;width:100%;margin:6px 0 0;text-align:left;white-space:normal}
+    #jarvisMic[aria-pressed="true"]{background:#ffbc86;color:#261810}
+    .jarvis-listener{position:fixed;z-index:43;left:max(12px,var(--safe-l));bottom:calc(var(--safe-b) + 8px);padding:4px 8px;border-radius:8px;background:#10202fee;color:#d5ecf4;font-size:11px;pointer-events:none}
+    @media(max-height:440px){.jarvis-panel{top:calc(var(--safe-t) + 53px);max-height:calc(100dvh - 64px)}}
+    @media(max-width:420px){.app[data-party="true"] #jarvisMic{display:none}}
+    @media(max-width:360px){#jarvisMic{display:none}}
     .workshop-layer{position:absolute;inset:0;pointer-events:none;z-index:2;color:#a6e8f5}
     .workshop-layer svg{position:absolute;inset:0;width:100%;height:100%;opacity:var(--workshop-opacity,0)}
     .vice-controls{display:none}.app[data-season="vice"] .vice-controls{display:block}
@@ -1080,6 +1091,9 @@
   </div>
 
   <div class="mini-actions">
+    <button type="button" class="mini glass glass-clear" id="jarvisMic" aria-label="Jarvis-Sprachsteuerung" title="Jarvis-Sprachsteuerung" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V21m-3 0h6"/></svg>
+    </button>
     <button class="mini glass glass-clear" id="libraryBtn" aria-label="Bibliothek" title="Bibliothek">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <path d="M4 5h12M4 10h12M4 15h8"/><path d="M18 14v6"/><path d="M15 17h6"/>
@@ -1097,6 +1111,15 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
     </button>
   </div>
+
+  <span class="jarvis-listener" id="jarvisListener" hidden>Jarvis hört lokal</span>
+  <section class="jarvis-panel" id="jarvisPanel" aria-labelledby="jarvisPanelTitle" hidden>
+    <div class="jarvis-panel-head"><strong id="jarvisPanelTitle">Jarvis</strong><button type="button" class="close glass glass-clear" id="jarvisClose" aria-label="Sprachsteuerung schließen">×</button></div>
+    <p id="jarvisStatus" role="status"></p>
+    <p class="jarvis-heard" id="jarvisHeard" hidden></p>
+    <button type="button" class="setting-action glass glass-clear" id="jarvisCapture" hidden>Aufnahme beenden</button>
+    <div id="jarvisChoices"></div>
+  </section>
 
   <button class="glass" id="connect">Mit Spotify verbinden</button>
 
@@ -1298,7 +1321,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.11.29.2" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.11.29.3" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1370,11 +1393,22 @@
       </section>
 
 
+      <section class="party-section" aria-labelledby="jarvisSettingsTitle">
+        <h3 id="jarvisSettingsTitle">Jarvis-Sprachsteuerung</h3>
+        <button type="button" class="setting-action glass glass-clear" id="jarvisTalkSetting">Mit Jarvis sprechen</button>
+        <p class="setting-note" id="jarvisHelp">„Spiel Stressed Out von Twenty One Pilots.“ Beim ersten Einsatz lädt SpotDeck Whisper Tiny und die Laufzeitdateien. Die Aufnahme bleibt auf diesem Gerät.</p>
+        <label class="setting-row"><span>Auf „Jarvis“ hören</span><input type="checkbox" id="jarvisWakeSetting"></label>
+        <p class="setting-note" id="jarvisWakeStatus" role="status">Aus. Das Aktivierungswort wird im offenen Tab lokal erkannt, sofern der Browser es unterstützt.</p>
+        <label class="label" for="jarvisVoice">Antwortstimme</label>
+        <select class="setting-field" id="jarvisVoice"><option value="">Automatische Sprachwahl</option><option value="off">Stumm</option></select>
+        <button type="button" class="setting-action glass glass-clear" id="jarvisTestVoice">Stimme anhören</button>
+      </section>
+
       <button class="danger glass glass-clear" id="logoutBtn">Spotify trennen</button>
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.11.29.2</strong>
+        <strong id="appVersion">Version 2026.11.29.3</strong>
         <span id="appReleaseDate">Stand: 29.11.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2058,7 +2092,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.11.29.2","releasedAt":"2026-11-29","sourceId":"476f6afcc9a170039786afb1df7cf54b9dafe40708dfa0f0baca3d1f5935028a"});
+  const APP_RELEASE = Object.freeze({"version":"2026.11.29.3","releasedAt":"2026-11-29","sourceId":"7122e0ca9424f95d4ca45b2b12e5e1a78b5d4edd374569cd3f03031e7851f949"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -3009,13 +3043,14 @@ THE SOFTWARE.
     }else showToast(`Start nicht möglich (${r.status})`);
   }
 
-  async function playUris(uris){
+  async function playUris(uris,{signal}={}){
     if(ownPlayback.active)stopOwnedAudio();
-    if(!playback?.device){showToast("Starte Spotify zuerst auf einem Wiedergabegerät");return}
+    if(!playback?.device){showToast("Starte Spotify zuerst auf einem Wiedergabegerät");return false}
     const clean=uris.filter(Boolean).slice(0,50);
-    if(!clean.length){showToast("Keine Songs gefunden");return}
+    if(!clean.length){showToast("Keine Songs gefunden");return false}
     const r=await api(playbackEndpoint("/me/player/play"),{
       method:"PUT",
+      signal,
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({uris:clean})
     });
@@ -3023,7 +3058,10 @@ THE SOFTWARE.
       library.classList.remove("open");
       showToast("Wiedergabe gestartet");
       setTimeout(poll,300);
-    }else showToast(`Start nicht möglich (${r.status})`);
+      return true;
+    }
+    showToast(`Start nicht möglich (${r.status})`);
+    return false;
   }
 
   function renderPlaylists(items){
@@ -7822,6 +7860,748 @@ THE SOFTWARE.
     }
   }
 
+  // BEGIN JARVIS COMMANDS
+const JarvisCommands=(()=>{
+  const maxTranscript=300,maxTitle=160,maxArtist=120;
+  const uriPattern=/^spotify:track:([A-Za-z0-9]{22})$/;
+  const controls=[
+    ["cancel",/^(?:abbrechen|stopp?|vergiss es|doch nicht|verwerfen|cancel|nein danke)$/iu],
+    ["pause",/^(?:pause|pausier(?:e)?(?: die musik)?|mach(?:e)? (?:eine )?pause|halt(?:e)? (?:die musik )?an|pause(?: the music)?)$/iu],
+    ["resume",/^(?:weiter|weiter(?:spielen|laufen)|spiel(?:e)? weiter|mach(?:e)? weiter|setz(?:e)? (?:die musik )?fort|resume(?: the music)?)$/iu],
+    ["next",/^(?:(?:den )?nachste[nr]?(?: (?:song|titel|lied|track))?|(?:spiel(?:e)?|mach(?:e)?) (?:den )?nachsten(?: (?:song|titel|track))?(?: an)?|uberspring(?:e)?(?: (?:den titel|das lied))?|skip(?: this song)?|next(?: track| song)?)$/u]
+  ];
+  const directives=[
+    ["queue",/^(?:pack(?:e)?|tu(?:e)?|setz(?:e)?|häng(?:e)?|füg(?:e)?)\s+(.+?)\s+(?:in|auf|zur?)\s+(?:(?:die|der)\s+)?(?:warteschlange|queue)(?:\s+(?:hinzu|dran|dazu))?$/iu],
+    ["queue",/^(?:spiel(?:e)?|stell(?:e)?)\s+(.+?)\s+(?:als\s+nächstes|danach|anschließend)(?:\s+ab)?$/iu],
+    ["queue",/^(?:spiel(?:e)?|stell(?:e)?)\s+(?:als\s+nächstes|danach|anschließend)\s+(.+)$/iu],
+    ["queue",/^(?:reih(?:e)?\s+(.+?)\s+ein|queue\s+(.+))$/iu],
+    ["search",/^(?:such(?:e)?|find(?:e)?|zeig(?:e)?(?: mir)?|search(?: for)?)\s+(.+)$/iu],
+    ["play",/^(?:mach(?:e)?|stell(?:e)?)\s+(.+?)\s+(?:an|ein)$/iu],
+    ["play",/^leg(?:e)?\s+(.+?)\s+auf$/iu],
+    ["play",/^(?:spiel(?:e)?|start(?:e)?|play)\s+(.+?)(?:\s+ab)?$/iu]
+  ];
+  const choiceWords={
+    "1":1,eins:1,eine:1,erste:1,ersten:1,erster:1,"2":2,zwei:2,zweite:2,zweiten:2,zweiter:2,"3":3,drei:3,dritte:3,dritten:3,dritter:3,
+    one:1,first:1,two:2,second:2,three:3,third:3
+  };
+  const variants=/\s+(radio\s+(?:edit|mix|version)(?:\s+remix)?|(?:extended|original|club)\s+(?:mix|edit|version)|(?:live|acoustic|akustik|instrumental|karaoke|demo)(?:\s+version)?|remaster(?:ed)?(?:\s+\d{4})?|sped[\s-]+up|slowed(?:\s+(?:and|&)\s+reverb)?|remix)$/iu;
+  const nameFlags=["remix","extended","radio","live","acoustic","instrumental","karaoke","demo","sped","slowed","remaster","club","original"];
+
+  function clean(value,limit){
+    return typeof value==="string"?value.slice(0,limit).replace(/\s+/g," ").replace(/\p{C}/gu,"").trim():"";
+  }
+  function unquote(value){
+    return value.trim().replace(/^["“”„«»]+\s*|\s*["“”„«»]+$/gu,"").trim();
+  }
+  function parse(text){
+    if(typeof text!=="string"||text.length>maxTranscript)return null;
+    const phrase=clean(text,maxTranscript).replace(/^jarvis(?=$|[\s,.:!])\s*[,.:!]?\s*/iu,"").replace(/[.!?]+$/u,"").trim();
+    const simple=foldText(phrase).replace(/^bitte\s+|\s+bitte$/g,"");
+    for(const [action,pattern] of controls)if(pattern.test(simple))return {action};
+    const choice=simple.match(/^(?:(?:nimm|spiel(?:e)?|nehm(?:e)?|wahle|wahl|nummer|option|variante|take|choose)\s+)?(?:(?:die|der|den|das|nummer|option|variante|the)\s+)?(\S+)(?:\s+(?:version|option|variante))?$/u)?.[1];
+    if(Object.hasOwn(choiceWords,choice))return {action:"choose",choice:choiceWords[choice]};
+    for(const [action,pattern] of directives){
+      const found=phrase.replace(/^bitte\s+|\s+bitte$/giu,"").match(pattern);
+      if(!found)continue;
+      const target=(found[1]||found[2]).trim()
+        .replace(/^(?:(?:mir|bitte|doch|mal|einmal)\s+)+/iu,"")
+        .replace(/^(?:(?:das|den)\s+)?(?:lied|song|titel|track)\s+/iu,"")
+        .replace(/^nach\s+/iu,"").replace(/\s+bitte$/iu,"").trim();
+      const quoted=target.match(/^["“”„«»](.+?)["“”„«»](?:\s+(?:von|by)\s+(.+))?$/iu);
+      const credited=quoted||target.match(/^(.+)\s+von\s+(.+)$/iu);
+      let title=unquote(credited?.[1]||target),artist=unquote(credited?.[2]||"");
+      const withVersion=artist.match(/^(.+?)(?:,\s*(?:und zwar\s+)?|\s+(?:als|in (?:der|den|dem))\s+)(?:(?:die|den|das)\s+)?(.+)$/iu);
+      if(withVersion&&variants.test(" "+withVersion[2])){
+        artist=unquote(withVersion[1]);
+        title+=" "+withVersion[2];
+      }
+      if(!title||title.length>maxTitle||artist.length>maxArtist||!foldText(title))return null;
+      return artist?{action,title,artist}:{action,title};
+    }
+    return null;
+  }
+
+  function trackVersion(name){
+    const initial=versionInfo(name);
+    const suffix=name.match(variants);
+    const info=!initial.label&&suffix?versionInfo(name.slice(0,suffix.index),suffix[1]):initial;
+    const label=info.label.replace(/\bakustik\b/g,"acoustic");
+    const flags=[...new Set([...info.flags,...nameFlags.filter(flag=>label.split(" ").includes(flag))])];
+    return {...info,full:foldText(name),label,flags};
+  }
+  function spotifyTrack(item){
+    const id=typeof item?.uri==="string"?item.uri.match(uriPattern)?.[1]:null;
+    if(!id||item.id!==id||item.type&&item.type!=="track"||item.is_local||item.is_playable===false||item.restrictions?.reason)return null;
+    const name=clean(item.name,300);
+    const artists=Array.isArray(item.artists)?item.artists.slice(0,8).map(value=>clean(value?.name,200)).filter(Boolean):[];
+    if(!name||!artists.length)return null;
+    const artist=artists.join(", ");
+    const isrc=typeof item.external_ids?.isrc==="string"&&/^[A-Z]{2}[A-Z0-9]{3}\d{7}$/i.test(item.external_ids.isrc)?item.external_ids.isrc.toUpperCase():"";
+    const durationMs=Number.isFinite(item.duration_ms)&&item.duration_ms>0?item.duration_ms:null;
+    return {id,uri:item.uri,name,artist,artists,isrc,durationMs,version:trackVersion(name)};
+  }
+  function trackScore(track,wanted,wantedArtist){
+    const version=track.version;
+    const title=Math.max(textSimilarity(wanted.full,version.full),textSimilarity(wanted.base,version.base));
+    if(title<.60)return null;
+    const artistKey=name=>foldText(name).replace(/\bund\b/g,"and").replace(/\btwenty one\b/g,"21");
+    const artist=wantedArtist?Math.max(...[...track.artists,track.artists.join(" and ")].map(name=>textSimilarity(artistKey(wantedArtist),artistKey(name)))):1;
+    if(artist<.66)return null;
+    const original=version.flags.every(flag=>flag==="original"||flag==="remaster");
+    const versionMatch=wanted.flags.every(flag=>flag==="original"?original:version.flags.includes(flag));
+    const descriptorScore=wanted.descriptor&&wanted.flags.length?textSimilarity(wanted.descriptor,version.descriptor):1;
+    const typeScore=wanted.flags.length?Number(versionMatch):version.flags.length===0?1:original?.85:.4;
+    const exact=wanted.full===version.full;
+    const score=.60*title+.24*artist+.12*typeScore+.04*descriptorScore+(exact?.06:0);
+    const reliable=title>=.86&&artist>=.85&&versionMatch&&descriptorScore>=.8&&(wanted.flags.length>0||original||exact);
+    return {track,score,reliable};
+  }
+  function sameRecording(a,b){
+    if(a.id===b.id)return true;
+    if(a.isrc&&b.isrc)return a.isrc===b.isrc&&a.version.label===b.version.label;
+    return a.version.full===b.version.full&&foldText(a.artists[0])===foldText(b.artists[0])
+      &&a.durationMs!==null&&b.durationMs!==null&&Math.abs(a.durationMs-b.durationMs)<2500;
+  }
+  function chooseTrack(command,items){
+    const title=clean(command?.title,maxTitle),artist=clean(command?.artist,maxArtist);
+    if(!title||!Array.isArray(items))return {match:null,choices:[]};
+    const wanted=trackVersion(title);
+    const scored=items.slice(0,20).map(spotifyTrack).filter(Boolean)
+      .map(track=>trackScore(track,wanted,artist)).filter(Boolean).sort((a,b)=>b.score-a.score);
+    const candidates=[];
+    for(const result of scored){
+      if(candidates.some(previous=>sameRecording(previous.track,result.track)))continue;
+      candidates.push(result);
+    }
+    const top=candidates[0];
+    if(!top)return {match:null,choices:[]};
+    const nearest=candidates[1];
+    const versionTie=nearest&&nearest.score>=top.score-.085;
+    const match=top.reliable&&!versionTie?top.track:null;
+    const choices=candidates.slice(0,3).filter(result=>result.score>=top.score-.18).map(result=>result.track);
+    return {match,choices};
+  }
+  async function searchTracks(command,{signal}={}){
+    const title=foldText(clean(command?.title,maxTitle)),artist=foldText(clean(command?.artist,maxArtist));
+    if(!title)return {match:null,choices:[]};
+    const wanted=trackVersion(title),base=wanted.base||title;
+    const strict=[`track:${base}`,artist&&`artist:${artist}`].filter(Boolean).join(" ");
+    const flexible=[title,artist].filter(Boolean).join(" ");
+    const found=[];
+    for(const query of [strict,flexible]){
+      if(signal?.aborted)throw Object.assign(new Error("Suche abgebrochen."),{name:"AbortError"});
+      const params=new URLSearchParams({q:query,type:"track",limit:"10"});
+      const response=await api(`/search?${params}`,{signal});
+      if(response.status===429)throw new Error("Spotify verarbeitet gerade zu viele Anfragen. Versuch es in einem Moment erneut.");
+      if(!response.ok)throw new Error("Die Spotify-Suche ist gerade nicht verfügbar.");
+      const data=await response.json();
+      if(signal?.aborted)throw Object.assign(new Error("Suche abgebrochen."),{name:"AbortError"});
+      if(Array.isArray(data?.tracks?.items))found.push(...data.tracks.items.slice(0,10));
+      const result=chooseTrack(command,found);
+      if(result.match||query===flexible)return result;
+    }
+    return {match:null,choices:[]};
+  }
+  return {parse,chooseTrack,searchTracks};
+})();
+  // END JARVIS COMMANDS
+  // BEGIN JARVIS WAKE
+  // Optional activation uses the browser's installed, on-device recognition.
+  function createJarvisWake(onWake,onError){
+    const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const pack={langs:["de-DE"],processLocally:true};
+    let recognizer=null,restart=null,session=0,enabled=false,pending=null,shortRuns=0;
+
+    function supported(){
+      return window.isSecureContext!==false&&typeof Recognition==="function"&&
+        "processLocally" in Recognition.prototype&&typeof Recognition.available==="function";
+    }
+    async function packStatus(){
+      return supported()?Recognition.available(pack):"unavailable";
+    }
+    function installable(status){
+      return ["downloadable","downloading"].includes(status)&&typeof Recognition?.install==="function";
+    }
+    async function available(){
+      try{
+        const status=await packStatus();
+        return status==="available"||installable(status);
+      }catch{return false}
+    }
+    function stop(){
+      enabled=false;session++;pending=null;shortRuns=0;
+      clearTimeout(restart);restart=null;
+      const current=recognizer;recognizer=null;
+      if(!current)return;
+      current.onresult=null;current.onerror=null;current.onend=null;
+      try{current.abort()}catch{}
+    }
+    function fail(message){
+      stop();onError(message);
+    }
+    function begin(run){
+      if(!enabled||session!==run)return false;
+      if(document.visibilityState==="hidden"){stop();return false}
+      const current=new Recognition();
+      recognizer=current;
+      current.processLocally=true;
+      current.lang="de-DE";
+      current.continuous=true;
+      current.interimResults=false;
+      current.maxAlternatives=1;
+      const startedAt=performance.now();
+      current.onresult=event=>{
+        if(recognizer!==current||!enabled||session!==run)return;
+        for(let i=event.resultIndex;i<event.results.length;i++){
+          const result=event.results[i];
+          if(!result.isFinal)continue;
+          const transcript=String(result[0]?.transcript||"").trim();
+          const keyword=transcript.match(/^jarvis(?=$|[\s.,!?:;…–—-])[\s.,!?:;…–—-]*/iu);
+          if(!keyword)continue;
+          const command=transcript.slice(keyword[0].length);
+          stop();onWake(command);return;
+        }
+      };
+      current.onerror=event=>{
+        if(recognizer!==current||session!==run||["no-speech","aborted"].includes(event.error))return;
+        if(["not-allowed","audio-capture"].includes(event.error)){
+          fail("Jarvis braucht Zugriff auf ein verfügbares Mikrofon.");
+        }else{
+          fail("Die lokale Aktivierung ist gerade nicht verfügbar. Die Mikrofontaste bleibt verfügbar.");
+        }
+      };
+      current.onend=()=>{
+        if(recognizer!==current||!enabled||session!==run)return;
+        recognizer=null;
+        shortRuns=performance.now()-startedAt<1500?shortRuns+1:0;
+        if(shortRuns>=3){
+          fail("Der Browser hat die lokale Aktivierung beendet. Starte Jarvis erneut oder nutze die Mikrofontaste.");
+          return;
+        }
+        restart=setTimeout(()=>{restart=null;restartListening(run)},400);
+      };
+      current.start();
+      return true;
+    }
+    function restartListening(run){
+      try{begin(run)}catch{
+        if(session===run)fail("Die lokale Aktivierung konnte nicht erneut starten. Nutze die Mikrofontaste.");
+      }
+    }
+    function start(){
+      if(pending)return pending;
+      if(enabled)return Promise.resolve(true);
+      enabled=true;
+      const run=++session;
+      pending=(async()=>{
+        try{
+          const status=await packStatus();
+          if(session!==run)return false;
+          const installed=status==="available"||(installable(status)&&await Recognition.install(pack));
+          if(session!==run)return false;
+          if(!installed){
+            fail("Dieser Browser bietet keine lokale deutsche Aktivierung. Nutze die Mikrofontaste.");
+            return false;
+          }
+          return begin(run);
+        }catch{
+          if(session===run)fail("Die lokale Aktivierung konnte nicht starten. Nutze die Mikrofontaste.");
+          return false;
+        }finally{
+          if(session===run)pending=null;
+        }
+      })();
+      return pending;
+    }
+    return {available,start,stop};
+  }
+  // END JARVIS WAKE
+  // BEGIN JARVIS CONTROLLER
+  const jarvisMic=$("jarvisMic"),jarvisPanel=$("jarvisPanel"),jarvisStatus=$("jarvisStatus");
+  const jarvisHeard=$("jarvisHeard"),jarvisCapture=$("jarvisCapture"),jarvisChoices=$("jarvisChoices");
+  const jarvisVoice=$("jarvisVoice"),jarvisWakeSetting=$("jarvisWakeSetting"),jarvisWakeStatus=$("jarvisWakeStatus");
+  const jarvisAudioContext=window.AudioContext||window.webkitAudioContext;
+  const jarvisSupported=typeof window.Worker==="function"&&typeof window.AudioWorkletNode==="function"&&
+    typeof jarvisAudioContext==="function"&&typeof navigator.mediaDevices?.getUserMedia==="function";
+  const jarvis={epoch:0,mode:"idle",capture:null,controller:null,worker:null,workerReady:null,request:null,id:0,
+    wake:false,choices:null,hideTimer:null,resolveSpeech:null};
+
+  const jarvisWake=createJarvisWake(onJarvisWake,message=>{
+    jarvis.wake=false;
+    jarvisWakeSetting.checked=false;
+    $("jarvisListener").hidden=true;
+    jarvisWakeStatus.textContent=message;
+  });
+
+  function jarvisMessage(message,show=true){
+    if(jarvisStatus.textContent!==message)jarvisStatus.textContent=message;
+    if(show)jarvisPanel.hidden=false;
+  }
+
+  function setJarvisMode(mode){
+    jarvis.mode=mode;
+    const recording=mode==="recording";
+    jarvisMic.setAttribute("aria-pressed",String(recording));
+    jarvisMic.setAttribute("aria-label",recording?"Jarvis-Aufnahme beenden":"Jarvis-Sprachsteuerung");
+    jarvisCapture.hidden=!recording;
+    $("jarvisListener").hidden=!jarvis.wake||mode!=="idle";
+  }
+
+  function jarvisAsset(file){
+    const url=new URL("./voice/"+file,location.href);
+    url.searchParams.set("v",APP_RELEASE.version);
+    return url;
+  }
+
+  function disposeJarvisCapture(capture){
+    if(!capture)return;
+    clearTimeout(capture.timeout);
+    clearTimeout(capture.flushTimeout);
+    capture.flushed?.();
+    if(capture.node){
+      capture.node.port.onmessage=null;
+      capture.node.port.close();
+      capture.node.disconnect();
+    }
+    capture.source?.disconnect();
+    capture.stream?.getTracks().forEach(track=>track.stop());
+    void capture.context.close().catch(()=>{});
+    capture.chunks=[];
+    if(jarvis.capture===capture)jarvis.capture=null;
+  }
+
+  function stopJarvisWorker(){
+    jarvis.worker?.terminate();
+    jarvis.worker=null;
+    jarvis.workerReady=null;
+    if(jarvis.request){
+      const {reject,timeout}=jarvis.request;
+      jarvis.request=null;
+      clearTimeout(timeout);
+      reject(Object.assign(new Error("Sprachverarbeitung beendet."),{name:"AbortError"}));
+    }
+  }
+
+  function jarvisWorkerRequest(type,samples){
+    if(!jarvis.worker){
+      const worker=new window.Worker(jarvisAsset("whisper-worker.mjs"),{type:"module"});
+      jarvis.worker=worker;
+      worker.onmessage=({data})=>{
+        const request=jarvis.request;
+        if(worker!==jarvis.worker||!request||request.id!==data?.id)return;
+        if(data.type==="progress"){
+          if(jarvis.mode==="working"){
+            const p=Number(data.progress);
+            jarvisMessage(p>0&&p<=100?`Sprachmodell wird geladen · ${Math.floor(p)} %`:"Sprachmodell wird geladen …");
+          }
+          return;
+        }
+        const complete=(request.type==="load"&&data.type==="ready")||(request.type==="transcribe"&&data.type==="transcript");
+        if(!complete&&data.type!=="error")return;
+        clearTimeout(request.timeout);
+        jarvis.request=null;
+        if(complete)request.resolve(data.text||"");
+        else request.reject(new Error("Die lokale Spracherkennung konnte nicht abgeschlossen werden."));
+      };
+      worker.onerror=event=>{
+        event.preventDefault?.();
+        if(worker!==jarvis.worker)return;
+        const request=jarvis.request;
+        jarvis.request=null;
+        if(request){clearTimeout(request.timeout);request.reject(new Error("Das lokale Sprachmodell konnte nicht gestartet werden."))}
+        stopJarvisWorker();
+      };
+    }
+    const id=++jarvis.id;
+    return new Promise((resolve,reject)=>{
+      const timeout=setTimeout(()=>{
+        jarvis.request=null;
+        stopJarvisWorker();
+        reject(new Error("Das Sprachmodell hat zu lange gebraucht. Versuche es erneut."));
+      },type==="load"?180000:45000);
+      jarvis.request={id,type,resolve,reject,timeout};
+      try{jarvis.worker.postMessage(samples?{type,id,samples}:{type,id},samples?[samples.buffer]:[])}
+      catch{
+        clearTimeout(timeout);
+        jarvis.request=null;
+        reject(new Error("Die Aufnahme konnte nicht an das lokale Sprachmodell weitergegeben werden."));
+      }
+    });
+  }
+
+  function loadJarvisWorker(){
+    if(jarvis.workerReady)return jarvis.workerReady;
+    const pending=Promise.resolve().then(()=>{
+      if(jarvis.workerReady!==pending)throw Object.assign(new Error("Sprachverarbeitung beendet."),{name:"AbortError"});
+      return jarvisWorkerRequest("load");
+    }).catch(error=>{
+      if(jarvis.workerReady===pending)stopJarvisWorker();
+      throw error;
+    });
+    jarvis.workerReady=pending;
+    return pending;
+  }
+
+  function jarvisSamples16k(chunks,length,sampleRate){
+    const input=new Float32Array(length);
+    let write=0;
+    for(const chunk of chunks){input.set(chunk,write);write+=chunk.length}
+    if(sampleRate===16000)return input;
+    const ratio=sampleRate/16000;
+    const output=new Float32Array(Math.floor(input.length/ratio));
+    for(let i=0;i<output.length;i++){
+      const begin=Math.floor(i*ratio),end=Math.min(input.length,Math.max(begin+1,Math.floor((i+1)*ratio)));
+      let sum=0;
+      for(let j=begin;j<end;j++)sum+=input[j];
+      output[i]=sum/(end-begin);
+    }
+    return output;
+  }
+
+  function readJarvisVoice(){
+    try{return localStorage.getItem("spotdeck.jarvis.voice")||""}catch{return ""}
+  }
+  let jarvisVoiceChoice=readJarvisVoice();
+  function jarvisVoices(){
+    return (window.speechSynthesis?.getVoices()||[]).filter(voice=>voice.localService&&/^de(?:[-_]|$)/i.test(voice.lang));
+  }
+  function updateJarvisVoices(){
+    const voices=jarvisVoices();
+    const options=[["",voices.length?"Automatische Sprachwahl":"Keine lokale deutsche Stimme"],["off","Stumm"],
+      ...voices.map(voice=>[voice.voiceURI,voice.name])];
+    jarvisVoice.replaceChildren(...options.map(([value,label])=>{
+      const option=document.createElement("option");
+      option.value=value;option.textContent=label;
+      return option;
+    }));
+    jarvisVoice.value=options.some(([value])=>value===jarvisVoiceChoice)?jarvisVoiceChoice:"";
+    $("jarvisTestVoice").disabled=!voices.length||jarvisVoiceChoice==="off";
+  }
+  function stopJarvisSpeech(){
+    if(!jarvis.resolveSpeech)return;
+    const finish=jarvis.resolveSpeech;
+    finish();
+    window.speechSynthesis?.cancel();
+  }
+  function speakJarvis(text){
+    const synthesizer=window.speechSynthesis,Utterance=window.SpeechSynthesisUtterance;
+    if(jarvisVoiceChoice==="off"||!synthesizer||!Utterance)return Promise.resolve();
+    const voices=jarvisVoices();
+    const voice=voices.find(item=>item.voiceURI===jarvisVoiceChoice)||
+      voices.find(item=>/\b(?:markus|martin|hans|stefan|thomas|male|conrad|bernd)\b/i.test(item.name))||voices[0];
+    if(!voice)return Promise.resolve();
+    stopJarvisSpeech();
+    return new Promise(resolve=>{
+      const utterance=new Utterance(text.slice(0,180));
+      utterance.voice=voice;
+      utterance.lang=voice.lang;
+      utterance.pitch=.88;
+      utterance.rate=.95;
+      function finish(){
+        clearTimeout(timeout);
+        if(jarvis.resolveSpeech===finish)jarvis.resolveSpeech=null;
+        utterance.onend=null;utterance.onerror=null;
+        resolve();
+      }
+      const timeout=setTimeout(()=>{finish();synthesizer.cancel()},7000);
+      jarvis.resolveSpeech=finish;
+      utterance.onend=finish;utterance.onerror=finish;
+      try{synthesizer.speak(utterance)}catch{finish()}
+    });
+  }
+
+  function clearJarvisChoices(){
+    jarvis.choices=null;
+    jarvisChoices.replaceChildren();
+  }
+  function hideJarvisLater(epoch,delay){
+    clearTimeout(jarvis.hideTimer);
+    jarvis.hideTimer=setTimeout(()=>{
+      if(jarvis.epoch!==epoch)return;
+      jarvisPanel.hidden=true;
+      jarvisHeard.hidden=true;
+      jarvisHeard.textContent="";
+      clearJarvisChoices();
+    },delay);
+  }
+  function suspendJarvisWake(){
+    jarvisWake.stop();
+    $("jarvisListener").hidden=true;
+  }
+  async function armJarvisWake(){
+    if(!jarvis.wake||jarvis.mode!=="idle"||document.visibilityState!=="visible")return;
+    const epoch=jarvis.epoch;
+    const listening=await jarvisWake.start();
+    if(epoch!==jarvis.epoch||!jarvis.wake||jarvis.mode!=="idle")return;
+    $("jarvisListener").hidden=!listening;
+    if(listening)jarvisWakeStatus.textContent="Bereit. Sag „Jarvis“ oder nenne den Befehl direkt danach.";
+  }
+  function cancelJarvisTask({disableWake=false,releaseModel=false}={}){
+    jarvis.epoch++;
+    clearTimeout(jarvis.hideTimer);
+    jarvis.controller?.abort();
+    jarvis.controller=null;
+    suspendJarvisWake();
+    stopJarvisSpeech();
+    disposeJarvisCapture(jarvis.capture);
+    if(releaseModel||jarvis.request)stopJarvisWorker();
+    clearJarvisChoices();
+    jarvisPanel.hidden=true;
+    jarvisHeard.hidden=true;
+    jarvisHeard.textContent="";
+    if(disableWake){
+      jarvis.wake=false;
+      jarvisWakeSetting.checked=false;
+      jarvisWakeStatus.textContent="Aus. „Jarvis“ hört erst wieder nach dem Einschalten.";
+    }
+    setJarvisMode("idle");
+    $("jarvisListener").hidden=true;
+    if(!disableWake)void armJarvisWake();
+  }
+  function startJarvisTask({preserveChoices=true}={}){
+    clearTimeout(jarvis.hideTimer);
+    jarvis.controller?.abort();
+    jarvis.controller=new AbortController();
+    suspendJarvisWake();
+    stopJarvisSpeech();
+    disposeJarvisCapture(jarvis.capture);
+    if(jarvis.request?.type==="transcribe")stopJarvisWorker();
+    if(!preserveChoices)clearJarvisChoices();
+    jarvisHeard.hidden=true;
+    jarvisHeard.textContent="";
+    setJarvisMode("working");
+    return ++jarvis.epoch;
+  }
+  async function completeJarvis(epoch,message,spoken=message,delay=5500){
+    if(epoch!==jarvis.epoch)return;
+    jarvisMessage(message);
+    if(spoken){
+      setJarvisMode("speaking");
+      await speakJarvis(spoken);
+      if(epoch!==jarvis.epoch)return;
+    }
+    setJarvisMode("idle");
+    hideJarvisLater(epoch,delay);
+    void armJarvisWake();
+  }
+
+  function jarvisHandleBlock(capture,samples){
+    if(!(samples instanceof Float32Array)||capture!==jarvis.capture)return;
+    capture.chunks.push(samples);
+    capture.length+=samples.length;
+    let energy=0;
+    for(const value of samples)energy+=value*value;
+    const elapsed=capture.length/capture.context.sampleRate;
+    if(energy/samples.length>.00015)capture.lastSound=elapsed;
+    if(!capture.finishing&&(elapsed>=9||capture.lastSound>0&&elapsed-capture.lastSound>=.9||!capture.lastSound&&elapsed>=3.5))void finishJarvisCapture();
+  }
+  async function beginJarvisCapture({fromWake=false}={}){
+    const epoch=startJarvisTask();
+    if(!jarvisSupported){void completeJarvis(epoch,"Dieser Browser unterstützt die lokale Mikrofonaufnahme nicht.","");return}
+    if(fromWake){
+      setJarvisMode("speaking");
+      jarvisMessage("Bin bereit.");
+      await speakJarvis("Bin bereit.");
+      if(epoch!==jarvis.epoch)return;
+      setJarvisMode("working");
+    }
+    jarvisMessage("Mikrofon wird geöffnet …");
+    let capture;
+    try{
+      const context=new jarvisAudioContext();
+      capture={epoch,context,chunks:[],length:0,lastSound:0,finishing:false};
+      jarvis.capture=capture;
+      const running=context.resume();
+      void running.catch(()=>{});
+      const module=context.audioWorklet?.addModule(jarvisAsset("microphone.js"));
+      if(!module)throw new Error("AudioWorklet fehlt");
+      void module.catch(()=>{});
+      const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+      capture.stream=stream;
+      if(epoch!==jarvis.epoch){stream.getTracks().forEach(track=>track.stop());return}
+      await Promise.all([running,module]);
+      if(epoch!==jarvis.epoch)return;
+      capture.source=context.createMediaStreamSource(stream);
+      capture.node=new window.AudioWorkletNode(context,"spotdeck-mic",{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
+      capture.node.port.onmessage=({data})=>{
+        if(data==="flushed"){capture.flushed?.();return}
+        jarvisHandleBlock(capture,data);
+      };
+      capture.source.connect(capture.node);
+      capture.node.connect(context.destination);
+      capture.timeout=setTimeout(()=>{if(jarvis.capture===capture)void finishJarvisCapture()},10000);
+      setJarvisMode("recording");
+      jarvisMessage(fromWake?"Bin bereit. Sag deinen Musikwunsch.":"Ich höre zu. Sag deinen Musikwunsch.");
+      void loadJarvisWorker().catch(()=>{});
+    }catch(error){
+      disposeJarvisCapture(capture);
+      if(epoch!==jarvis.epoch)return;
+      const denied=error?.name==="NotAllowedError"||error?.name==="NotFoundError";
+      void completeJarvis(epoch,denied?"Gib den Mikrofonzugriff frei oder prüfe dein Eingabegerät.":"Das Mikrofon konnte in diesem Browser nicht starten.","");
+    }
+  }
+  async function finishJarvisCapture(){
+    const capture=jarvis.capture;
+    if(!capture||capture.finishing||jarvis.mode!=="recording")return;
+    const {epoch}=capture;
+    capture.finishing=true;
+    setJarvisMode("working");
+    jarvisMessage("Sprache wird erkannt …");
+    await new Promise(resolve=>{
+      capture.flushed=resolve;
+      capture.flushTimeout=setTimeout(resolve,100);
+      try{capture.node.port.postMessage("flush")}catch{resolve()}
+    });
+    if(epoch!==jarvis.epoch)return;
+    const {chunks,length,lastSound,context}=capture;
+    const sampleRate=context.sampleRate;
+    disposeJarvisCapture(capture);
+    if(!lastSound||length<sampleRate*.28){
+      void completeJarvis(epoch,"Ich habe keinen Befehl gehört.","Ich habe keinen Befehl gehört.");
+      return;
+    }
+    try{
+      await loadJarvisWorker();
+      if(epoch!==jarvis.epoch)return;
+      jarvisMessage("Sprache wird erkannt …");
+      const text=await jarvisWorkerRequest("transcribe",jarvisSamples16k(chunks,length,sampleRate));
+      if(epoch===jarvis.epoch)await dispatchJarvis(epoch,text);
+    }catch(error){
+      if(epoch===jarvis.epoch)void completeJarvis(epoch,error.message,"");
+    }
+  }
+
+  async function runJarvisTrack(epoch,trackResult,action){
+    if(epoch!==jarvis.epoch)return;
+    clearJarvisChoices();
+    const queue=action==="queue";
+    if(!playback?.device||queue&&ownPlayback.active){
+      void completeJarvis(epoch,"Starte Spotify zuerst auf einem Wiedergabegerät.");
+      return;
+    }
+    const signal=jarvis.controller.signal;
+    const uri=trackResult.uri;
+    const worked=queue?(await api(playbackEndpoint(`/me/player/queue?uri=${encodeURIComponent(uri)}`),{method:"POST",signal})).ok:
+      await playUris([uri],{signal});
+    if(epoch!==jarvis.epoch)return;
+    if(!worked){void completeJarvis(epoch,"Spotify konnte den Befehl gerade nicht ausführen.");return}
+    const description=`${trackResult.name} von ${trackResult.artist}`;
+    const message=queue?`${description} ist in der Warteschlange.`:`Spiele ${description}.`;
+    void completeJarvis(epoch,message);
+  }
+  function chooseJarvisTrack(index){
+    const pending=jarvis.choices,result=pending?.items[index-1];
+    if(!result)return false;
+    const epoch=startJarvisTask({preserveChoices:false});
+    void runJarvisTrack(epoch,result,pending.action).catch(error=>jarvisCommandError(epoch,error));
+    return true;
+  }
+  function showJarvisChoices(epoch,items,action){
+    clearJarvisChoices();
+    jarvis.choices={items,action};
+    jarvisChoices.replaceChildren(...items.map((item,index)=>{
+      const button=document.createElement("button");
+      button.type="button";button.className="setting-action glass glass-clear";
+      button.textContent=`${index+1}. ${item.name} · ${item.artist}`;
+      button.addEventListener("click",()=>chooseJarvisTrack(index+1));
+      return button;
+    }));
+    void completeJarvis(epoch,"Welchen Treffer meinst du? Wähle einen Titel oder sag die Nummer.","Welchen Treffer meinst du?",25000);
+  }
+  function jarvisCommandError(epoch,error){
+    if(epoch!==jarvis.epoch||error?.name==="AbortError")return;
+    const message=error?.message==="NO_SESSION"||error?.message==="SESSION_EXPIRED"?"Verbinde SpotDeck zuerst mit Spotify.":
+      error?.status===429?"Spotify meldet gerade zu viele Anfragen. Versuche es gleich noch einmal.":
+      "Die Spotify-Suche oder Wiedergabe war gerade nicht verfügbar.";
+    void completeJarvis(epoch,message);
+  }
+  async function dispatchJarvis(epoch,text){
+    if(epoch!==jarvis.epoch)return;
+    const heard=String(text||"").trim().slice(0,240);
+    const command=JarvisCommands.parse(heard);
+    jarvisHeard.textContent=heard;
+    jarvisHeard.hidden=!heard;
+    if(command?.action==="cancel"){cancelJarvisTask();return}
+    if(command?.action==="choose"){
+      if(!chooseJarvisTrack(command.choice))void completeJarvis(epoch,"Dazu gibt es gerade keine passende Auswahl.");
+      return;
+    }
+    if(!command){void completeJarvis(epoch,"Sag zum Beispiel „Spiel Stressed Out von Twenty One Pilots“.","Welchen Song soll ich spielen?");return}
+    clearJarvisChoices();
+    try{
+      if(!loadSession())throw new Error("NO_SESSION");
+      if(["pause","resume","next"].includes(command.action)){
+        if(!playback?.device||ownPlayback.active){void completeJarvis(epoch,"Auf Spotify ist kein Wiedergabegerät aktiv.");return}
+        const action=command.action;
+        const endpoint=action==="pause"?"pause":action==="resume"?"play":"next";
+        const response=await api(playbackEndpoint("/me/player/"+endpoint),{method:action==="next"?"POST":"PUT",signal:jarvis.controller.signal});
+        if(epoch!==jarvis.epoch)return;
+        if(response.ok){setTimeout(poll,250);void completeJarvis(epoch,action==="pause"?"Pausiert.":action==="resume"?"Spiele weiter.":"Nächster Titel.")}
+        else void completeJarvis(epoch,"Spotify konnte den Befehl gerade nicht ausführen.");
+        return;
+      }
+      jarvisMessage("Suche bei Spotify …");
+      const result=await JarvisCommands.searchTracks(command,{signal:jarvis.controller.signal});
+      if(epoch!==jarvis.epoch)return;
+      if(result.match&&command.action!=="search")await runJarvisTrack(epoch,result.match,command.action);
+      else if(result.choices.length)showJarvisChoices(epoch,result.choices,command.action);
+      else void completeJarvis(epoch,"Dazu finde ich keinen passenden Spotify-Titel.");
+    }catch(error){jarvisCommandError(epoch,error)}
+  }
+  function onJarvisWake(tail){
+    if(!jarvis.wake||jarvis.mode!=="idle")return;
+    if(tail){
+      const epoch=startJarvisTask();
+      void dispatchJarvis(epoch,tail);
+    }else void beginJarvisCapture({fromWake:true});
+  }
+  function onJarvisMic(){
+    if(jarvis.mode==="recording")void finishJarvisCapture();
+    else if(jarvis.mode==="idle")void beginJarvisCapture();
+    else cancelJarvisTask();
+  }
+  jarvisMic.hidden=!jarvisSupported;
+  $("jarvisTalkSetting").disabled=!jarvisSupported;
+  if(!jarvisSupported)$("jarvisHelp").textContent="Dieser Browser unterstützt die lokale Mikrofonaufnahme für Whisper nicht.";
+  jarvisMic.addEventListener("click",onJarvisMic);
+  $("jarvisTalkSetting").addEventListener("click",()=>{
+    closeSettingsPanel();
+    onJarvisMic();
+  });
+  $("jarvisClose").addEventListener("click",()=>{
+    cancelJarvisTask();
+    jarvisMic.focus?.({preventScroll:true});
+  });
+  jarvisCapture.addEventListener("click",()=>void finishJarvisCapture());
+  jarvisWakeSetting.addEventListener("change",()=>{
+    jarvis.wake=jarvisWakeSetting.checked;
+    if(!jarvis.wake){suspendJarvisWake();jarvisWakeStatus.textContent="Aus.";return}
+    jarvisWakeStatus.textContent="Lokales deutsches Sprachpaket wird geprüft …";
+    void armJarvisWake();
+  });
+  jarvisVoice.addEventListener("change",()=>{
+    jarvisVoiceChoice=jarvisVoice.value;
+    try{localStorage.setItem("spotdeck.jarvis.voice",jarvisVoiceChoice)}catch{}
+    updateJarvisVoices();
+  });
+  $("jarvisTestVoice").addEventListener("click",async()=>{
+    if(jarvis.mode!=="idle")return;
+    const epoch=jarvis.epoch;
+    suspendJarvisWake();
+    setJarvisMode("speaking");
+    await speakJarvis("Bin bereit. Welchen Song soll ich spielen?");
+    if(epoch!==jarvis.epoch)return;
+    setJarvisMode("idle");
+    void armJarvisWake();
+  });
+  window.speechSynthesis?.addEventListener("voiceschanged",updateJarvisVoices);
+  updateJarvisVoices();
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="hidden"&&(jarvis.mode!=="idle"||jarvis.wake||jarvis.worker))cancelJarvisTask({disableWake:true,releaseModel:true});
+  });
+  window.addEventListener("pagehide",()=>cancelJarvisTask({disableWake:true,releaseModel:true}));
+  logoutBtn.addEventListener("click",()=>cancelJarvisTask({disableWake:true,releaseModel:true}));
+  // END JARVIS CONTROLLER
   requestWakeLock();
   faceSizeSetting.addEventListener("change",()=>{facePreferences.size=faceSizeSetting.value;applyFacePreferences()});
   transparencySetting.addEventListener("change",()=>{facePreferences.transparency=transparencySetting.value;applyFacePreferences()});
