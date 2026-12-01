@@ -1338,7 +1338,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.01.2" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.01.3" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1445,7 +1445,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.01.2</strong>
+        <strong id="appVersion">Version 2026.12.01.3</strong>
         <span id="appReleaseDate">Stand: 01.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2129,7 +2129,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.01.2","releasedAt":"2026-12-01","sourceId":"5679365cdcf511688140ac5e1977f26a0aeaf90360fffabf11f0d4c0b8311b51"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.01.3","releasedAt":"2026-12-01","sourceId":"e188664757da128fa73cecdce730043df192c45a68e50f663da49812f7c38d9c"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -2191,8 +2191,16 @@ THE SOFTWARE.
   let tokenRefreshPromise=null,authGeneration=0;
   const authRequests=new Set();
   const spotifyRetryKey="spotdeck.spotifyRetryUntil",spotifyRetryDelayKey="spotdeck.spotifyRetryDelay";
+  const spotifyRetrySourceKey="spotdeck.spotifyRetrySource";
+  const maxSpotifyRetryAt=8.64e15-60000;
+  // Spotify's playback response on Dec 1 supplied a 31,002-second wait. The
+  // incident expires at the reported deadline and only applies after a 429.
+  const spotifyPlaybackIncident={
+    observedAt:Date.UTC(2026,11,1,11,30,2),
+    retryAt:Date.UTC(2026,11,1,20,6,44)
+  };
   const playbackPollInterval=4000;
-  let spotifyRetryUntil=0,spotifyRetryDelay=0;
+  let spotifyRetryUntil=0,spotifyRetryDelay=0,spotifyRetrySource="";
   let localPlayer=null, localDeviceId=null, localPlayerPromise=null, sdkScriptPromise=null;
   let localPlayerEpoch=0, localStateLast=0, deviceRefreshEpoch=0, localPlayerCancel=null;
   let playbackMode="controller", deviceList=[], localVolume=.5, deviceTransferBusy=false;
@@ -2549,40 +2557,71 @@ THE SOFTWARE.
     }
   }
 
+  function saveSpotifyRetry(until,source){
+    spotifyRetryUntil=until;
+    spotifyRetrySource=source;
+    try{
+      localStorage.setItem(spotifyRetrySourceKey,source);
+      localStorage.setItem(spotifyRetryDelayKey,String(spotifyRetryDelay));
+      localStorage.setItem(spotifyRetryKey,String(until));
+    }catch{}
+  }
+
   function spotifyRateLimitUntil(now=Date.now()){
     try{
       const saved=Number(localStorage.getItem(spotifyRetryKey));
-      if(Number.isSafeInteger(saved)&&saved>spotifyRetryUntil)spotifyRetryUntil=saved;
+      const source=localStorage.getItem(spotifyRetrySourceKey);
+      const preferServer=source==="server"&&spotifyRetrySource!=="server"&&saved>now;
+      if(Number.isSafeInteger(saved)&&saved<maxSpotifyRetryAt&&(saved>spotifyRetryUntil||preferServer)){
+        const delay=Number(localStorage.getItem(spotifyRetryDelayKey));
+        if(Number.isSafeInteger(delay)&&delay>=60000&&delay<=7200000)spotifyRetryDelay=delay;
+        if(!source&&spotifyRetryDelay>0&&saved-spotifyRetryDelay>=spotifyPlaybackIncident.observedAt&&
+          saved<spotifyPlaybackIncident.retryAt&&now<spotifyPlaybackIncident.retryAt){
+          saveSpotifyRetry(spotifyPlaybackIncident.retryAt,"incident");
+        }else if(["server","incident","fallback","legacy"].includes(source)){
+          spotifyRetryUntil=saved;
+          spotifyRetrySource=source;
+        }else{
+          saveSpotifyRetry(saved,"legacy");
+        }
+      }
     }catch{}
     return spotifyRetryUntil>now?spotifyRetryUntil:0;
   }
 
   function showSpotifyRateLimit(until){
-    const minutes=Math.max(1,Math.ceil((until-Date.now())/60000));
-    const hours=Math.floor(minutes/60),remaining=minutes%60;
-    const duration=hours?(hours+" Std."+(remaining?" "+remaining+" Min.":"")):minutes+" Min.";
-    setSpotifySyncNotice("Spotify begrenzt die Abfragen. Nächster Versuch frühestens in "+duration);
+    const retry=new Date(Math.ceil(until/60000)*60000);
+    const today=retry.toDateString()===new Date().toDateString();
+    const time=retry.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";
+    const display=today?time:retry.toLocaleDateString("de-DE")+" um "+time;
+    const details=spotifyRetrySource==="incident"?
+      "Bekannte Wartefrist bis "+display+". Danach prüft SpotDeck erneut.":
+      spotifyRetrySource==="server"?
+        "Spotify meldet eine Wartezeit. SpotDeck prüft frühestens "+(today?"um ":"am ")+display+" erneut.":
+        "Spotifys Sperrdauer ist unbekannt. Nächste Prüfung "+(today?"um ":"am ")+display+".";
+    setSpotifySyncNotice("Spotify begrenzt die Abfragen. "+details);
   }
 
-  function rememberSpotifyRateLimit(response){
+  function rememberSpotifyRateLimit(response,path,method){
     const now=Date.now();
     const activeUntil=spotifyRateLimitUntil(now);
     const header=response.headers?.get?.("Retry-After")?.trim()||"";
     const seconds=/^\d+$/.test(header)?Number(header):NaN;
-    let waitMs=seconds*1000;
-    if(!Number.isSafeInteger(waitMs)||now+waitMs>Number.MAX_SAFE_INTEGER){
-      if(activeUntil){showSpotifyRateLimit(activeUntil);return}
-      // Some cross-origin 429 responses expose the status but hide Retry-After.
-      try{
-        const saved=Number(localStorage.getItem(spotifyRetryDelayKey));
-        if(Number.isSafeInteger(saved)&&saved>=60000&&saved<=1800000)spotifyRetryDelay=Math.max(spotifyRetryDelay,saved);
-      }catch{}
-      spotifyRetryDelay=Math.min(1800000,Math.max(60000,spotifyRetryDelay*2));
-      waitMs=spotifyRetryDelay;
-      try{localStorage.setItem(spotifyRetryDelayKey,String(waitMs))}catch{}
+    const waitMs=seconds*1000;
+    const hasHeader=Number.isSafeInteger(waitMs)&&now+waitMs<maxSpotifyRetryAt;
+    if(hasHeader){
+      const deadline=now+Math.max(1000,waitMs);
+      if(deadline>=activeUntil||spotifyRetrySource!=="server")saveSpotifyRetry(deadline,"server");
+    }else if(!activeUntil){
+      const playbackRead=(!method||method==="GET")&&["/me/player","/me/player/devices"].includes(path.split("?")[0]);
+      if(playbackRead&&now>=spotifyPlaybackIncident.observedAt&&now<spotifyPlaybackIncident.retryAt){
+        saveSpotifyRetry(spotifyPlaybackIncident.retryAt,"incident");
+      }else{
+        // A browser may hide Retry-After. Resume with one spaced probe.
+        spotifyRetryDelay=spotifyRetryDelay?Math.min(7200000,Math.max(1800000,spotifyRetryDelay*2)):60000;
+        saveSpotifyRetry(now+spotifyRetryDelay,"fallback");
+      }
     }
-    spotifyRetryUntil=Math.max(activeUntil,now+Math.max(1000,waitMs));
-    try{localStorage.setItem(spotifyRetryKey,String(spotifyRetryUntil))}catch{}
     showSpotifyRateLimit(spotifyRetryUntil);
   }
 
@@ -2597,7 +2636,10 @@ THE SOFTWARE.
     if(spotifyRateLimitUntil())return;
     if(spotifyRetryDelay||spotifyRetryUntil){
       spotifyRetryDelay=spotifyRetryUntil=0;
-      try{localStorage.removeItem(spotifyRetryDelayKey);localStorage.removeItem(spotifyRetryKey)}catch{}
+      spotifyRetrySource="";
+      try{
+        for(const key of [spotifyRetryKey,spotifyRetryDelayKey,spotifyRetrySourceKey])localStorage.removeItem(key);
+      }catch{}
     }
     setSpotifySyncNotice();
   }
@@ -2624,7 +2666,7 @@ THE SOFTWARE.
       headers:{...(options.headers||{}),Authorization:`Bearer ${s.access_token}`}
     });
     if(!current())throw authChanged();
-    if(r.status===429)rememberSpotifyRateLimit(r);
+    if(r.status===429)rememberSpotifyRateLimit(r,path,options.method);
     if(r.status===401){clearSession();setDisconnected();throw new Error("SESSION_EXPIRED")}
     for(const name of ["json","text"]){if(typeof r[name]!=="function")continue;const read=r[name].bind(r);r[name]=async(...args)=>{if(!authIsCurrent(generation,snapshot))throw authChanged();const value=await read(...args);if(!authIsCurrent(generation,snapshot))throw authChanged();return value}}
     return r;
@@ -2858,6 +2900,7 @@ THE SOFTWARE.
 
   function setConnected(){
     app.classList.remove("disconnected");
+    if(!playback&&artists.textContent==="Verbinde dein Spotify-Konto")setText(artists,"Spotify verbunden");
   }
 
   function getArt(item){
