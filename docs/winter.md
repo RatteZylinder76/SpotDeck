@@ -10,13 +10,13 @@ The user reported that lyrics sometimes fail when SpotDeck itself is the Spotify
 
 ## Snow behavior
 
-The existing single RAF drives a bounded canvas snow simulation. Flakes settle on an approximate head collision surface and on a 128-cell floor. A separate 16-cell snow cap follows the original face. A heavy cap can start a shake when automatic surprises are enabled and the major-scene slot is free. Released cap mass becomes visible falling portions, which land in the floor rather than disappearing.
+The existing animation loop drives a bounded snow simulation. Flakes can settle on the top of the Smiley and in free areas along the snow-covered village ground. Album art, title, lyrics and playback controls are protected from accumulation. A heavy snow cap can trigger a shake when automatic surprises are enabled and the major scene is free. The released snow falls and collects on the free ground.
 
-Pointer movement near the floor redistributes the pile and lifts some snow into falling portions. Pointer events pass through the decorative canvas; playback controls retain their normal interaction. Touch pointer movement uses the same behavior without a new capture/scroll handler. Window/face resize updates the collision geometry and preserves collected snow mass. Snow piles are in-memory scenery, not persisted across reloads.
+Moving a pointer or finger across the piles redistributes the snow. The snow layer passes input through to the player. When the viewport or playback controls change, snow follows the available ground. Existing snow melts in newly occupied areas. Piles reset on reload.
 
-Floor display height compresses gradually to a maximum of 50 CSS pixels (or 6.5% of a short viewport), keeping the player readable during long use. Stored mass remains in fixed-size arrays. Overflow falling portions merge into existing portions instead of growing the collection or deleting deposited mass. The explicit Snow clear action and disabling winter/ambient snow reset the scenery.
+The ground stays a shallow layer, with lower piles on short screens. When snow builds up, the child visits sooner and carries more loads to the side. The clear action and disabling ambient snow reset accumulated snow.
 
-Budgets are 110 airborne flakes on desktop quality, 68 on narrow mobile quality and 44 in TV mode, with at most 64 falling portions. Canvas backing pixels are capped at approximately 2.1 million. Measured automatic TV fallback also reduces snow density. There is no additional application animation loop, per-flake timer, audio analysis or per-frame layout measurement. Hidden tabs pause the simulation without catch-up. Reduced motion stops snowfall and shivering; existing snow stays static. Ambient can turn snow off independently of winter scenes.
+The **Schneesturm** setting adds denser snowfall and wind gusts when the ambient background is active. It is off by default and is saved with the winter settings. Short landscape screens and TV mode use fewer flakes. Hidden tabs pause snow simulation, while reduced motion keeps existing snow still. Canvas memory and falling snow portions stay bounded in both weather modes.
 
 ## Scenes and controls
 
@@ -26,13 +26,16 @@ Settings offers a scene preview action and Snow clear. The default frequency rem
 
 ## Verification
 
-Run the four dependency-free suites:
+Run the dependency-free winter checks.
 
 ```sh
 node tests/spotdeck.test.cjs
 node tests/halloween.test.cjs
 node tests/lookups.test.cjs
 node tests/winter.test.cjs
+node tests/winter-snow-placement.test.cjs
+node tests/mobile-scenes.test.cjs
+node tests/stage-lighting.test.cjs
 ```
 
 Winter tests cover migration, preserved preferences, six scene lifecycles, gaze/shivering, head collision, autonomous shaking, mass transfer through falling portions to the floor, pointer/resize mass conservation, TV/mobile/retina limits, hidden tabs, reduced motion, clearing and persistence. Bounded simulations exercise minute-long operation. Original face CSS blocks and mouth markup were compared to the previous working source and are unchanged. The interactive in-chat preview uses the existing white face appearance and seasonal graphics; it is a focused development preview, not a logged-in Spotify session.

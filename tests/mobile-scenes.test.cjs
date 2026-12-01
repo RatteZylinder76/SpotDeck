@@ -36,7 +36,9 @@ const {harness,html}=require('./spotdeck.test.cjs');
       assert.equal(h.frames.size,1,'Responsive scenes retain one animation loop');
     }
     h.run('winterSnow.flakes=[];winterSnow.clear();winterSnow.deposit(100,1000)');
-    const mass=h.run('winterSnow.totalMass()');h.window.innerHeight=height-35;h.event(h.window,'resize');h.step(34);
+    const mass=h.run('winterSnow.totalMass()');h.window.innerHeight=height-35;h.event(h.window,'resize');
+    // Measure the deposited snow independently of fresh flakes spawned by resizing.
+    h.run('winterSnow.flakes=[]');h.step(34);
     assert(Math.abs(h.run('winterSnow.totalMass()')-mass)<1e-6,'Changing browser height preserves collected snow');
     assert(h.run('sceneViewport.bottom')<=height-35-8,'Visible viewport shrink refreshes the scene bounds');
   }
