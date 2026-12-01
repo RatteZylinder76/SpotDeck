@@ -10,11 +10,11 @@ The user reported that lyrics sometimes fail when SpotDeck itself is the Spotify
 
 ## Snow behavior
 
-The existing animation loop drives a bounded snow simulation. Flakes can settle on the top of the Smiley and in free areas along the snow-covered village ground. Album art, title, lyrics and playback controls are protected from accumulation. A heavy snow cap can trigger a shake when automatic surprises are enabled and the major scene is free. The released snow falls and collects on the free ground.
+The existing animation loop drives a bounded snow simulation. Flakes can settle on top of the Smiley and on the ground. The weather layer runs behind the player and lyrics, so falling flakes stay visible through the gaps between letters. A heavy snow cap can trigger a shake when automatic surprises are enabled and the major scene is free. The released snow falls and collects on the ground.
 
-Moving a pointer or finger across the piles redistributes the snow. The snow layer passes input through to the player. When the viewport or playback controls change, snow follows the available ground. Existing snow melts in newly occupied areas. Piles reset on reload.
+With the player visible, snow collects above the timeline and dock. When Party or Show mode hides the controls, the same snowbank moves to the lower visible screen edge. Showing the controls brings the accumulated snow back to the ledge. Moving a pointer or finger across the piles redistributes the snow. Piles reset on reload.
 
-The ground stays a shallow layer, with lower piles on short screens. When snow builds up, the child visits sooner and carries more loads to the side. The clear action and disabling ambient snow reset accumulated snow.
+The snowbank stays shallow around the village, with lower piles on short screens. When snow builds up, the child visits sooner and carries more loads. Each load leaves the scene when the child clears the visible edge. The clear action and disabling ambient snow reset accumulated snow.
 
 The **Schneesturm** setting adds denser snowfall and wind gusts when the ambient background is active. It is off by default and is saved with the winter settings. Short landscape screens and TV mode use fewer flakes. Hidden tabs pause snow simulation, while reduced motion keeps existing snow still. Canvas memory and falling snow portions stay bounded in both weather modes.
 

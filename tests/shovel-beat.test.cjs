@@ -36,14 +36,21 @@ const {harness,html}=require('./spotdeck.test.cjs');
   assert(h.run('!!winterSnow.shoveler'),'A child arrives when the pile is high');
   const mass=h.run('winterSnow.totalMass()'),initial=h.run('winterSnow.floor.slice(10,118).reduce((a,b)=>a+b,0)');
   h.run('for(var i=0;i<2300;i++)winterSnow.step(.05,1000+i*50)');
-  assert(Math.abs(h.run('winterSnow.totalMass()')-mass)<1e-6,'Shovelling conserves carried, thrown and deposited snow');
-  assert(h.run('winterSnow.floor.slice(10,118).reduce((a,b)=>a+b,0)')<initial,'Working area gets gradually cleared into a side bank');
-  assert(h.run('winterSnow.chunks.length')<=64);assert.equal(h.frames.size,1);
+  assert(Math.abs(h.run('winterSnow.totalMass()')-mass)<1e-6,'Shovelling accounts for deposited, carried and removed snow');
+  assert(h.run('winterSnow.floor.slice(10,118).reduce((a,b)=>a+b,0)')<initial,'The child gradually clears the working area');
+  assert(h.run('winterSnow.clearedMass')>0,'Several minutes of cleanup remove snow from the scene');
+  assert.equal(h.run('winterSnow.chunks.length'),0,'Offscreen snow creates no chunks that could accumulate');
+  assert.equal(h.run('winterSnow.floor.length'),128);assert.equal(h.run('winterSnow.head.length'),16);assert.equal(h.frames.size,1);
   h.run('winterSnow.clear();winterSnow.floor.fill(1);winterSnow.stepShoveler(.1,200000)');assert.equal(h.run('winterSnow.shoveler'),null,'Low snow does not summon the child');
   h.run('winterSnow.floor.fill(240);festiveWorld.cover={left:0,right:800,top:50,bottom:600};winterSnow.stepShoveler(.1,200001)');assert.equal(h.run('winterSnow.shoveler'),null,'No route is drawn through the album cover');
-  h.run('festiveWorld.cover=null;winterSnow.stepShoveler(.1,200002);winterSnow.shoveler.load=100;winterSnow.floor[50]-=100;facePreferences.surprises=false;winterSnow.stepShoveler(.1,200003)');
-  assert.equal(h.run('winterSnow.shoveler'),null);assert(Math.abs(h.run('winterSnow.totalMass()')-mass)<1e-6,'Disabling returns carried snow');
-  console.log('PASS automatic shovelling, side banks, conservation, low-snow threshold, cover clearance and clean cancellation.');
+  h.run(`festiveWorld.cover=null;winterSnow.stepShoveler(.1,200002);
+    winterSnow.floor[50]-=100;
+    Object.assign(winterSnow.shoveler,{load:100,state:'carry',x:-20,pickupX:50.5*800/winterSnow.floor.length});
+    facePreferences.surprises=false;winterSnow.stepShoveler(.1,200003);`);
+  assert.equal(h.run('winterSnow.shoveler'),null);
+  assert.equal(h.run('winterSnow.floor[50]'),240,'Disabling interrupts the trip and returns its snow to the pickup point');
+  assert(Math.abs(h.run('winterSnow.totalMass()')-mass)<1e-6);
+  console.log('PASS automatic shovelling, offscreen removal, conservation, low-snow threshold, cover clearance and clean cancellation.');
 
   // No personal device is used: all media objects and permissions below are fakes.
   const a=harness({preferences:{tempoLookup:false}});
