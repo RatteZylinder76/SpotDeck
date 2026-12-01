@@ -132,6 +132,7 @@
       font-weight:500;
       white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     }
+    #spotifySyncNotice{margin:8px 0 0;color:#ffe1a3;font-size:clamp(11px,1.15vw,15px);line-height:1.35}
 
 
     .face-panel{
@@ -1151,6 +1152,7 @@
           </div>
           <div class="vice-radio">VICE NIGHTS · RADIO</div><h1 id="title">SpotDeck</h1>
           <p id="artists">Verbinde dein Spotify-Konto</p>
+          <p id="spotifySyncNotice" role="status" hidden></p>
           <div class="party-progress" id="partyProgress" role="progressbar" aria-label="Titelfortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span id="partyProgressFill"></span></div>
         </div>
 
@@ -1310,6 +1312,7 @@
       <button class="setting-action glass glass-clear" id="localPlaybackBtn" hidden>Auf diesem Gerät starten</button>
       <button class="setting-action glass glass-clear" id="sdkAuthBtn" hidden>Spotify für lokale Wiedergabe verbinden</button>
       <p class="setting-note" id="playerStatus" role="status" aria-live="polite">Controller-Modus: Spotify auf einem anderen Gerät starten.</p>
+      <p class="setting-note" id="spotifySyncSettingsNotice" hidden></p>
       <label class="label" for="devicePicker">Spotify-Gerät</label>
       <select class="setting-field" id="devicePicker"><option value="">Geräte laden …</option></select>
       <button class="setting-action glass glass-clear" id="refreshDevices">Geräte aktualisieren</button>
@@ -1335,7 +1338,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.01.1" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.01.2" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1442,7 +1445,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.01.1</strong>
+        <strong id="appVersion">Version 2026.12.01.2</strong>
         <span id="appReleaseDate">Stand: 01.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2126,7 +2129,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.01.1","releasedAt":"2026-12-01","sourceId":"7a716d64091d56aa30ac344599eb9bc6260a5e5964c52ea9e07fae53d0b18bb1"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.01.2","releasedAt":"2026-12-01","sourceId":"5679365cdcf511688140ac5e1977f26a0aeaf90360fffabf11f0d4c0b8311b51"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -2187,6 +2190,9 @@ THE SOFTWARE.
   let faceAudioContext=null, lastFaceSound=-Infinity;
   let tokenRefreshPromise=null,authGeneration=0;
   const authRequests=new Set();
+  const spotifyRetryKey="spotdeck.spotifyRetryUntil",spotifyRetryDelayKey="spotdeck.spotifyRetryDelay";
+  const playbackPollInterval=4000;
+  let spotifyRetryUntil=0,spotifyRetryDelay=0;
   let localPlayer=null, localDeviceId=null, localPlayerPromise=null, sdkScriptPromise=null;
   let localPlayerEpoch=0, localStateLast=0, deviceRefreshEpoch=0, localPlayerCancel=null;
   let playbackMode="controller", deviceList=[], localVolume=.5, deviceTransferBusy=false;
@@ -2535,11 +2541,77 @@ THE SOFTWARE.
     return tokenRefreshPromise;
   }
 
+  function setSpotifySyncNotice(message=""){
+    for(const id of ["spotifySyncNotice","spotifySyncSettingsNotice"]){
+      const notice=$(id);
+      setText(notice,message);
+      notice.hidden=!message;
+    }
+  }
+
+  function spotifyRateLimitUntil(now=Date.now()){
+    try{
+      const saved=Number(localStorage.getItem(spotifyRetryKey));
+      if(Number.isSafeInteger(saved)&&saved>spotifyRetryUntil)spotifyRetryUntil=saved;
+    }catch{}
+    return spotifyRetryUntil>now?spotifyRetryUntil:0;
+  }
+
+  function showSpotifyRateLimit(until){
+    const minutes=Math.max(1,Math.ceil((until-Date.now())/60000));
+    const hours=Math.floor(minutes/60),remaining=minutes%60;
+    const duration=hours?(hours+" Std."+(remaining?" "+remaining+" Min.":"")):minutes+" Min.";
+    setSpotifySyncNotice("Spotify begrenzt die Abfragen. Nächster Versuch frühestens in "+duration);
+  }
+
+  function rememberSpotifyRateLimit(response){
+    const now=Date.now();
+    const activeUntil=spotifyRateLimitUntil(now);
+    const header=response.headers?.get?.("Retry-After")?.trim()||"";
+    const seconds=/^\d+$/.test(header)?Number(header):NaN;
+    let waitMs=seconds*1000;
+    if(!Number.isSafeInteger(waitMs)||now+waitMs>Number.MAX_SAFE_INTEGER){
+      if(activeUntil){showSpotifyRateLimit(activeUntil);return}
+      // Some cross-origin 429 responses expose the status but hide Retry-After.
+      try{
+        const saved=Number(localStorage.getItem(spotifyRetryDelayKey));
+        if(Number.isSafeInteger(saved)&&saved>=60000&&saved<=1800000)spotifyRetryDelay=Math.max(spotifyRetryDelay,saved);
+      }catch{}
+      spotifyRetryDelay=Math.min(1800000,Math.max(60000,spotifyRetryDelay*2));
+      waitMs=spotifyRetryDelay;
+      try{localStorage.setItem(spotifyRetryDelayKey,String(waitMs))}catch{}
+    }
+    spotifyRetryUntil=Math.max(activeUntil,now+Math.max(1000,waitMs));
+    try{localStorage.setItem(spotifyRetryKey,String(spotifyRetryUntil))}catch{}
+    showSpotifyRateLimit(spotifyRetryUntil);
+  }
+
+  function spotifyDeferredResponse(){
+    const until=spotifyRateLimitUntil();
+    if(!until||!loadSession())return null;
+    showSpotifyRateLimit(until);
+    return new Response(null,{status:429,headers:{"Retry-After":String(Math.ceil((until-Date.now())/1000))}});
+  }
+
+  function spotifySyncRestored(){
+    if(spotifyRateLimitUntil())return;
+    if(spotifyRetryDelay||spotifyRetryUntil){
+      spotifyRetryDelay=spotifyRetryUntil=0;
+      try{localStorage.removeItem(spotifyRetryDelayKey);localStorage.removeItem(spotifyRetryKey)}catch{}
+    }
+    setSpotifySyncNotice();
+  }
+
   async function api(path,options={}){
+    if(options.signal?.aborted)throw Object.assign(new Error("Request expired"),{name:"AbortError"});
+    const deferred=spotifyDeferredResponse();
+    if(deferred)return deferred;
     const generation=authGeneration,initialSnapshot=localStorage.getItem("spotdeck.session"),ready=await refreshIfNeeded();
     if((generation!==authGeneration||!ready&&localStorage.getItem("spotdeck.session")!==initialSnapshot)&&loadSession())throw authChanged();
     if(!ready) throw new Error("NO_SESSION");
     if(options.signal?.aborted)throw Object.assign(new Error("Request expired"),{name:"AbortError"});
+    const delayed=spotifyDeferredResponse();
+    if(delayed)return delayed;
     const s=loadSession();
     if(!s||typeof s.access_token!=="string"||!s.access_token)throw new Error("NO_SESSION");
     const snapshot=localStorage.getItem("spotdeck.session"),request=authRequest(options.signal);
@@ -2552,6 +2624,7 @@ THE SOFTWARE.
       headers:{...(options.headers||{}),Authorization:`Bearer ${s.access_token}`}
     });
     if(!current())throw authChanged();
+    if(r.status===429)rememberSpotifyRateLimit(r);
     if(r.status===401){clearSession();setDisconnected();throw new Error("SESSION_EXPIRED")}
     for(const name of ["json","text"]){if(typeof r[name]!=="function")continue;const read=r[name].bind(r);r[name]=async(...args)=>{if(!authIsCurrent(generation,snapshot))throw authChanged();const value=await read(...args);if(!authIsCurrent(generation,snapshot))throw authChanged();return value}}
     return r;
@@ -2739,6 +2812,7 @@ THE SOFTWARE.
     const epoch=++deviceRefreshEpoch;
     try{
       const r=await api("/me/player/devices");
+      if(r.status===429)return;
       if(!r.ok) throw new Error("Geräte konnten nicht geladen werden.");
       const data=await r.json();if(epoch!==deviceRefreshEpoch) return;
       deviceList=data.devices || [];renderDevicePicker();
@@ -2765,6 +2839,7 @@ THE SOFTWARE.
   }
 
   function setDisconnected(){
+    setSpotifySyncNotice();
     if(ownPlayback.active){teardownLocalPlayer();clearInterval(pollTimer);pollTimer=null;return}
     app.classList.add("disconnected");
     dot.classList.remove("online");
@@ -2974,6 +3049,8 @@ THE SOFTWARE.
         if(state){renderLocalState(state,"fallback");return}
       }
       if(controller.signal.aborted)return;
+      const retryAt=spotifyRateLimitUntil();
+      if(retryAt){showSpotifyRateLimit(retryAt);return}
       if(local && started-lastRemotePoll<15000)return;
       lastRemotePoll=started;
       const apiStarted=performance.now();
@@ -2982,13 +3059,20 @@ THE SOFTWARE.
       diagnose("api-state",{durationMs:runtime.queryMs,status:r.status});
       if(revision!==playbackRevision||epoch!==localPlayerEpoch||controller.signal.aborted)return;
       if(r.status===204){
+        spotifySyncRestored();
         if(local)return;
         if(!ownPlayback.active){setConnected();renderPlayback(null)}
         return;
       }
-      if(!r.ok)return;
+      if(!r.ok){
+        if(r.status!==429)setSpotifySyncNotice(r.status===403?
+          "Spotify verweigert gerade den Zugriff auf die Wiedergabe.":
+          "Die Spotify-Wiedergabe konnte gerade nicht abgefragt werden.");
+        return;
+      }
       const data=await r.json();
       if(revision!==playbackRevision||epoch!==localPlayerEpoch||controller.signal.aborted)return;
+      spotifySyncRestored();
       if(ownPlayback.active){if(data?.is_playing){stopOwnedAudio();renderPlayback(data)}return}
       setConnected();
       if(local && data?.item)rememberTrackMetadata(data.item);
@@ -3001,6 +3085,7 @@ THE SOFTWARE.
     }catch(error){
       diagnose("poll-error",{kind:error.name==="AbortError"?"timeout":"request-failed"});
       if(error.message==="NO_SESSION"||error.message==="SESSION_EXPIRED")setDisconnected();
+      else if(error.name!=="AbortError"&&!spotifyRateLimitUntil())setSpotifySyncNotice("Spotify ist gerade nicht erreichbar. SpotDeck versucht es erneut.");
     }finally{
       clearTimeout(timeout);if(pollController===controller)pollController=null;
       pollBusy=false;runtime.polls=0;
@@ -8702,7 +8787,7 @@ THE SOFTWARE.
     if(loadSession()){
       setConnected();
       await poll();
-      pollTimer=setInterval(poll,2000);
+      if(loadSession())pollTimer=setInterval(poll,playbackPollInterval);
     }else{
       setDisconnected();
     }

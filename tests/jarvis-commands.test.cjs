@@ -149,6 +149,7 @@ assert.deepEqual(rank("Love Is Gone","David Guetta",[
     if(parsed.pathname.endsWith("devices"))return response({devices:[]});
     return response(null,204);
   }});
+  tested.context.Response=Response;
   await tested.flush();
   tested.context.request={title:"Love Is Gone Radio Edit",artist:"David Guetta"};
   const result=await tested.run("JarvisCommands.searchTracks(request,{signal:new AbortController().signal})");
@@ -162,16 +163,12 @@ assert.deepEqual(rank("Love Is Gone","David Guetta",[
   tested.context.cancelled=cancelled.signal;
   await assert.rejects(tested.run("JarvisCommands.searchTracks(request,{signal:cancelled})"),{name:"AbortError"});
   assert.equal(tested.requests.filter(request=>new URL(request.url).pathname==="/v1/search").length,2);
-  rateLimited=true;
-  await assert.rejects(tested.run("JarvisCommands.searchTracks(request)"),{message:/zu viele Anfragen/,status:429});
-  assert.equal(tested.requests.filter(request=>new URL(request.url).pathname==="/v1/search").length,3);
-  rateLimited=false;
   findPrettyUgly=true;
   tested.context.request=parse("Ähm, Pretty Ugly von Sara Larson.",songRequest);
   const uncertain=await tested.run("JarvisCommands.searchTracks(request)");
   assert.equal(uncertain.match,null);
   assert.equal(uncertain.choices[0].id,pretty.id,"Title-only fallback recovers a transcribed artist typo without playing automatically");
-  assert.deepEqual(tested.requests.filter(request=>new URL(request.url).pathname==="/v1/search").slice(3)
+  assert.deepEqual(tested.requests.filter(request=>new URL(request.url).pathname==="/v1/search").slice(2)
     .map(request=>new URL(request.url).searchParams.get("q")),
     ["track:pretty ugly artist:sara larson","track:pretty ugly"]);
 
@@ -222,4 +219,12 @@ assert.deepEqual(rank("Love Is Gone","David Guetta",[
   const known=await tested.run("JarvisCommands.searchTracks({title:'Pretty Ugly',artist:'Server Larsen'})");
   assert.equal(known.match,null);
   assert.equal(known.choices[0]?.id,pretty.id,"A relevant cached track is offered without autoplay");
+
+  rateLimited=true;
+  const beforeLimit=queries().length;
+  await assert.rejects(tested.run("JarvisCommands.searchTracks(request)"),{message:/zu viele Anfragen/,status:429});
+  assert.equal(queries().length,beforeLimit+1);
+  rateLimited=false;
+  await assert.rejects(tested.run("JarvisCommands.searchTracks(request)"),{message:/zu viele Anfragen/,status:429});
+  assert.equal(queries().length,beforeLimit+1,"Jarvis respects the cooldown before retrying Spotify");
 })().catch(error=>{console.error(error);process.exitCode=1});
