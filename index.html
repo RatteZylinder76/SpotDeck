@@ -1308,16 +1308,10 @@
       <select class="setting-field" id="playbackMode">
         <option value="controller">Andere Geräte steuern</option>
         <option value="local">Auf diesem Gerät abspielen</option>
-        <option value="soloist">Spotify Soloist · lokaler Player</option>
       </select>
       <button class="setting-action glass glass-clear" id="localPlaybackBtn" hidden>Auf diesem Gerät starten</button>
       <button class="setting-action glass glass-clear" id="sdkAuthBtn" hidden>Spotify für lokale Wiedergabe verbinden</button>
       <p class="setting-note" id="playerStatus" role="status" aria-live="polite">Controller-Modus: Spotify auf einem anderen Gerät starten.</p>
-      <div id="soloistSettings" hidden>
-        <button class="setting-action glass glass-clear" id="soloistConnect">Mit Soloist verbinden</button>
-        <p class="setting-note">Starte Soloist und den SpotDeck-Helfer auf diesem Rechner. Wähle Soloist anschließend in deiner Spotify-App als Ausgabegerät.</p>
-        <a class="setting-note" href="https://github.com/RatteZylinder76/SpotDeck#spotify-soloist" target="_blank" rel="noopener noreferrer">Soloist einrichten ↗</a>
-      </div>
       <p class="setting-note" id="spotifySyncSettingsNotice" hidden></p>
       <label class="label" for="devicePicker">Spotify-Gerät</label>
       <select class="setting-field" id="devicePicker"><option value="">Geräte laden …</option></select>
@@ -1344,7 +1338,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.01.4" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.01.5" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1451,7 +1445,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.01.4</strong>
+        <strong id="appVersion">Version 2026.12.01.5</strong>
         <span id="appReleaseDate">Stand: 01.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -1461,7 +1455,6 @@
   <div class="toast" id="toast"></div>
 </div>
 
-<script src="./soloist-playback.js?v=2026.12.01.4"></script>
 <script>
 /* Bundled js-yaml 4.3.2, https://github.com/nodeca/js-yaml/tree/4.3.2
 (The MIT License)
@@ -2136,7 +2129,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.01.4","releasedAt":"2026-12-01","sourceId":"ce9976ec67ee4b3e9a614092726ade08afab05a7d40957b73564ed084fef4b5e"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.01.5","releasedAt":"2026-12-01","sourceId":"e188664757da128fa73cecdce730043df192c45a68e50f663da49812f7c38d9c"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -2179,10 +2172,6 @@ THE SOFTWARE.
   const motionSetting=$("motionSetting"), motionStatus=$("motionStatus"), faceSoundSetting=$("faceSoundSetting");
   const playbackModeSelect=$("playbackMode"), devicePicker=$("devicePicker"), playerStatus=$("playerStatus");
   const localPlaybackBtn=$("localPlaybackBtn"), sdkAuthBtn=$("sdkAuthBtn"), refreshDevicesBtn=$("refreshDevices");
-  const soloistConnect=$("soloistConnect"), soloistSettings=$("soloistSettings");
-  const soloistURL="http://127.0.0.1:8898",soloistPreference="spotdeck.soloistMode";
-  const soloistSource=window.SpotDeckSoloist?.createPlaybackSource();
-  let soloistStream=null,soloistRetry=null,soloistOnline=false;
   const faceSizeSetting=$("faceSizeSetting"), transparencySetting=$("transparencySetting");
   const stageLightUnits=[
     {id:"moving-heads",label:"Moving Heads",method:"drawMovingHeads"},
@@ -2561,7 +2550,6 @@ THE SOFTWARE.
   }
 
   function setSpotifySyncNotice(message=""){
-    if(usingSoloist())message="";
     for(const id of ["spotifySyncNotice","spotifySyncSettingsNotice"]){
       const notice=$(id);
       setText(notice,message);
@@ -2695,166 +2683,7 @@ THE SOFTWARE.
   function isLocalPlayback(){
     return playbackMode==="local" && localPlayer && localDeviceId && playback?.device?.id===localDeviceId;
   }
-  function playerMessage(message){setText(playerStatus,message)}
-  function usingSoloist(){return playbackMode==="soloist"}
-
-  function stopSoloist(){
-    clearTimeout(soloistRetry);soloistRetry=null;
-    soloistStream?.abort();soloistStream=null;
-    soloistOnline=false;soloistSource?.reset();
-    soloistConnect.disabled=false;
-    setText(soloistConnect,"Mit Soloist verbinden");
-  }
-
-  function renderSoloistState(state){
-    if(!usingSoloist()||!soloistOnline)return;
-    if(state.player){
-      if(state.player.is_playing&&ownPlayback.active){stopOwnedAudio();return}
-      setConnected();
-      renderPlayback(state.player);
-      playerMessage(`Live mit ${state.deviceName || "Spotify Soloist"} verbunden.`);
-      return;
-    }
-    if(playback?.spotdeck_source==="soloist")renderPlayback(null);
-    playerMessage(state.loggedIn?"Wähle Soloist in der Spotify-App als Ausgabegerät.":"Wähle den Soloist-Player in Spotify Connect, um ihn anzumelden.");
-  }
-
-  function readSoloistFrame(frame){
-    let event="message";
-    const data=[];
-    for(const line of frame.split("\n")){
-      if(line.startsWith("event:"))event=line.slice(6).trim();
-      if(line.startsWith("data:"))data.push(line.slice(5).trimStart());
-    }
-    if(!data.length)return;
-    let message;
-    try{message=JSON.parse(data.join("\n"))}catch{return}
-    if(event==="bridge"){
-      soloistOnline=message?.status==="connected";
-      if(!soloistOnline){
-        soloistSource.reset();
-        if(playback?.spotdeck_source==="soloist")renderPlayback(null);
-        playerMessage("Der SpotDeck-Helfer wartet auf Spotify Soloist. Läuft Soloist mit aktivierter Schnittstelle?");
-      }else playerMessage("Mit Soloist verbunden. Warte auf die Wiedergabe …");
-      return;
-    }
-    if(event==="message"&&message?.type==="error"){
-      showToast("Spotify Soloist konnte den Befehl gerade nicht ausführen.");
-      return;
-    }
-    if(event==="message"&&["auth_state","playback_state","track_changed","playback_changed","device_changed","position_sync","volume_changed","options_changed","context_changed"].includes(message?.type)){
-      renderSoloistState(soloistSource.receive(message));
-    }
-  }
-
-  async function readSoloistStream(controller){
-    let opened=false;
-    const timeout=setTimeout(()=>controller.abort(),15000);
-    try{
-      const response=await fetch(`${soloistURL}/events`,{
-        mode:"cors",targetAddressSpace:"loopback",credentials:"omit",redirect:"error",cache:"no-store",signal:controller.signal
-      });
-      clearTimeout(timeout);
-      if(!response.ok||!response.body||response.headers.get("Content-Type")?.split(";")[0]!=="text/event-stream")throw new Error("Soloist stream unavailable");
-      opened=true;
-      const reader=response.body.getReader(),decoder=new TextDecoder();
-      let pending="";
-      try{
-        while(soloistStream===controller&&!controller.signal.aborted){
-          const {value,done}=await reader.read();
-          if(done||soloistStream!==controller||controller.signal.aborted)break;
-          pending+=decoder.decode(value,{stream:true});
-          let end;
-          while((end=pending.indexOf("\n\n"))!==-1){
-            if(end>524288)throw new Error("Soloist frame too large");
-            readSoloistFrame(pending.slice(0,end));
-            pending=pending.slice(end+2);
-          }
-          if(pending.length>524288)throw new Error("Soloist frame too large");
-        }
-      }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
-    }catch{/* The same UI covers a stopped helper, a denied permission, and interrupted streams. */}
-    finally{
-      clearTimeout(timeout);
-      if(soloistStream===controller){
-        stopSoloist();
-        if(playback?.spotdeck_source==="soloist")renderPlayback(null);
-        playerMessage(opened?"Soloist-Verbindung unterbrochen. SpotDeck verbindet sich erneut.":"SpotDeck-Helfer nicht erreichbar. Starte ihn und erlaube Chrome den Zugriff auf lokale Apps.");
-        if(opened)soloistRetry=setTimeout(startSoloist,3500);
-      }
-    }
-  }
-
-  function startSoloist(){
-    if(!usingSoloist()||soloistStream)return;
-    if(!soloistSource){playerMessage("Die Soloist-Erweiterung konnte nicht geladen werden. Lade SpotDeck neu.");return}
-    clearTimeout(soloistRetry);soloistRetry=null;
-    const controller=new AbortController();soloistStream=controller;
-    soloistConnect.disabled=true;
-    playerMessage("SpotDeck sucht den lokalen Soloist-Helfer …");
-    void readSoloistStream(controller);
-  }
-
-  async function resumeSoloistIfAllowed(){
-    for(const name of ["loopback-network","local-network-access"]){
-      try{
-        const permission=await navigator.permissions?.query({name});
-        if(permission?.state==="granted")startSoloist();
-        if(permission)return;
-      }catch{/* Chrome versions expose either permission name. */}
-    }
-  }
-
-  async function sendSoloistCommand(command,fields={},signal){
-    if(!usingSoloist()||!soloistOnline||!soloistSource?.snapshot().isActive){
-      showToast("Wähle zuerst Soloist in der Spotify-App als Ausgabegerät.");return false;
-    }
-    try{
-      const response=await fetch(`${soloistURL}/command`,{
-        method:"POST",mode:"cors",targetAddressSpace:"loopback",credentials:"omit",redirect:"error",signal,
-        headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"command",command,...fields})
-      });
-      if(response.ok)return true;
-    }catch(error){if(error.name==="AbortError")return false}
-    if(usingSoloist())showToast("Befehl konnte nicht an Soloist gesendet werden.");
-    return false;
-  }
-
-  function startSpotifyPolling(){
-    if(usingSoloist()||!loadSession()||pollTimer!==null)return;
-    pollTimer=setInterval(poll,playbackPollInterval);
-  }
-
-  function setPlaybackMode(value){
-    if(!["controller","local","soloist"].includes(value)||value===playbackMode)return;
-    const wasSoloist=usingSoloist();
-    playbackMode=value;playbackModeSelect.value=value;
-    soloistSettings.hidden=!usingSoloist();
-    devicePicker.disabled=usingSoloist();refreshDevicesBtn.hidden=usingSoloist();
-    localPlaybackBtn.hidden=value!=="local";sdkAuthBtn.hidden=true;
-    likeBtn.disabled=usingSoloist()||ownPlayback.active;
-    likeBtn.title=usingSoloist()?"Lieblingssongs in der Spotify-App verwalten":"Gefällt mir";
-    if(usingSoloist()){
-      try{localStorage.setItem(soloistPreference,"true")}catch{}
-      clearInterval(pollTimer);pollTimer=null;deviceRefreshEpoch++;
-      pollController?.abort();likedController?.abort();runtime.likedTrack=null;
-      teardownLocalPlayer();
-      if(ownPlayback.active)stopOwnedAudio();
-      deviceList=[];renderPlayback(null);setConnected();setSpotifySyncNotice();
-      playerMessage("Verbinde SpotDeck mit dem lokalen Spotify Soloist.");
-      return;
-    }
-    if(wasSoloist){
-      try{localStorage.removeItem(soloistPreference)}catch{}
-      stopSoloist();lastRemotePoll=-Infinity;runtime.likedTrack=null;
-      if(!ownPlayback.active)renderPlayback(null);
-      if(loadSession()){startSpotifyPolling();void poll();void refreshSpotifyDevices()}
-      else setDisconnected();
-    }
-    if(value==="local")void prepareLocalPlayback();
-    else playerMessage("Controller-Modus. Ein Spotify-Gerät aus der Liste auswählen.");
-  }
-
+  function playerMessage(message){playerStatus.textContent=message}
   function teardownLocalPlayer(){
     localPlayerEpoch++;playbackRevision++;
     if(localPlayerCancel){localPlayerCancel();localPlayerCancel=null}
@@ -2976,13 +2805,11 @@ THE SOFTWARE.
     return localPlayerPromise;
   }
   async function transferPlayback(id,play){
-    if(usingSoloist())throw new Error("Das Soloist-Gerät wählst du in der Spotify-App.");
     if(ownPlayback.active)stopOwnedAudio();
     const r=await api("/me/player",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({device_ids:[id],play:!!play})});
     if(!r.ok) throw new Error(r.status===403 ? "Spotify erlaubt den Gerätewechsel nicht. Premium und Geräteberechtigung prüfen." : "Gerätewechsel fehlgeschlagen. Gerät in Spotify öffnen und erneut versuchen.");
   }
   async function startLocalPlayback(){
-    if(usingSoloist())return;
     if(ownPlayback.active)stopOwnedAudio();
     // Must run synchronously in this click event, before any await (autoplay on iOS).
     if(deviceTransferBusy) return;
@@ -2993,9 +2820,7 @@ THE SOFTWARE.
     deviceTransferBusy=true;localPlaybackBtn.disabled=true;
     try{
       await activation;
-      if(usingSoloist())return;
       await transferPlayback(localDeviceId,true);
-      if(usingSoloist())return;
       playbackMode="local";playbackModeSelect.value="local";
       if(!playback?.device || playback.device.id!==localDeviceId){
         playback={...(playback || {}),device:{id:localDeviceId,name:"SpotDeck – dieses Gerät",volume_percent:Math.round(localVolume*100)}};
@@ -3025,7 +2850,6 @@ THE SOFTWARE.
     devicePicker.value=active || "";
   }
   async function refreshSpotifyDevices(){
-    if(usingSoloist())return;
     if(!loadSession()){deviceList=[];renderDevicePicker();return}
     const epoch=++deviceRefreshEpoch;
     try{
@@ -3037,13 +2861,11 @@ THE SOFTWARE.
     }catch(error){if(epoch===deviceRefreshEpoch) playerMessage(error.message)}
   }
   function playbackEndpoint(path){
-    if(usingSoloist())return path;
     const id=isLocalPlayback() ? localDeviceId : playback?.device?.id;
     return id ? `${path}${path.includes("?")?"&":"?"}device_id=${encodeURIComponent(id)}` : path;
   }
   async function seekPlayback(ms){
     if(ownPlayback.active){ownedAudio.currentTime=clamp(ms,0,ownedDuration())/1000;beatEngine.anchor(ownedPosition(),!ownedAudio.paused,performance.now(),true);resetVibeLyrics();effects.queue=[];return}
-    if(usingSoloist()){await sendSoloistCommand("seek",{position_ms:Math.round(ms)});return}
     const local=isLocalPlayback(),revision=++playbackRevision,epoch=localPlayerEpoch,trackId=playback?.item?.id,deviceId=playback?.device?.id;
     pollController?.abort();
     if(local) await localPlayer.seek(ms);
@@ -3060,7 +2882,6 @@ THE SOFTWARE.
 
   function setDisconnected(){
     setSpotifySyncNotice();
-    if(usingSoloist())return;
     if(ownPlayback.active){teardownLocalPlayer();clearInterval(pollTimer);pollTimer=null;return}
     app.classList.add("disconnected");
     dot.classList.remove("online");
@@ -3153,10 +2974,6 @@ THE SOFTWARE.
         art.style.opacity="1";
       };
       img.src=image;
-    }else if(!image&&usingSoloist()&&!ownPlayback.active){
-      art.dataset.src="";
-      art.removeAttribute?.("src");
-      bg.style.backgroundImage="";
     }
 
     const dur=item?.duration_ms||0;
@@ -3196,7 +3013,7 @@ THE SOFTWARE.
     clearTimeout(metadataTimer);
     if(!ownPlayback.active)metadataTimer=setTimeout(()=>{
       metadataTimer=null;if(playback?.item?.id!==item?.id)return;
-      if(!usingSoloist()&&item?.type==="track"&&runtime.likedTrack!==trackId){runtime.likedTrack=trackId;void checkLiked(trackId)}
+      if(item?.type==="track"){if(runtime.likedTrack!==trackId){runtime.likedTrack=trackId;void checkLiked(trackId)}}
       if(item?.type==="track"&&lyricsTrackId!==trackId)void loadLyrics(false);
     },150);
 
@@ -3206,7 +3023,7 @@ THE SOFTWARE.
     }else{
       startVibeFace();
     }
-    if(!ownPlayback.active&&!liveBeat.active){applyCatalogTempo();if(beatEngine.kind==="catalog")beatEngine.anchor(getCurrentPositionMs(),!!data?.is_playing,performance.now(),forceClock)}
+    if(!ownPlayback.active&&!liveBeat.active){applyCatalogTempo();if(beatEngine.kind==="catalog")beatEngine.anchor(data?.progress_ms||0,!!data?.is_playing)}
     startProgressAnimation();
   }
 
@@ -3258,7 +3075,7 @@ THE SOFTWARE.
   }
 
   async function poll(){
-    if(usingSoloist()||pollBusy||document.visibilityState==="hidden")return;
+    if(pollBusy||document.visibilityState==="hidden")return;
     pollBusy=true;runtime.polls=1;
     const revision=playbackRevision,epoch=localPlayerEpoch,started=performance.now();
     const controller=new AbortController();pollController=controller;
@@ -3320,7 +3137,6 @@ THE SOFTWARE.
 
   async function playPause(){
     if(ownPlayback.active){if(ownedAudio.paused)await startOwnedAudio();else{ownedAudio.pause();renderOwnedPlayback()}return}
-    if(usingSoloist()){await sendSoloistCommand(playback?.is_playing?"pause":"play");return}
     if(isLocalPlayback()){
       const activation=localPlayer.activateElement();
       try{await activation;await localPlayer.togglePlay()}catch{showToast("Lokale Wiedergabe konnte nicht gestartet werden.")}
@@ -3341,7 +3157,6 @@ THE SOFTWARE.
 
   async function skip(path){
     if(ownPlayback.active)return;
-    if(usingSoloist()){await sendSoloistCommand(path==="previous"?"skip_prev":"skip_next");return}
     if(isLocalPlayback()){
       try{await (path==="previous"?localPlayer.previousTrack():localPlayer.nextTrack())}catch{showToast("Titelwechsel lokal nicht möglich.")}
       return;
@@ -3354,7 +3169,6 @@ THE SOFTWARE.
 
   async function toggleShuffle(){
     if(ownPlayback.active)return;
-    if(usingSoloist()){await sendSoloistCommand("set_shuffle",{enabled:!playback?.shuffle_state});return}
     if(!playback?.device){showToast("Kein aktives Spotify-Gerät");return}
     const next=!playback.shuffle_state;
     const r=await api(playbackEndpoint(`/me/player/shuffle?state=${next}`),{method:"PUT"});
@@ -3365,7 +3179,7 @@ THE SOFTWARE.
   }
 
   async function toggleLike(){
-    if(ownPlayback.active||usingSoloist())return;
+    if(ownPlayback.active)return;
     const item=playback?.item;
     if(item?.type!=="track"||!item.id){showToast("Nur bei Musiktiteln verfügbar");return}
     const uri=item.uri || `spotify:track:${item.id}`;
@@ -3397,10 +3211,6 @@ THE SOFTWARE.
 
   async function playContext(uri){
     if(ownPlayback.active)stopOwnedAudio();
-    if(usingSoloist()){
-      if(await sendSoloistCommand("play",{uri}))library.classList.remove("open");
-      return;
-    }
     if(!playback?.device){showToast("Starte Spotify zuerst auf einem Wiedergabegerät");return}
     const r=await api(playbackEndpoint("/me/player/play"),{
       method:"PUT",
@@ -3419,12 +3229,6 @@ THE SOFTWARE.
     if(!playback?.device){showToast("Starte Spotify zuerst auf einem Wiedergabegerät");return false}
     const clean=uris.filter(Boolean).slice(0,50);
     if(!clean.length){showToast("Keine Songs gefunden");return false}
-    if(usingSoloist()){
-      if(clean.length>1){showToast("Starte mehrere Lieblingssongs in der Spotify-App.");return false}
-      const played=await sendSoloistCommand("play",{uri:clean[0]},signal);
-      if(played)library.classList.remove("open");
-      return played;
-    }
     const r=await api(playbackEndpoint("/me/player/play"),{
       method:"PUT",
       signal,
@@ -3500,7 +3304,6 @@ THE SOFTWARE.
       row.addEventListener("click",e=>{
         if(e.target.closest("[data-stop]")) return;
         const idx=Number(row.dataset.track);
-        if(usingSoloist()){void playUris([libraryTracks[idx]?.uri]);return}
         const ordered=[...libraryTracks.slice(idx),...libraryTracks.slice(0,idx)].map(t=>t.uri);
         playUris(ordered);
       });
@@ -3652,7 +3455,7 @@ THE SOFTWARE.
     if(ownPlayback.active)return ownedPosition();
     if(!playback) return 0;
     let pos=playback.progress_ms || 0;
-    if(playback.is_playing){const elapsed=Math.max(0,performance.now()-lastPollAt),correction=Math.max(-elapsed*.08,Math.min(elapsed*.08,playbackClockCorrection));pos+=elapsed*(playback.spotdeck_playback_speed??1)+correction}
+    if(playback.is_playing){const elapsed=Math.max(0,performance.now()-lastPollAt),correction=Math.max(-elapsed*.08,Math.min(elapsed*.08,playbackClockCorrection));pos+=elapsed+correction}
     return Math.max(0,pos);
   }
 
@@ -3921,7 +3724,6 @@ THE SOFTWARE.
     if(!Number.isFinite(v))return false;
     const value=Math.round(clamp(v,0,100));
     if(ownPlayback.active){ownedAudio.volume=value/100;volumeValue.textContent=`${value}%`;return true}
-    if(usingSoloist())return sendSoloistCommand("set_volume",{volume:value},signal);
     if(isLocalPlayback()){
       try{
         await localPlayer.setVolume(value/100);
@@ -3989,7 +3791,6 @@ THE SOFTWARE.
 
   logoutBtn.addEventListener("click",()=>{
     clearSession();
-    if(usingSoloist())setPlaybackMode("controller");
     settings.classList.remove("open");
     setDisconnected();
   });
@@ -8358,10 +8159,6 @@ THE SOFTWARE.
   function ownedPosition(){return Math.max(0,(Number(ownedAudio.currentTime)||0)*1000)}
   function ownedDuration(){return Number.isFinite(ownedAudio.duration)?ownedAudio.duration*1000:0}
   async function pauseSpotifyForOwnedAudio(){
-    if(usingSoloist()){
-      if(playback?.is_playing&&!await sendSoloistCommand("pause"))throw Error("Bitte Soloist in der Spotify-App pausieren und erneut versuchen.");
-      return;
-    }
     if(!loadSession())return;
     const r=await api("/me/player/pause",{method:"PUT"});
     if(!r.ok&&r.status!==404)throw Error("Spotify bitte zuerst pausieren. Die Testquelle startet erst, wenn die Wiedergabe pausiert werden konnte.");
@@ -8394,9 +8191,7 @@ THE SOFTWARE.
     ownPlayback.active=false;delete app.dataset.audioSource;beatEngine.reset("free");effects.queue=[];resetVibeLyrics();syncedLyrics=[];
     for(const button of [prevBtn,nextBtn,shuffleBtn,likeBtn])button.disabled=false;
     const previous=ownPlayback.previous;ownPlayback.previous=null;
-    if(usingSoloist()){renderPlayback(null);if(soloistOnline)renderSoloistState(soloistSource.snapshot())}
-    else if(previous){renderPlayback({...previous,is_playing:false})}else{playback=null;title.textContent="SpotDeck";artists.textContent="Verbinde Spotify oder starte eine Testquelle";album.textContent="Spotify";art.removeAttribute?.("src");bg.style.backgroundImage="";setDisconnected()}
-    likeBtn.disabled=usingSoloist();
+    if(previous){renderPlayback({...previous,is_playing:false})}else{playback=null;title.textContent="SpotDeck";artists.textContent="Verbinde Spotify oder starte eine Testquelle";album.textContent="Spotify";art.removeAttribute?.("src");bg.style.backgroundImage="";setDisconnected()}
     if(loadSession())void poll();startVibeFace();renderBeatDiagnostic(true);ownedStatus.textContent="Testquelle beendet. Spotify wird nicht automatisch fortgesetzt.";
   }
   function renderOwnedPlayback(){
@@ -9027,20 +8822,15 @@ THE SOFTWARE.
     const existing=loadSession();
     if(existing && existing.auth_version!==AUTH_VERSION){
       clearSession();
+      setDisconnected();
       showToast("Einmal neu mit Spotify verbinden");
-    }
-    let savedSoloist=false;
-    try{savedSoloist=localStorage.getItem(soloistPreference)==="true"}catch{}
-    if(savedSoloist){
-      setPlaybackMode("soloist");
-      void resumeSoloistIfAllowed();
       return;
     }
 
     if(loadSession()){
       setConnected();
       await poll();
-      startSpotifyPolling();
+      if(loadSession())pollTimer=setInterval(poll,playbackPollInterval);
     }else{
       setDisconnected();
     }
@@ -10078,9 +9868,8 @@ const JarvisCommands=(()=>{
     }
     const signal=jarvis.controller.signal;
     const uri=trackResult.uri;
-    const worked=queue
-      ? usingSoloist()?await sendSoloistCommand("add_to_queue",{uri},signal):(await api(playbackEndpoint(`/me/player/queue?uri=${encodeURIComponent(uri)}`),{method:"POST",signal})).ok
-      : await playUris([uri],{signal});
+    const worked=queue?(await api(playbackEndpoint(`/me/player/queue?uri=${encodeURIComponent(uri)}`),{method:"POST",signal})).ok:
+      await playUris([uri],{signal});
     if(epoch!==jarvis.epoch)return;
     if(!worked){void completeJarvis(epoch,"Spotify konnte den Befehl gerade nicht ausführen.",{key:"cannotPlay"});return}
     const description=`${trackResult.name} von ${trackResult.artist}`;
@@ -10145,7 +9934,7 @@ const JarvisCommands=(()=>{
     }
     clearJarvisChoices();
     try{
-      if(!loadSession()&&!(usingSoloist()&&["volume","pause","resume","next","previous"].includes(command.action)))throw new Error("NO_SESSION");
+      if(!loadSession())throw new Error("NO_SESSION");
       if(command.action==="volume"){
         const current=isLocalPlayback()?localVolume*100:playback?.device?.volume_percent;
         if(ownPlayback.active||!playback?.device||!Number.isFinite(command.value)&&!Number.isFinite(current)){
@@ -10163,14 +9952,11 @@ const JarvisCommands=(()=>{
         const action=command.action;
         const endpoint=action==="resume"?"play":action;
         const skip=action==="next"||action==="previous";
-        const signal=jarvis.controller.signal;
-        const worked=usingSoloist()
-          ? await sendSoloistCommand({pause:"pause",resume:"play",next:"skip_next",previous:"skip_prev"}[action],{},signal)
-          : (await api(playbackEndpoint("/me/player/"+endpoint),{method:skip?"POST":"PUT",signal})).ok;
+        const response=await api(playbackEndpoint("/me/player/"+endpoint),{method:skip?"POST":"PUT",signal:jarvis.controller.signal});
         if(epoch!==jarvis.epoch)return;
         const message={pause:"Pausiert.",resume:"Spiele weiter.",next:"Nächster Titel.",previous:"Vorheriger Titel."}[action];
         const key={pause:"paused",resume:"resumed",next:"skipped",previous:"previous"}[action];
-        if(worked){if(!usingSoloist())setTimeout(poll,250);void completeJarvis(epoch,message,{key})}
+        if(response.ok){setTimeout(poll,250);void completeJarvis(epoch,message,{key})}
         else void completeJarvis(epoch,"Spotify konnte den Befehl gerade nicht ausführen.",{key:"cannotPlay"});
         return;
       }
@@ -10289,32 +10075,29 @@ const JarvisCommands=(()=>{
   faceSoundSetting.addEventListener("change",()=>{facePreferences.sound=faceSoundSetting.checked;applyFacePreferences();if(facePreferences.sound)playFaceSound()});
   if(reducedFaceMotion.addEventListener) reducedFaceMotion.addEventListener("change",applyFacePreferences);
   else if(reducedFaceMotion.addListener) reducedFaceMotion.addListener(applyFacePreferences);
-  playbackModeSelect.addEventListener("change",()=>setPlaybackMode(playbackModeSelect.value));
-  soloistConnect.addEventListener("click",startSoloist);
+  playbackModeSelect.addEventListener("change",()=>{
+    playbackMode=playbackModeSelect.value;
+    localPlaybackBtn.hidden=playbackMode!=="local";
+    sdkAuthBtn.hidden=true;
+    if(playbackMode==="local") void prepareLocalPlayback();
+    else playerMessage("Controller-Modus. Ein Spotify-Gerät aus der Liste auswählen.");
+  });
   localPlaybackBtn.addEventListener("click",()=>{void startLocalPlayback()});
   sdkAuthBtn.addEventListener("click",beginAuth);
   refreshDevicesBtn.addEventListener("click",()=>{void refreshSpotifyDevices()});
   devicePicker.addEventListener("change",()=>{
     const id=devicePicker.value;
-    if(!id || deviceTransferBusy||usingSoloist()) return;
+    if(!id || deviceTransferBusy) return;
     if(id===localDeviceId){void startLocalPlayback();return}
     deviceTransferBusy=true;devicePicker.disabled=true;
     transferPlayback(id,!!playback?.is_playing).then(()=>{
-      if(usingSoloist())return;
       playbackMode="controller";playbackModeSelect.value="controller";localPlaybackBtn.hidden=true;
       playerMessage("Wiedergabe wurde an das ausgewählte Spotify-Gerät übergeben.");
       setTimeout(()=>{void poll();void refreshSpotifyDevices()},400);
-    }).catch(error=>{if(!usingSoloist())playerMessage(error.message)}).finally(()=>{deviceTransferBusy=false;devicePicker.disabled=usingSoloist()});
+    }).catch(error=>playerMessage(error.message)).finally(()=>{deviceTransferBusy=false;devicePicker.disabled=false});
   });
-  window.addEventListener("storage",event=>{
-    if(event.key!==soloistPreference)return;
-    if(event.newValue==="true"){
-      setPlaybackMode("soloist");
-      void resumeSoloistIfAllowed();
-    }else if(usingSoloist())setPlaybackMode("controller");
-  });
-  window.addEventListener("pagehide",()=>{stopSoloist();teardownLocalPlayer();if(faceAudioContext) void faceAudioContext.suspend()});
-  window.addEventListener("pageshow",event=>{startProgressAnimation();scheduleBlink();if(event.persisted&&usingSoloist())void resumeSoloistIfAllowed()});
+  window.addEventListener("pagehide",()=>{teardownLocalPlayer();if(faceAudioContext) void faceAudioContext.suspend()});
+  window.addEventListener("pageshow",()=>{startProgressAnimation();scheduleBlink()});
   applyFacePreferences();
   applyPartyPreferences();
   startVibeFace();

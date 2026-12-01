@@ -3,7 +3,6 @@ const repo=path.resolve(__dirname,'..'),release=JSON.parse(fs.readFileSync(path.
 const html=fs.readFileSync(path.join(repo,'index.html'),'utf8'),settings=html.slice(html.indexOf('<div class="settings"'),html.indexOf('<div class="toast"'));
 assert(settings.indexOf('id="appVersion"')>settings.indexOf('id="logoutBtn"'),'Version appears below the last settings action');
 assert(settings.includes('Version '+release.version),'The visible footer identifies this embedded release');
-assert(html.includes('soloist-playback.js?v='+release.version),'The Soloist code uses the current release cache key');
 assert(!/fetch\([^)]*(?:commits|release\.json)/.test(html),'The version does not substitute a newer remote version for a cached document');
 function command(root,...args){return cp.spawnSync(process.execPath,[path.join(root,'scripts/prepare-release.cjs'),...args],{cwd:root,encoding:'utf8'})}
 assert.equal(command(repo,'--check').status,0,'The repository release stamp and CSP hashes are current');
@@ -11,15 +10,11 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'spotdeck-release-check-'));
 try{
   fs.mkdirSync(path.join(dir,'scripts'));
   fs.mkdirSync(path.join(dir,'voice'));
-  for(const file of ['index.html','mouth-preview.html','indexOLD.html','indexnoclock.html','release.json','scripts/prepare-release.cjs','voice/microphone.js','voice/whisper-worker.mjs','voice/natural-voice.mjs','soloist-playback.js','scripts/soloist-bridge.cjs'])fs.copyFileSync(path.join(repo,file),path.join(dir,file));
+  for(const file of ['index.html','mouth-preview.html','indexOLD.html','indexnoclock.html','release.json','scripts/prepare-release.cjs','voice/microphone.js','voice/whisper-worker.mjs','voice/natural-voice.mjs'])fs.copyFileSync(path.join(repo,file),path.join(dir,file));
   const worker=path.join(dir,'voice/whisper-worker.mjs');
   fs.appendFileSync(worker,'\n// changed voice worker\n');
   assert.notEqual(command(dir,'--check').status,0,'An updated voice worker needs a new release');
   fs.copyFileSync(path.join(repo,'voice/whisper-worker.mjs'),worker);
-  const soloist=path.join(dir,'soloist-playback.js');
-  fs.appendFileSync(soloist,'\n// changed Soloist adapter\n');
-  assert.notEqual(command(dir,'--check').status,0,'An updated Soloist adapter needs a new release');
-  fs.copyFileSync(path.join(repo,'soloist-playback.js'),soloist);
   fs.appendFileSync(path.join(dir,'index.html'),'\n<!-- changed application document -->\n');
   assert.notEqual(command(dir,'--check').status,0,'Changed code cannot pass with a stale release');
   assert.notEqual(command(dir).status,0,'Ordinary regeneration cannot silently reuse the old release for changed code');
