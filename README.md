@@ -81,6 +81,29 @@ To enable GitHub Pages on a **private** repository, you must use a specific setu
 3.  You will be redirected to the Spotify login page to authorize the application.
 4.  After authorization, you will be redirected back to your SpotDeck display, and it will begin showing your current playback status.
 
+## Spotify Soloist
+
+Für ein Party-Setup kann ein Mac mit Apple-Chip, ein Linux-Rechner oder ein unterstützter Windows-PC als eigener Spotify-Connect-Player dienen. Starte SpotDeck in Chrome auf demselben Rechner. Dein iPhone bleibt die Fernbedienung. SpotDeck nutzt Songwechsel, Pause und Abspielposition aus Soloist für die Anzeige, Lyrics, den Smiley und die Konzertlichter. Songtext und Taktinformationen kommen weiter aus den bisherigen Quellen.
+
+1. Lade [Spotify Soloist](https://developer.spotify.com/documentation/soloist/reference/downloads-and-updates) für deinen Rechner herunter und erstelle einen [Soloist-Schlüssel](https://developer.spotify.com/dashboard/soloist). Spotify erklärt Download und erste Verbindung in der [Soloist-Einrichtung](https://developer.spotify.com/documentation/soloist/tutorials/getting-started).
+2. Öffne auf dem Mac im entpackten Soloist-Ordner ein Terminal. Die Eingabe des Schlüssels bleibt dabei unsichtbar.
+
+   ```zsh
+   read -rs 'SOLOIST_API_KEY?Soloist-Schlüssel: '; printf '\n'
+   ./soloist --device-name 'SpotDeck Party' --api-key "$SOLOIST_API_KEY" --ws 127.0.0.1:9090
+   unset SOLOIST_API_KEY
+   ```
+
+3. Lade den [SpotDeck-Helfer](https://raw.githubusercontent.com/RatteZylinder76/SpotDeck/main/scripts/soloist-bridge.cjs) herunter. Öffne ein zweites Terminal und starte ihn mit [Node.js 22 oder neuer](https://nodejs.org/en/download). Der folgende Befehl geht vom Ordner „Downloads“ aus.
+
+   ```sh
+   node ~/Downloads/soloist-bridge.cjs
+   ```
+
+4. Öffne SpotDeck in Chrome und wähle **Einstellungen → Wiedergabe → Spotify Soloist · lokaler Player → Mit Soloist verbinden**. Erlaube Chrome den Zugriff auf lokale Apps, falls es danach fragt. Wähle anschließend **SpotDeck Party** als Ausgabegerät in der Spotify-App und starte einen Song.
+
+Soloist und der Helfer bleiben während der Wiedergabe geöffnet. Der Helfer lauscht nur auf `127.0.0.1` und lässt standardmäßig die offizielle SpotDeck-Seite zu. Der Schlüssel wird beim Start von Soloist eingegeben. Die Wiedergabeabfragen und Standardbefehle laufen lokal. Spotify-Katalogsuche und Bibliothek verwenden weiterhin die Web-API. Wenn das iPhone selbst die Musik ausgibt, wähle in SpotDeck wieder **Andere Geräte steuern**.
+
 ## 💻 Keyboard Shortcuts
 
 | Key | Action | Notes |
