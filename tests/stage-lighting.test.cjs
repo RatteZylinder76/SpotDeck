@@ -14,6 +14,7 @@ function stageCanvas(canvas) {
   const saved = [];
   const frames = [];
   let path = [];
+  let maskTransform = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
   const blankFrame = () => ({ marks: [], colors: new Set(), erased: [], painted: false });
   let frame = blankFrame();
   const mark = (method, args) => {
@@ -23,10 +24,12 @@ function stageCanvas(canvas) {
   const gradient = (method, args) => {
     assert(args.every(Number.isFinite), `${method} must have finite arguments`);
     if (method === 'radial') assert(args[2] >= 0 && args[5] >= 0, 'Valid gradient radii');
-    return { addColorStop(offset, color) {
+    const stops = [];
+    return { method, stops, addColorStop(offset, color) {
       assert(offset >= 0 && offset <= 1, 'Valid gradient offset');
       assert.equal(typeof color, 'string');
       assert(!color.includes('NaN'), 'Valid gradient color');
+      stops.push([offset, color]);
       frame.colors.add(color);
     } };
   };
@@ -38,10 +41,10 @@ function stageCanvas(canvas) {
       frame = blankFrame();
       frames.push(frame);
     },
-    save() { saved.push([this.globalAlpha, this.globalCompositeOperation]); },
+    save() { saved.push([this.globalAlpha, this.globalCompositeOperation, maskTransform]); },
     restore() {
       assert(saved.length, 'Canvas restore has a matching save');
-      [this.globalAlpha, this.globalCompositeOperation] = saved.pop();
+      [this.globalAlpha, this.globalCompositeOperation, maskTransform] = saved.pop();
     },
     beginPath() { path = []; },
     rect(x, y, width, height) {
@@ -58,22 +61,39 @@ function stageCanvas(canvas) {
     ellipse(...args) {
       assert(args[2] >= 0 && args[3] >= 0, 'Valid ellipse radii');
       mark('ellipse', args.slice(0, 7));
-      path.push(box(args[0] - args[2], args[1] - args[3], 2 * args[2], 2 * args[3]));
+      const { x, y, scaleX, scaleY } = maskTransform;
+      path.push(box(x + (args[0] - args[2]) * scaleX, y + (args[1] - args[3]) * scaleY, 2 * args[2] * scaleX, 2 * args[3] * scaleY));
+    },
+    translate(x, y) {
+      mark('translate', [x, y]);
+      if (this.globalCompositeOperation === 'destination-out') {
+        maskTransform = { ...maskTransform, x: maskTransform.x + x * maskTransform.scaleX, y: maskTransform.y + y * maskTransform.scaleY };
+      }
+    },
+    scale(scaleX, scaleY) {
+      mark('scale', [scaleX, scaleY]);
+      if (this.globalCompositeOperation === 'destination-out') {
+        maskTransform = { ...maskTransform, scaleX: maskTransform.scaleX * scaleX, scaleY: maskTransform.scaleY * scaleY };
+      }
     },
     fillRect(...args) {
       mark('fillRect', args);
-      if (this.globalCompositeOperation === 'destination-out') frame.erased.push(box(...args));
-      else if (this.globalAlpha > 0) frame.painted = true;
+      assert.notEqual(this.globalCompositeOperation, 'destination-out', 'Foreground protection never cuts a rectangular hole');
+      if (this.globalAlpha > 0) frame.painted = true;
     },
   });
-  for (const method of ['moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo', 'translate', 'rotate', 'scale', 'setTransform']) {
+  for (const method of ['moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo', 'rotate', 'setTransform']) {
     ctx[method] = (...args) => mark(method, args);
   }
   for (const method of ['fill', 'stroke', 'strokeRect']) {
     ctx[method] = function(...args) {
       assert(this.globalAlpha >= 0 && this.globalAlpha <= 1, 'Valid light opacity');
       mark(method, [this.globalAlpha, ...args]);
-      if (this.globalCompositeOperation === 'destination-out' && method === 'fill') frame.erased.push(...path);
+      if (this.globalCompositeOperation === 'destination-out' && method === 'fill') {
+        assert.equal(this.fillStyle.method, 'radial', 'Foreground protection softly tapers toward its edges');
+        assert.deepEqual(this.fillStyle.stops.at(-1), [1, '#00000000'], 'The outside edge is fully transparent');
+        frame.erased.push(...path);
+      }
       else if (this.globalCompositeOperation !== 'destination-out' && this.globalAlpha > 0) frame.painted = true;
     };
   }
