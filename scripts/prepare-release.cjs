@@ -5,18 +5,19 @@ const root=path.resolve(__dirname,'..'),args=process.argv.slice(2),check=args.in
 const dateArg=args.find(arg=>arg.startsWith('--date='));
 if(args.some(arg=>!['--check','--bump'].includes(arg)&&!arg.startsWith('--date='))||check&&bump||dateArg&&!bump)throw Error('Use --check or --bump [--date=YYYY-MM-DD].');
 const pages=['index.html','mouth-preview.html','indexOLD.html','indexnoclock.html'];
-const voiceAssets=['voice/microphone.js','voice/whisper-worker.mjs','voice/natural-voice.mjs'];
+const runtimeAssets=['voice/microphone.js','voice/whisper-worker.mjs','voice/natural-voice.mjs','soloist-playback.js','scripts/soloist-bridge.cjs'];
 const original=new Map(pages.map(file=>[file,fs.readFileSync(path.join(root,file),'utf8')]));
 const footerPattern=/<!-- BEGIN RELEASE FOOTER -->[\s\S]*?<!-- END RELEASE FOOTER -->/;
 const releasePattern=/\/\/ BEGIN APP RELEASE[\s\S]*?\/\/ END APP RELEASE/;
 const cspPattern=/<meta\b(?=[^>]*http-equiv="Content-Security-Policy")[^>]*>/gi;
 const previewLinkPattern=/mouth-preview\.html\?v=[A-Za-z0-9.-]+/g;
+const soloistAssetPattern=/soloist-playback\.js\?v=[A-Za-z0-9.-]+/g;
 const sha=value=>crypto.createHash('sha256').update(value).digest('hex');
 function canonical(html){
-  return html.replace(/\r\n/g,'\n').replace(footerPattern,'<!-- RELEASE FOOTER -->').replace(releasePattern,'// APP RELEASE').replace(previewLinkPattern,'mouth-preview.html?v=RELEASE').replace(cspPattern,tag=>tag.replace(/script-src\s+[^;"]*/g,'script-src BUILD_HASHES'));
+  return html.replace(/\r\n/g,'\n').replace(footerPattern,'<!-- RELEASE FOOTER -->').replace(releasePattern,'// APP RELEASE').replace(previewLinkPattern,'mouth-preview.html?v=RELEASE').replace(soloistAssetPattern,'soloist-playback.js?v=RELEASE').replace(cspPattern,tag=>tag.replace(/script-src\s+[^;"]*/g,'script-src BUILD_HASHES'));
 }
 const documents=pages.map(file=>file+'\0'+canonical(original.get(file)));
-const assets=voiceAssets.map(file=>file+'\0'+sha(fs.readFileSync(path.join(root,file))));
+const assets=runtimeAssets.map(file=>file+'\0'+sha(fs.readFileSync(path.join(root,file))));
 const fingerprint=sha([...documents,...assets,fs.readFileSync(__filename,'utf8')].join('\0'));
 const metadataPath=path.join(root,'release.json'),saved=JSON.parse(fs.readFileSync(metadataPath,'utf8'));
 function validDate(value){const date=new Date(value+'T00:00:00Z');return /^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value;}
@@ -41,7 +42,7 @@ const footer='<!-- BEGIN RELEASE FOOTER -->\n      <footer class="settings-versi
 const block='// BEGIN APP RELEASE\n  const APP_RELEASE = Object.freeze('+JSON.stringify(release)+');\n  // END APP RELEASE';
 let index=original.get('index.html');
 if(!footerPattern.test(index)||!releasePattern.test(index))throw Error('Missing release markers in index.html.');
-index=index.replace(footerPattern,footer).replace(releasePattern,block).replace(previewLinkPattern,'mouth-preview.html?v='+release.version);
+index=index.replace(footerPattern,footer).replace(releasePattern,block).replace(previewLinkPattern,'mouth-preview.html?v='+release.version).replace(soloistAssetPattern,'soloist-playback.js?v='+release.version);
 const prepared=new Map(original);prepared.set('index.html',index);
 for(const file of pages)prepared.set(file,cspHashes(prepared.get(file)));
 if(check){
