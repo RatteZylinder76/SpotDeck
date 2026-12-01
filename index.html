@@ -855,6 +855,10 @@
     .ambient-moon{position:absolute;right:10%;top:12%;width:clamp(48px,8vw,140px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 25%,#f2e2cc55,#c5b4cb18 65%,transparent 70%);box-shadow:0 0 70px #d5b2dc0d}
     .ambient-pumpkin{position:absolute;left:3%;bottom:6%;font-size:clamp(28px,4vw,72px);opacity:.22}
     .shell{position:relative;z-index:1}
+    #stageLightingCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+    .stage-lighting-unit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+    .stage-lighting-unit .setting-row{min-width:0;margin:0}
+    .stage-lighting-unit .setting-action{min-height:36px;margin:0;padding:6px 12px}
     .art-wrap{position:relative;overflow:visible}#art{position:relative;z-index:2}
     .cover-ghost{position:absolute;width:32%;left:58%;top:0;z-index:1;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(0) rotate(-12deg);transition:transform 1s var(--ease),opacity .7s}
     .cover-ghost.visible{opacity:.85;visibility:visible;transform:translateY(-62%) rotate(10deg)}
@@ -1085,6 +1089,7 @@
   <div id="sceneSafeArea" aria-hidden="true"></div>
   <canvas id="winterSnow" aria-hidden="true" hidden></canvas>
   <div class="halloween-ambient" aria-hidden="true"><span class="ambient-moon"></span><span class="ambient-pumpkin">🎃</span></div>
+  <canvas id="stageLightingCanvas" aria-hidden="true" hidden width="1" height="1"></canvas>
   <button class="glass glass-clear" id="showExit" aria-label="Show-Modus beenden und Bedienung anzeigen" hidden>×</button>
   <button class="glass glass-clear" id="partyExit" aria-label="Party-Modus beenden" hidden>Party-Modus beenden</button>
 
@@ -1330,7 +1335,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.11.29.6" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.01.1" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1357,6 +1362,18 @@
         <label class="label" for="dancePattern">Tanzmuster</label>
         <select class="setting-field" id="dancePattern"><option value="auto">Abwechslungsreich</option><option value="bounce">Hopsen &amp; Landen</option><option value="sway">Schwingen</option><option value="shuffle">Kleine Seitenschritte</option></select>
         <p class="setting-note">Normal/Lebhaft und reduzierte Bewegung bleiben oben unter „Vibe-Face-Bewegung“ einstellbar. Das Gesicht nutzt die verfügbare Taktquelle; ohne passende Beat- oder Tempodaten bewegt es sich frei.</p>
+      </section>
+      <section class="party-section" aria-labelledby="stageLightingTitle">
+        <h3 id="stageLightingTitle">Bühnenlicht</h3>
+        <label class="setting-row"><span>Bühnenlicht in allen Themes</span><input type="checkbox" id="stageLightingSetting"></label>
+        <label class="label" for="stageLightingIntensity">Lichtintensität</label>
+        <select class="setting-field" id="stageLightingIntensity">
+          <option value="subtle">Dezent</option><option value="stage">Bühne</option><option value="concert">Konzert</option>
+        </select>
+        <details class="advanced-settings" id="stageLightingAdvanced">
+          <summary>Lichteinheiten auswählen und ansehen</summary>
+          <div id="stageLightingUnits"></div>
+        </details>
       </section>
       <section class="party-section" aria-labelledby="syncTitle">
         <h3 id="syncTitle">Tempo &amp; Musikdaten</h3>
@@ -1425,8 +1442,8 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.11.29.6</strong>
-        <span id="appReleaseDate">Stand: 29.11.2026</span>
+        <strong id="appVersion">Version 2026.12.01.1</strong>
+        <span id="appReleaseDate">Stand: 01.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
     </div>
@@ -2109,7 +2126,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.11.29.6","releasedAt":"2026-11-29","sourceId":"4980fe0270d0dfd82107f9dc808e1df9dd4011baf59972cd5def088dae191b39"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.01.1","releasedAt":"2026-12-01","sourceId":"7a716d64091d56aa30ac344599eb9bc6260a5e5964c52ea9e07fae53d0b18bb1"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -2153,6 +2170,18 @@ THE SOFTWARE.
   const playbackModeSelect=$("playbackMode"), devicePicker=$("devicePicker"), playerStatus=$("playerStatus");
   const localPlaybackBtn=$("localPlaybackBtn"), sdkAuthBtn=$("sdkAuthBtn"), refreshDevicesBtn=$("refreshDevices");
   const faceSizeSetting=$("faceSizeSetting"), transparencySetting=$("transparencySetting");
+  const stageLightUnits=[
+    {id:"moving-heads",label:"Moving Heads",method:"drawMovingHeads"},
+    {id:"wash",label:"LED-Wash-Panels",method:"drawWash",role:"ambient"},
+    {id:"pixelbars",label:"LED-Pixelbars",method:"drawPixelbars"},
+    {id:"floor-spots",label:"Bodenstrahler",method:"drawFloorSpots"},
+    {id:"follow-spot",label:"Verfolgerspot",method:"drawFollowSpot",role:"ambient"},
+    {id:"gobos",label:"Gobo-Projektoren",method:"drawGobos"},
+    {id:"laser-fans",label:"Laserfächer",method:"drawLaserFans",role:"accent"},
+    {id:"matrix",label:"LED-Matrix",method:"drawMatrix"},
+    {id:"blinders",label:"Publikumsblinder",method:"drawBlinders",role:"accent"}
+  ];
+  const stageLightLevels={subtle:.48,stage:.76,concert:1};
   const facePreferences=readFacePreferences();
   let frameLast=0, progressLast=0;
   let faceAudioContext=null, lastFaceSound=-Infinity;
@@ -2249,6 +2278,7 @@ THE SOFTWARE.
 
   function readFacePreferences(){
     const defaults={articulationLanguage:"auto",motion:"system",sound:false,size:"large",transparency:"system",halloween:false,season:"winter",party:false,effects:"normal",ambient:true,surprises:true,magicMode:false,winterCycleMode:"manual",viceCycleMode:"manual",viceMood:"sunset",viceIntensity:"party",viceAction:true,viceAccessories:true,viceDisabled:[],showMode:false,homeLyrics:false,dance:"auto",manualBpm:0,beatOffset:0,lyricsOffset:0,tempoFactor:"auto",tempoLookup:true,performance:"auto",festiveDisabled:[]};
+    Object.assign(defaults,{stageLighting:false,stageLightingIntensity:"stage",stageLightingDisabled:[]});
     try{
       const saved=JSON.parse(localStorage.getItem("spotdeck.facePreferences") || "{}");
       if(!saved||typeof saved!=="object")return defaults;
@@ -2262,6 +2292,11 @@ THE SOFTWARE.
       if(Array.isArray(saved.festiveDisabled))defaults.festiveDisabled=[...new Set(saved.festiveDisabled.filter(key=>festiveKeys.includes(key)))];
       const viceKeys=["palms","sun","skyline","water","traffic","birds","cruise","pursuit","helicopter","boat","case","race","gator","club","delivery","mission","shades","chain","bandana","phone","duck","sideeye","loot","chill","pickpocket","getaway","checkpoint","safe","jetski","drone","skateboard","paparazzi","rooftop","mural"];
       if(Array.isArray(saved.viceDisabled))defaults.viceDisabled=[...new Set(saved.viceDisabled.filter(id=>viceKeys.includes(id)))];
+      if(typeof saved.stageLighting==="boolean")defaults.stageLighting=saved.stageLighting;
+      if(Object.hasOwn(stageLightLevels,saved.stageLightingIntensity))defaults.stageLightingIntensity=saved.stageLightingIntensity;
+      if(Array.isArray(saved.stageLightingDisabled)){
+        defaults.stageLightingDisabled=stageLightUnits.filter(unit=>saved.stageLightingDisabled.includes(unit.id)).map(unit=>unit.id);
+      }
       if(defaults.showMode)defaults.party=false;
       return defaults;
     }catch{return defaults}
@@ -2911,6 +2946,7 @@ THE SOFTWARE.
       timedSection("vice-world",()=>viceWorld.tick(now));
       if(eveningBackdrop.canvas.hidden===false)timedSection("evening",()=>tickEvening(now));
       if(activeSeason()==="workshop")timedSection("workshop",()=>tickWorkshop(now));
+      if(facePreferences.stageLighting||stageLighting.preview)timedSection("stage-lighting",()=>stageLighting.tick(now));
       observeFrame(now,performance.now()-workStart);
       if(vibeEggUntil && performance.now()>=vibeEggUntil){
         vibeFace.classList.remove("easteregg");
@@ -5363,11 +5399,11 @@ THE SOFTWARE.
       this.villageStamp="";
     }
     sceneObstacles(){return [this.cover,this.metaBounds,this.captionBounds,app.dataset.controlsHidden!=="true"?this.toolbarBounds:null].filter(Boolean)}
-    safePoint(x,y,rx=30,ry=rx){
-      const v=sceneViewport,bottom=this.groundY()-4;
+    safePoint(x,y,rx=30,ry=rx,layout={}){
+      const v=sceneViewport,bottom=(layout.bottom??this.groundY())-4;
       let regions=[{left:v.left+4,right:v.right-4,top:v.top+4,bottom}];
       // Partition around cover AND song information, then use the nearest fitting region.
-      for(const obstacle of this.sceneObstacles()){
+      for(const obstacle of layout.obstacles??this.sceneObstacles()){
         const c={left:obstacle.left-10,right:obstacle.right+10,top:obstacle.top-10,bottom:obstacle.bottom+10},next=[];
         for(const r of regions){
           if(c.right<=r.left||c.left>=r.right||c.bottom<=r.top||c.top>=r.bottom){next.push(r);continue}
@@ -5379,7 +5415,7 @@ THE SOFTWARE.
       for(const r of regions){
         const scale=Math.min(1,(r.right-r.left)/(2*rx),(r.bottom-r.top)/(2*ry));
         const px=clamp(x,r.left+rx*scale,r.right-rx*scale),py=clamp(y,r.top+ry*scale,r.bottom-ry*scale);
-        const score=(1-scale)*this.width*3+Math.hypot(px-x,py-y);
+        const score=(1-scale)*(layout.width??this.width)*3+Math.hypot(px-x,py-y);
         if(!best||score<best.score)best={x:px,y:py,scale,score};
       }
       return best||{x:(v.left+v.right)/2,y:(v.top+bottom)/2,scale:0};
@@ -6521,8 +6557,795 @@ THE SOFTWARE.
     if(effects.active?.kind==="workshop")clearHalloween();
     if(beginWorkshop(name,performance.now(),true))closeSettingsPanel();
   });
+  const stageLightPalettes={
+    off:{primary:"#59d9f4",secondary:"#9177ff",accent:"#86edbf",warm:"#ffd497"},
+    winter:{primary:"#8edcff",secondary:"#c3a7f1",accent:"#f0e2d0",warm:"#ffce82"},
+    winterMagic:{primary:"#b392ff",secondary:"#79d3ef",accent:"#af89ee",warm:"#ffd79b"},
+    halloween:{primary:"#e08447",secondary:"#a982f1",accent:"#77d7aa",warm:"#ffbb6d"},
+    evening:{primary:"#dfa472",secondary:"#969bd6",accent:"#cba3a5",warm:"#ffd0a3"},
+    workshop:{primary:"#6bd7f5",secondary:"#6fa5fa",accent:"#f6b97e",warm:"#ffca8c"},
+    vice:{primary:"#f570b8",secondary:"#52e1de",accent:"#c380f4",warm:"#ffc18c"},
+    viceNight:{primary:"#e966e4",secondary:"#65d8fd",accent:"#8f86f9",warm:"#f6afbc"},
+    viceDawn:{primary:"#fda583",secondary:"#86e6cf",accent:"#f6a8ca",warm:"#ffd0a1"}
+  };
+  class StageLighting {
+    constructor(canvas){
+      this.canvas=canvas;
+      this.ctx=canvas.getContext?.("2d");
+      this.preview=null;
+      this.bounds=null;
+      this.fixedMasks=[];
+      this.fixturePositions=new Map();
+      this.face=null;
+      this.level=0;
+      this.lastFrame=null;
+      this.frozenBeats=0;
+      this.playbackKey=null;
+      this.enabledUnits=[];
+      this.elements=[
+        document.querySelector(".art-wrap")||art,
+        document.querySelector(".meta")||title,
+        document.querySelector(".meta")?null:artists,
+        $("homeLyrics"),partyProgress,partyExit,$("showExit"),connect
+      ].filter(Boolean);
+      this.controls=[
+        $("progress"),document.querySelector(".controls"),
+        document.querySelector(".mini-actions"),document.querySelector(".status-pill")
+      ].filter(Boolean);
+    }
+
+    configure(){
+      this.enabledUnits=stageLightUnits.filter(unit=>!facePreferences.stageLightingDisabled.includes(unit.id));
+      this.ambientUnits=this.enabledUnits.filter(unit=>unit.role==="ambient");
+      this.featureUnits=this.enabledUnits.filter(unit=>!unit.role);
+      this.accentUnits=this.enabledUnits.filter(unit=>unit.role==="accent");
+      this.bounds=null;
+      this.preview=null;
+      if(!facePreferences.stageLighting||!this.enabledUnits.length)this.hide();
+    }
+
+    hide(){
+      this.canvas.hidden=true;
+      this.level=0;
+      this.lastFrame=null;
+      this.bounds=null;
+    }
+
+    startPreview(unit){
+      const start=performance.now();
+      this.preview={unit,start,end:start+8000};
+      this.bounds=null;
+      this.level=0;
+      this.lastFrame=null;
+      startProgressAnimation();
+    }
+
+    tint(hex,alpha){
+      const color=parseInt(hex.slice(1),16);
+      return "rgba("+(color>>16)+","+((color>>8)&255)+","+(color&255)+","+clamp(alpha,0,1)+")";
+    }
+
+    measure(){
+      if(!this.ctx)return;
+      const width=Math.max(1,window.innerWidth);
+      const height=Math.max(1,window.innerHeight);
+      const tv=effectivePerformance()==="tv";
+      const compact=width<620||height<480;
+      const budget=tv?650000:compact?900000:1600000;
+      const ratio=Math.min(window.devicePixelRatio||1,tv?1:1.75,Math.sqrt(budget/(width*height)));
+      const pixelWidth=Math.max(1,Math.floor(width*ratio));
+      const pixelHeight=Math.max(1,Math.floor(height*ratio));
+      if(this.canvas.width!==pixelWidth||this.canvas.height!==pixelHeight){
+        this.canvas.width=pixelWidth;
+        this.canvas.height=pixelHeight;
+      }
+      this.width=width;
+      this.height=height;
+      this.dpr=window.devicePixelRatio||1;
+      this.tv=tv;
+      this.compact=compact;
+      this.ctx.setTransform(ratio,0,0,ratio,0,0);
+      const {left,top,right,bottom}=sceneViewport;
+      this.bounds={left,top,right,bottom,width:right-left,height:bottom-top};
+      this.fixturePositions.clear();
+      const controlsVisible=!partyHidden||partyPresentation.value<1;
+      this.fixedMasks=[...this.elements,...(controlsVisible?this.controls:[])]
+        .filter(element=>!element.hidden)
+        .map(element=>element.getBoundingClientRect())
+        .filter(rect=>rect.width>0&&rect.height>0);
+      const face=vibeFace.getBoundingClientRect();
+      this.face=face.width&&face.height?{
+        left:face.left-vibeMotion.x,top:face.top-vibeMotion.y,width:face.width,height:face.height
+      }:null;
+    }
+
+    currentFace(){
+      if(!this.face)return null;
+      const {width,height}=this.face;
+      const left=this.face.left+vibeMotion.x;
+      const top=this.face.top+vibeMotion.y;
+      return {left,top,width,height,right:left+width,bottom:top+height};
+    }
+
+    fixturePosition(id,x,y,halfWidth,halfHeight){
+      if(!this.fixturePositions.has(id)){
+        const face=partyPresentation.faceBounds||this.currentFace();
+        const obstacles=[...this.fixedMasks,...(face?[face]:[])].map(rect=>({
+          left:rect.left,top:rect.top,right:rect.left+rect.width,bottom:rect.top+rect.height
+        }));
+        const layout={width:this.width,bottom:this.bounds.bottom,obstacles};
+        const position=festiveWorld.safePoint(x,y,halfWidth,halfHeight,layout);
+        this.fixturePositions.set(id,position);
+      }
+      return this.fixturePositions.get(id);
+    }
+
+    cutOutForeground(face){
+      const ctx=this.ctx;
+      ctx.save();
+      ctx.globalCompositeOperation="destination-out";
+      ctx.globalAlpha=1;
+      ctx.fillStyle="#000000";
+      const padding=this.compact?7:12;
+      for(const rect of this.fixedMasks){
+        ctx.fillRect(rect.left-padding,rect.top-padding,rect.width+2*padding,rect.height+2*padding);
+      }
+      const movingFace=partyPresentation.faceBounds;
+      if(movingFace){
+        ctx.fillRect(movingFace.left-padding,movingFace.top-padding,movingFace.width+2*padding,movingFace.height+2*padding);
+      }else if(face){
+        ctx.beginPath();
+        ctx.ellipse(face.left+face.width*.5,face.top+face.height*.5,
+          face.width*.51+padding,face.height*.5+padding,0,0,Math.PI*2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    drawUnit(unit,scene,opacity){
+      if(opacity<=.005)return;
+      const ctx=this.ctx;
+      ctx.save();
+      ctx.globalAlpha=clamp(opacity,0,1);
+      this[unit.method](ctx,scene);
+      ctx.restore();
+    }
+
+    smooth(value){
+      const t=clamp(value,0,1);
+      return t*t*(3-2*t);
+    }
+
+    accentEnvelope(unit,position){
+      if(unit.id==="blinders"){
+        return this.smooth((position-.8)/.2)*(1-this.smooth((position-1)/.85));
+      }
+      return this.smooth(position/.9)*(1-this.smooth((position-4)/1.35));
+    }
+
+    drawShow(scene,animated,precise,sceneBusy){
+      const {beats,opacity}=scene;
+      const ambient=this.ambientUnits;
+      const feature=this.featureUnits;
+      const accents=this.accentUnits;
+      const strength=sceneBusy ? .62 : 1;
+      if(ambient.length){
+        const index=Math.floor(beats/16)%ambient.length;
+        const change=ambient.length===1||!animated?1:.22+.78*Math.sin(Math.PI*(beats%16)/16);
+        const balance=feature.length||accents.length ? .65 : 1;
+        this.drawUnit(ambient[index],scene,opacity*strength*change*balance);
+      }
+      if(sceneBusy&&ambient.length)return;
+      if(!animated){
+        if(!ambient.length)this.drawUnit(this.enabledUnits[0],scene,opacity*.62);
+        return;
+      }
+
+      const slot=Math.floor(beats/8);
+      const position=beats%8;
+      const shouldAccent=accents.length&&(!feature.length||slot%3===2);
+      if(shouldAccent){
+        const period=feature.length?3:2;
+        if(!feature.length&&slot%period!==0)return;
+        const unit=accents[Math.floor(slot/period)%accents.length];
+        this.drawUnit(unit,scene,opacity*strength*(precise ? .88 : .47)*this.accentEnvelope(unit,position));
+      }else if(feature.length){
+        const index=(slot-(accents.length?Math.floor(slot/3):0))%feature.length;
+        const envelope=feature.length===1&&!accents.length?1:
+          this.smooth(position/.65)*(1-this.smooth((position-7.15)/.85));
+        this.drawUnit(feature[index],scene,opacity*strength*envelope);
+      }
+    }
+
+    tick(now){
+      if(this.preview&&now>=this.preview.end)this.preview=null;
+      const preview=this.preview;
+      const track=playback?.item;
+      if(!this.ctx||!preview&&(!facePreferences.stageLighting||!track||!this.enabledUnits.length)||
+        [settings,library,lyrics].some(dialog=>dialog.classList.contains("open"))){
+        this.hide();
+        return;
+      }
+      const visibleButtons=partyHidden+":"+String($("showExit").hidden)+":"+String(partyProgress.hidden);
+      if(visibleButtons!==this.visibleButtons){
+        this.visibleButtons=visibleButtons;
+        this.bounds=null;
+      }
+      if(!this.bounds||this.width!==window.innerWidth||this.height!==window.innerHeight||
+        this.dpr!==(window.devicePixelRatio||1)||this.tv!==(effectivePerformance()==="tv"))this.measure();
+      this.canvas.hidden=false;
+      const ctx=this.ctx;
+      ctx.clearRect(0,0,this.width,this.height);
+
+      const reduced=motionLevel()===0;
+      const playing=!!preview||!!playback?.is_playing;
+      const playbackKey=track?.uri||track?.id||null;
+      if(playbackKey!==this.playbackKey){
+        this.playbackKey=playbackKey;
+        this.frozenBeats=0;
+      }
+      const clock=beatEngine.state(now);
+      const synced=!!beatEngine.bpm&&beatEngine.source!=="none";
+      const precise=!!preview||clock.phaseKnown||
+        (["live","onset","tap"].includes(beatEngine.source)&&beatEngine.confidence>=.5);
+      const animated=!!playing&&!reduced&&(!!preview||synced);
+      if(animated)this.frozenBeats=Math.max(0,preview?(now-preview.start)/500:clock.beats);
+      const beats=animated||!playing&&synced ? this.frozenBeats : 0;
+      const phase=beats%1;
+      const beatGlow=Math.max(this.smooth(1-phase/.7),this.smooth((phase-.9)/.1));
+      const pulse=animated ? beatGlow*(precise ? 1 : .55) : .2;
+      const targetLevel=preview||playing&&synced ? 1 : playing ? .62 : .35;
+      const elapsed=this.lastFrame===null?32:clamp(now-this.lastFrame,0,100);
+      this.level=reduced?targetLevel:this.level+(targetLevel-this.level)*(1-Math.exp(-elapsed/180));
+      this.lastFrame=now;
+      const intensity=stageLightLevels[facePreferences.stageLightingIntensity];
+      const opacity=this.level*intensity*(reduced ? .65 : 1);
+      const season=activeSeason();
+      let palette=stageLightPalettes[season]||stageLightPalettes.off;
+      if(season==="winter"&&winterMagicOn())palette=stageLightPalettes.winterMagic;
+      if(season==="vice"&&viceMoodNow()==="night")palette=stageLightPalettes.viceNight;
+      if(season==="vice"&&viceMoodNow()==="dawn")palette=stageLightPalettes.viceDawn;
+      const face=this.currentFace();
+      const scene={viewport:this.bounds,face,palette,season,beats,phase,pulse,opacity,
+        compact:this.compact,lowPower:this.tv||this.compact,reduced:!animated};
+      if(preview){
+        const remaining=(preview.end-now)/500;
+        const envelope=!animated?1:preview.unit.role==="accent"?this.accentEnvelope(preview.unit,beats%8):1;
+        this.drawUnit(preview.unit,scene,opacity*envelope*this.smooth(remaining));
+      }else{
+        this.drawShow(scene,animated,precise,!!effects.active||now<vibeEggUntil);
+      }
+      this.cutOutForeground(face);
+    }
+
+
+    drawLightCone(ctx, x, y, targetX, targetY, aperture, spread, color, strength, lowPower) {
+      const length = Math.hypot(targetX - x, targetY - y);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.atan2(x - targetX, targetY - y));
+      const paint = ctx.createLinearGradient(0, 0, 0, Math.max(1, length));
+      paint.addColorStop(0, this.tint(color, .76 * strength));
+      paint.addColorStop(.24, this.tint(color, .42 * strength));
+      paint.addColorStop(.73, this.tint(color, .14 * strength));
+      paint.addColorStop(1, this.tint(color, 0));
+      ctx.fillStyle = paint;
+      ctx.beginPath();
+      ctx.moveTo(-aperture, 0);
+      ctx.lineTo(-spread, length);
+      ctx.lineTo(spread, length);
+      ctx.lineTo(aperture, 0);
+      ctx.closePath();
+      ctx.fill();
+      if (!lowPower) {
+        ctx.fillStyle = paint;
+        ctx.beginPath();
+        ctx.moveTo(-aperture * .55, 0);
+        ctx.lineTo(-spread * .35, length);
+        ctx.lineTo(spread * .35, length);
+        ctx.lineTo(aperture * .55, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    drawMovingHeads(ctx, scene) {
+      const { viewport, face, palette, compact, lowPower, reduced, beats, pulse } = scene;
+      const { left, top, width, height } = viewport;
+      const size = Math.min(compact ? 9 : 15, width * .037, height * .057);
+      const pivotY = top + Math.min(height * .079, 35);
+      const targetY = face
+        ? Math.max(top + height * .20, Math.min(top + height * .68, face.top - size * 1.8))
+        : top + height * (compact ? .37 : .49);
+      const sweep = reduced ? .54 : .5 - .5 * Math.cos(beats * Math.PI / 8);
+      for (const direction of [1, -1]) {
+        const color = direction > 0 ? palette.primary : palette.secondary;
+        const x = left + width * (direction > 0 ? .095 : .905);
+        const aimX = left + width * (.5 + direction * (-.29 + sweep * .43));
+        this.drawLightCone(ctx, x, pivotY, aimX, targetY, size * .29,
+          Math.min(width * .102, height * .18), color, .43 + .27 * pulse, lowPower);
+
+        // Ceiling mount and yoke sit on the side opposite the beam.
+        ctx.save();
+        ctx.translate(x, pivotY);
+        ctx.fillStyle = '#09111c';
+        ctx.fillRect(-size * .72, -size * 1.53, size * 1.44, size * .3);
+        ctx.strokeStyle = '#515e6b';
+        ctx.lineWidth = Math.max(.9, size * .12);
+        ctx.beginPath();
+        ctx.moveTo(-size * .58, -size * 1.22);
+        ctx.lineTo(-size * .58, -size * .55);
+        ctx.quadraticCurveTo(-size * .58, size * .15, 0, size * .16);
+        ctx.quadraticCurveTo(size * .58, size * .15, size * .58, -size * .55);
+        ctx.lineTo(size * .58, -size * 1.22);
+        ctx.stroke();
+        ctx.rotate(Math.atan2(x - aimX, targetY - pivotY));
+        ctx.fillStyle = '#172535';
+        ctx.strokeStyle = '#6f7a87';
+        ctx.lineWidth = Math.max(.7, size * .075);
+        ctx.fillRect(-size * .44, -size * .86, size * .88, size * .9);
+        ctx.strokeRect(-size * .44, -size * .86, size * .88, size * .9);
+        ctx.fillStyle = color;
+        ctx.fillRect(-size * .32, -size * .02, size * .64, Math.max(1, size * .15));
+        ctx.fillStyle = this.tint('#ffffff', .60 + .25 * pulse);
+        ctx.fillRect(-size * .22, -size * .02, size * .44, Math.max(.6, size * .07));
+        ctx.restore();
+      }
+    }
+
+    drawWash(ctx, scene) {
+      const { viewport, palette, pulse, beats, compact, reduced } = scene;
+      const { left, top, right, width, height } = viewport;
+      const box = Math.min(compact ? 8 : 13, width * .035, height * .075);
+      const y = top + height * (compact ? .25 : .33);
+      const drift = reduced ? .5 : .5 - .5 * Math.cos(beats * Math.PI / 16);
+      for (const direction of [1, -1]) {
+        const x = direction > 0 ? left + box * 1.2 : right - box * 1.2;
+        const color = direction > 0 ? palette.primary : palette.secondary;
+        const crossColor = direction > 0 ? palette.secondary : palette.primary;
+        const strength = (.22 + .11 * pulse) * (direction > 0 ? 1 - drift * .28 : .72 + drift * .28);
+        ctx.save();
+        ctx.translate(x + direction * width * .04, y + height * .09);
+        ctx.scale(Math.max(1, width * .59), Math.max(1, height * .66));
+        const wash = ctx.createRadialGradient?.(0, 0, 0, 0, 0, 1)
+          || ctx.createLinearGradient(0, 0, direction, 0);
+        wash.addColorStop(0, this.tint(color, strength));
+        wash.addColorStop(.53, this.tint(crossColor, strength * .43));
+        wash.addColorStop(1, this.tint(crossColor, 0));
+        ctx.fillStyle = wash;
+        ctx.fillRect(-1, -1, 2, 2);
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = '#101a25';
+        ctx.strokeStyle = this.tint(color, .53);
+        ctx.lineWidth = .85;
+        ctx.fillRect(x - box * .60, y - box, box * 1.2, box * 2);
+        ctx.strokeRect(x - box * .60, y - box, box * 1.2, box * 2);
+        for (let row = 0; row < 3; row++) {
+          ctx.fillStyle = this.tint(color, .65 + .22 * pulse);
+          ctx.fillRect(x - box * .31, y + (row - 1.3) * box * .48, box * .62, box * .22);
+        }
+        ctx.restore();
+      }
+    }
+
+    drawPixelbars(ctx, scene) {
+      const { viewport, palette, beats, pulse, compact, lowPower, reduced } = scene;
+      const { left, top, width, height } = viewport;
+      const span = Math.min(width * (compact ? .67 : .61), 960);
+      const x = left + (width - span) / 2;
+      const y = top + Math.min(height * .025, 13);
+      const count = compact ? 12 : lowPower ? 18 : 24;
+      const pitch = span / count;
+      const lensWidth = pitch * .59;
+      const lensHeight = Math.min(compact ? 4 : 7, height * .022);
+      const cycle = reduced ? 4 : beats % 16;
+      const head = (1 - Math.abs(1 - cycle / 8)) * (count - 1);
+      ctx.save();
+      ctx.fillStyle = '#101925';
+      ctx.fillRect(x, y, span, lensHeight * 2.45);
+      ctx.fillStyle = this.tint(palette.accent, .36);
+      ctx.fillRect(x, y, span, Math.max(.55, lensHeight * .11));
+      for (let cell = 0; cell < count; cell++) {
+        const cellX = x + cell * pitch + (pitch - lensWidth) / 2;
+        const distance = (cell - head) / (compact ? 1.25 : 2);
+        const wave = Math.exp(-distance * distance);
+        const color = cell < count / 2 ? palette.primary : palette.secondary;
+        if (wave > .18 && !lowPower) {
+          ctx.fillStyle = this.tint(color, wave * (.20 + .19 * pulse));
+          ctx.fillRect(cellX - pitch * .15, y - lensHeight * .35, lensWidth + pitch * .3, lensHeight * 2.8);
+        }
+        ctx.fillStyle = this.tint(color, .25 + wave * (.54 + .19 * pulse));
+        ctx.fillRect(cellX, y + lensHeight * .69, lensWidth, lensHeight);
+        if (wave > .45) {
+          ctx.fillStyle = this.tint('#ffffff', wave * .6);
+          ctx.fillRect(cellX, y + lensHeight * .69, lensWidth, Math.max(.5, lensHeight * .18));
+        }
+      }
+      ctx.restore();
+    }
+
+    drawFloorSpots(ctx, scene) {
+      const { viewport, palette, beats, pulse, compact, lowPower, reduced } = scene;
+      const { left, top, bottom, width, height } = viewport;
+      const size = Math.min(compact ? 9 : 15, width * .039, height * .053);
+      const alternating = reduced ? .5 : .5 + .5 * Math.cos(beats * Math.PI);
+      const y = bottom - Math.max(4, size * 1.31);
+      for (const direction of [1, -1]) {
+        const color = direction > 0 ? palette.accent : palette.secondary;
+        const level = direction > 0 ? alternating : 1 - alternating;
+        const x = left + width * (direction > 0 ? .065 : .935);
+        const targetX = x + direction * width * (compact ? .053 : .12);
+        const targetY = top + height * (compact ? .45 : .31);
+        this.drawLightCone(ctx, x, y - size * .24, targetX, targetY, size * .37,
+          Math.min(width * .085, height * .13), color, .32 + .35 * level * (.55 + .45 * pulse), lowPower);
+
+        ctx.save();
+        ctx.fillStyle = this.tint(color, .18 + .16 * level);
+        ctx.beginPath();
+        ctx.ellipse(x, y + size * .72, size * 1.4, size * .29, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#162233';
+        ctx.strokeStyle = '#617282';
+        ctx.lineWidth = Math.max(.7, size * .09);
+        ctx.fillRect(x - size * .61, y - size * .35, size * 1.22, size * .95);
+        ctx.strokeRect(x - size * .61, y - size * .35, size * 1.22, size * .95);
+        ctx.fillStyle = this.tint(color, .63 + .28 * level);
+        ctx.fillRect(x - size * .43, y - size * .34, size * .86, size * .22);
+        ctx.restore();
+      }
+    }
+
+    drawFollowSpot(ctx, scene) {
+      const { viewport, face, palette, pulse, compact, lowPower } = scene;
+      if (!face) return;
+      const x = (face.left + face.right) / 2;
+      const y = (face.top + face.bottom) / 2;
+      const swell = 1 + .055 * pulse;
+      const radiusX = (face.width * .71 + Math.min(20, viewport.width * .05)) * swell;
+      const radiusY = (face.height * .69 + Math.min(18, viewport.height * .073)) * swell;
+      const color = compact ? palette.accent : palette.warm;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(Math.max(1, radiusX), Math.max(1, radiusY));
+
+      // The centre is feathered as well as the edge, so the pool still reads
+      // when the compositor cuts out the moving face and the adjacent lyrics.
+      const spot = ctx.createRadialGradient?.(0, 0, 0, 0, 0, 1);
+      if (spot) {
+        spot.addColorStop(0, this.tint(color, 0));
+        spot.addColorStop(.48, this.tint(color, .07));
+        spot.addColorStop(.69, this.tint(color, .31 + .10 * pulse));
+        spot.addColorStop(.82, this.tint(palette.accent, .17 + .06 * pulse));
+        spot.addColorStop(1, this.tint(palette.accent, 0));
+        ctx.fillStyle = spot;
+        ctx.fillRect(-1, -1, 2, 2);
+      } else {
+        ctx.fillStyle = this.tint(color, .12);
+        ctx.beginPath();
+        ctx.arc(0, 0, .87, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (!lowPower) {
+        ctx.strokeStyle = this.tint(color, .20 + .06 * pulse);
+        ctx.lineWidth = 1.25 / Math.max(1, radiusY);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, .78, .78, 0, Math.PI * .07, Math.PI * .94);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    drawGobos(ctx, scene) {
+      const {viewport, palette, compact, lowPower, reduced, season, beats, pulse} = scene;
+      const {left, top, width, height} = viewport;
+      const desiredRadius = Math.max(4, Math.min(width * .102, height * .133, 87));
+      const lampY = top + Math.min(height * .063, 34);
+      const positions = [[.19, .29, palette.primary], [.80, .72, palette.secondary]];
+      for (const [index, [lampX, projectionX, color]] of positions.entries()) {
+        const angle = reduced ? .28 : beats * .105 + index * .57;
+        const drift = reduced ? 0 : Math.sin(beats * Math.PI / 8 + index);
+        const position = this.fixturePosition("gobo-"+index,left+width*projectionX,
+          top+height*(compact?.22:.26),desiredRadius*1.35,desiredRadius*1.2);
+        const radius = desiredRadius * position.scale;
+        if (radius < 4) continue;
+        const targetX = position.x + drift * radius * .14;
+        const targetY = position.y;
+        const x = left + width * lampX;
+        const light = ctx.createLinearGradient(x, lampY, targetX, targetY);
+        light.addColorStop(0, this.tint(color, .26));
+        light.addColorStop(1, this.tint(color, 0));
+        ctx.fillStyle = light;
+        ctx.beginPath();
+        ctx.moveTo(x, lampY);
+        ctx.lineTo(targetX - radius, targetY + radius * .22);
+        ctx.lineTo(targetX + radius, targetY + radius * .22);
+        ctx.closePath();
+        ctx.fill();
+
+        if (!lowPower && ctx.createRadialGradient) {
+          const halo = ctx.createRadialGradient(targetX, targetY, 0, targetX, targetY, radius * 1.15);
+          halo.addColorStop(0, this.tint(color, .065));
+          halo.addColorStop(.79, this.tint(color, .12 + .04 * pulse));
+          halo.addColorStop(1, this.tint(color, 0));
+          ctx.fillStyle = halo;
+          ctx.fillRect(targetX - radius * 1.15, targetY - radius * 1.15, radius * 2.3, radius * 2.3);
+        }
+
+        ctx.save();
+        ctx.translate(targetX, targetY);
+        ctx.rotate(angle * (index ? -1 : 1));
+        ctx.strokeStyle = this.tint(color, .56 + .22 * pulse);
+        ctx.lineWidth = Math.max(1.05, radius * .025);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        this.traceGoboPattern(ctx, radius, season, index, lowPower);
+        ctx.restore();
+        this.drawPatternProjector(ctx, x, lampY, Math.max(3, Math.min(7, radius * .1)), color);
+      }
+    }
+
+    traceGoboPattern(ctx, radius, season, variant, lowPower) {
+      const circle = Math.PI * 2;
+      ctx.beginPath();
+      if (season === "winter") {
+        for (let i = 0; i < 6; i++) {
+          const angle = i * Math.PI / 3;
+          const x = Math.cos(angle) * radius;
+          const y = Math.sin(angle) * radius;
+          ctx.moveTo(x * .13, y * .13);
+          ctx.lineTo(x * .82, y * .82);
+          for (const branch of lowPower ? [.59] : [.42, .65]) {
+            ctx.moveTo(x * (branch - .12) - y * .18, y * (branch - .12) + x * .18);
+            ctx.lineTo(x * branch, y * branch);
+            ctx.lineTo(x * (branch - .12) + y * .18, y * (branch - .12) - x * .18);
+          }
+        }
+      } else if (season === "workshop") {
+        for (let i = 0; i < 4; i++) {
+          ctx.save();
+          ctx.rotate(i * Math.PI / 2);
+          ctx.moveTo(radius * .15, -radius * .16);
+          ctx.lineTo(radius * .44, -radius * .16);
+          ctx.lineTo(radius * .44, radius * .27);
+          ctx.lineTo(radius * .74, radius * .27);
+          ctx.moveTo(radius * .82, radius * .27);
+          ctx.arc(radius * .74, radius * .27, radius * .08, 0, circle);
+          ctx.restore();
+        }
+      } else if (season === "vice" || season === "evening") {
+        for (let i = 0; i < (lowPower ? 2 : 3); i++) {
+          const span = (i + variant) % 2 ? .77 : .86;
+          const ring = radius * (.39 + i * .235);
+          const start = i * 1.8;
+          ctx.moveTo(Math.cos(start) * ring, Math.sin(start) * ring);
+          ctx.arc(0, 0, ring, start, start + circle * span);
+        }
+      } else {
+        const sides = season === "halloween" ? 8 : 4;
+        for (const size of lowPower ? [.34, .78] : [.28, .54, .82]) {
+          for (let i = 0; i < sides; i++) {
+            const angle = circle * i / sides;
+            const x = Math.cos(angle) * radius * size;
+            const y = Math.sin(angle) * radius * size;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+        }
+        if (season === "halloween") {
+          for (let i = 0; i < sides; i++) {
+            const angle = circle * i / sides;
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(angle) * radius * .82, Math.sin(angle) * radius * .82);
+          }
+        }
+      }
+      ctx.stroke();
+    }
+
+    drawPatternProjector(ctx, x, y, size, color) {
+      ctx.fillStyle = "#141d31";
+      ctx.fillRect(x - size * 1.33, y - size * .82, size * 2.66, size * 1.54);
+      ctx.strokeStyle = this.tint(color, .62);
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x - size * 1.33, y - size * .82, size * 2.66, size * 1.54);
+      ctx.fillStyle = this.tint(color, .91);
+      ctx.fillRect(x - size * .69, y - size * .25, size * 1.38, size * .5);
+    }
+
+    drawLaserFans(ctx, scene) {
+      const {viewport, palette, compact, lowPower, reduced, beats, pulse} = scene;
+      const {left, top, width, height} = viewport;
+      const originY = top + height * .075;
+      const landingY = top + height * (compact ? .29 : .37);
+      const rayCount = lowPower ? 5 : 8;
+      const spread = reduced ? .17 : .125 + .065 * (.5 + .5 * Math.sin(beats * Math.PI / 4)) + .028 * pulse;
+      for (const [direction, color] of [[1, palette.accent], [-1, palette.secondary]]) {
+        const source = left + width * (.5 - direction * .29);
+        const sway = reduced ? 0 : Math.sin(beats * Math.PI / 6) * .055;
+        const center = left + width * (.5 + direction * (.09 + sway));
+        const first = center - width * spread;
+        const last = center + width * spread;
+        const wash = ctx.createLinearGradient(source, originY, center, landingY);
+        wash.addColorStop(0, this.tint(color, .17));
+        wash.addColorStop(1, this.tint(color, 0));
+        ctx.fillStyle = wash;
+        ctx.beginPath();
+        ctx.moveTo(source, originY);
+        ctx.lineTo(first, landingY);
+        ctx.lineTo(last, landingY);
+        ctx.closePath();
+        ctx.fill();
+
+        const laser = ctx.createLinearGradient(source, originY, center, landingY);
+        laser.addColorStop(0, this.tint(color, .92));
+        laser.addColorStop(.5, this.tint(color, .63));
+        laser.addColorStop(1, this.tint(color, 0));
+        ctx.beginPath();
+        for (let i = 0; i < rayCount; i++) {
+          ctx.moveTo(source, originY);
+          ctx.lineTo(first + (last - first) * i / (rayCount - 1), landingY);
+        }
+        ctx.strokeStyle = laser;
+        ctx.lineWidth = compact ? .9 : 1.35;
+        ctx.stroke();
+        this.drawPatternProjector(ctx, source, originY, compact ? 4 : 6, color);
+      }
+    }
+
+    drawMatrix(ctx, scene) {
+      const {viewport, palette, compact, lowPower, reduced, beats, pulse} = scene;
+      const {left, top, width, height} = viewport;
+      const columns = lowPower ? 13 : 23;
+      const rows = lowPower ? 4 : 6;
+      const idealStep = Math.max(2, Math.min(width * .61 / columns, height * .17 / rows, 27));
+      const position = this.fixturePosition("matrix",left+width*(compact?.5:.465),
+        top+height*(compact?.105:.095)+rows*idealStep/2,(columns/2+.3)*idealStep,(rows/2+.3)*idealStep);
+      const step = idealStep * position.scale;
+      if (step < 1) return;
+      const panelWidth = columns * step;
+      const panelHeight = rows * step;
+      const x = position.x - panelWidth / 2;
+      const y = position.y - panelHeight / 2;
+      const colorA = palette.primary;
+      const colorB = palette.secondary;
+      ctx.fillStyle = this.tint("#080f1c", .66);
+      ctx.fillRect(x - step * .26, y - step * .26, panelWidth + step * .52, panelHeight + step * .52);
+      ctx.strokeStyle = this.tint(colorA, .36);
+      ctx.lineWidth = 1.15;
+      ctx.strokeRect(x - step * .26, y - step * .26, panelWidth + step * .52, panelHeight + step * .52);
+
+      const time = reduced ? 1.2 : beats;
+      const progress = (time % 4) / 4;
+      const ringStrength = Math.sin(progress * Math.PI) ** 2;
+      // Use a few brightness steps and batch pixels by color and brightness.
+      const intensities = [.16, .29, .45, .68, .87];
+      const groups = intensities.map(() => [[], []]);
+      for (let row = 0; row < rows; row++) {
+        const v = (row + .5) / rows - .5;
+        for (let col = 0; col < columns; col++) {
+          const u = (col + .5) / columns - .5;
+          const wave = .5 + .5 * Math.sin(u * 15 - time * 1.05 + v * 3);
+          const ring = Math.max(0, 1 - Math.abs(Math.abs(u) + Math.abs(v) * .62 - progress * .87) * 8) * ringStrength;
+          const level = Math.min(4, Math.round(wave * 2 + ring * 2.1 + (reduced ? 0 : pulse * .75)));
+          const channel = wave > .5 ? 0 : 1;
+          groups[level][channel].push([x + (col + .5) * step, y + (row + .5) * step]);
+        }
+      }
+      const dot = Math.max(.54, step * .19);
+      for (const [level, group] of groups.entries()) {
+        for (const [channel, points] of group.entries()) {
+          if (!points.length) continue;
+          ctx.fillStyle = this.tint(channel ? colorB : colorA, intensities[level]);
+          ctx.beginPath();
+          for (const [centerX, centerY] of points) {
+            ctx.moveTo(centerX + dot, centerY);
+            ctx.arc(centerX, centerY, dot, 0, Math.PI * 2);
+          }
+          ctx.fill();
+        }
+      }
+    }
+
+    drawBlinders(ctx, scene) {
+      const {viewport, palette, compact, lowPower, reduced, pulse} = scene;
+      const {left, top, right, width, height} = viewport;
+      const bulbs = lowPower ? 3 : 4;
+      const size = Math.max(3, Math.min(width * .022, height * .027, 15));
+      const centerY = top + height * (compact ? .45 : .48);
+      const glowRadius = size * (compact ? 4.1 : 6.4);
+      const halfHeight = (bulbs * 2.55 + .3) * size / 2;
+      const light = reduced ? .68 : .71 + .26 * pulse;
+      for (const x of [left + 2.65 * size, right - 2.65 * size]) {
+        if (ctx.createRadialGradient) {
+          const glow = ctx.createRadialGradient(x, centerY, 0, x, centerY, glowRadius);
+          glow.addColorStop(0, this.tint(palette.warm, light * .38));
+          glow.addColorStop(.48, this.tint(palette.warm, light * .16));
+          glow.addColorStop(1, this.tint(palette.warm, 0));
+          ctx.fillStyle = glow;
+          ctx.fillRect(x - glowRadius, centerY - glowRadius, glowRadius * 2, glowRadius * 2);
+        }
+        ctx.fillStyle = this.tint("#17151e", .92);
+        ctx.fillRect(x - size * 1.53, centerY - halfHeight, size * 3.06, halfHeight * 2);
+        ctx.strokeStyle = this.tint(palette.warm, light * .66);
+        ctx.lineWidth = 1.1;
+        ctx.strokeRect(x - size * 1.53, centerY - halfHeight, size * 3.06, halfHeight * 2);
+        for (let i = 0; i < bulbs; i++) {
+          const y = centerY + (i - (bulbs - 1) / 2) * size * 2.55;
+          ctx.fillStyle = this.tint(palette.warm, light * .46);
+          ctx.beginPath();
+          ctx.arc(x, y, size * 1.06, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = this.tint("#fff0cc", light);
+          ctx.beginPath();
+          ctx.arc(x, y, size * .71, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+  }
+
+  const stageLighting=new StageLighting($("stageLightingCanvas"));
+  const stageLightingSetting=$("stageLightingSetting"),stageLightingIntensity=$("stageLightingIntensity");
+  stageLightingSetting.checked=facePreferences.stageLighting;
+  stageLightingIntensity.value=facePreferences.stageLightingIntensity;
+  function applyStageLighting(){
+    stageLighting.configure();
+    persistPartyPreferences();
+  }
+  stageLightingSetting.addEventListener("change",()=>{
+    facePreferences.stageLighting=stageLightingSetting.checked;
+    applyStageLighting();
+  });
+  stageLightingIntensity.addEventListener("change",()=>{
+    if(!Object.hasOwn(stageLightLevels,stageLightingIntensity.value))return;
+    facePreferences.stageLightingIntensity=stageLightingIntensity.value;
+    applyStageLighting();
+  });
+  for(const unit of stageLightUnits){
+    const row=document.createElement("div"),label=document.createElement("label");
+    const text=document.createElement("span"),input=document.createElement("input"),preview=document.createElement("button");
+    row.classList.add("stage-lighting-unit");
+    label.classList.add("setting-row");
+    text.textContent=unit.label;
+    input.type="checkbox";
+    input.dataset.stageLight=unit.id;
+    input.checked=!facePreferences.stageLightingDisabled.includes(unit.id);
+    input.addEventListener("change",()=>{
+      const disabled=new Set(facePreferences.stageLightingDisabled);
+      if(input.checked)disabled.delete(unit.id);
+      else disabled.add(unit.id);
+      facePreferences.stageLightingDisabled=[...disabled];
+      applyStageLighting();
+    });
+    label.append(text,input);
+    preview.type="button";
+    preview.classList.add("setting-action","glass","glass-clear");
+    preview.textContent="Vorschau";
+    preview.dataset.previewStageLight=unit.id;
+    preview.setAttribute("aria-label",unit.label+" ansehen");
+    preview.addEventListener("click",()=>{
+      closeSettingsPanel();
+      stageLighting.startPreview(unit);
+    });
+    row.append(label,preview);
+    $("stageLightingUnits").append(row);
+  }
+  stageLighting.configure();
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="hidden"){
+      stageLighting.preview=null;
+      stageLighting.hide();
+    }
+  });
+
   function refreshSceneGeometry(){
     sceneViewport.measure();festiveWorld.measureCover();runtime.viceWorld?.measureCover();winterSnow.geometryDirty=true;winterSnow.measure();faceScene.style.setProperty("--scene-flight",Math.min(190,(vibeFace.offsetWidth||200)*.65)+"px");
+    if(!stageLighting.canvas.hidden)stageLighting.measure();
     const v=sceneViewport,face=vibeFace.getBoundingClientRect();
     if(!eveningBackdrop.canvas.hidden)eveningRain.obstacles=eveningObstacles.map(node=>node.getBoundingClientRect()).filter(rect=>rect.width&&rect.height);
     if(effects.active?.kind==="workshop")measureWorkshop();
