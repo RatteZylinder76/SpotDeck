@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {harness} = require('./spotdeck.test.cjs');
+const {harness, html} = require('./spotdeck.test.cjs');
 
 const winter = {season: 'winter', ambient: true, surprises: false, tempoLookup: false};
 
@@ -9,6 +9,61 @@ function rect(left, top, width, height) {
 
 function close(actual, expected, message) {
   assert(Math.abs(actual - expected) < 1e-6, message);
+}
+
+// Trace the actual ground fill and its clip in the dependency-free canvas mock.
+function groundPaint(h) {
+  const ctx = h.nodes.get('winterSnow').getContext();
+  const original = {...ctx};
+  const fills = [];
+  const stack = [];
+  let clip, paths, points;
+  const moveTo = (x, y) => { points = [[x, y]]; paths.push(points); };
+  const lineTo = (x, y) => points?.push([x, y]);
+  Object.assign(ctx, {
+    beginPath() { paths = []; points = undefined; }, moveTo, lineTo,
+    rect(x, y, w, height) { moveTo(x, y); lineTo(x + w, y); lineTo(x + w, y + height); lineTo(x, y + height); },
+    quadraticCurveTo(x, y, endX, endY) {
+      const [fromX, fromY] = points.at(-1);
+      for (let i = 1; i <= 8; i++) {
+        const t = i / 8, r = 1 - t;
+        lineTo(r * r * fromX + 2 * r * t * x + t * t * endX, r * r * fromY + 2 * r * t * y + t * t * endY);
+      }
+    },
+    save() { stack.push(clip); }, restore() { clip = stack.pop(); }, clip() { clip = paths.flat(); },
+    createLinearGradient(_x0, top, _x1, bottom) {
+      return {top, bottom, stops: [], addColorStop(offset, color) { this.stops.push({offset, color}); }};
+    },
+    fill() { fills.push({paths, clip, style: this.fillStyle, alpha: this.globalAlpha ?? 1}); }
+  });
+  try { h.run('winterSnow.floorGeometry=null;winterSnow.draw(false)'); }
+  finally { Object.assign(ctx, original); }
+  const colorAlpha = color => {
+    if (/^#[\da-f]{8}$/i.test(color)) return parseInt(color.slice(-2), 16) / 255;
+    if (color === 'transparent') return 0;
+    if (color.startsWith('rgba(')) return Number(color.slice(color.lastIndexOf(',') + 1, -1));
+    return 1;
+  };
+  const inside = (polygon, x, y) => {
+    let contained = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      const [a, b] = [polygon[i], polygon[j]];
+      if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) contained = !contained;
+    }
+    return contained;
+  };
+  return (x, y) => fills.reduce((painted, fill) => {
+    if (fill.clip && !inside(fill.clip, x, y) || !fill.paths.some(path => inside(path, x, y))) return painted;
+    const {style} = fill;
+    if (typeof style === 'string') return Math.max(painted, fill.alpha * colorAlpha(style));
+    const t = (y - style.top) / (style.bottom - style.top);
+    const hi = style.stops.findIndex(stop => stop.offset >= t);
+    const a = style.stops[Math.max(0, hi - 1)];
+    const b = style.stops[hi];
+    const alpha = hi < 0 ? colorAlpha(style.stops.at(-1).color) : a === b ? colorAlpha(a.color) :
+      colorAlpha(a.color) + (colorAlpha(b.color) - colorAlpha(a.color)) * (t - a.offset) / (b.offset - a.offset);
+    return Math.max(painted, fill.alpha * alpha);
+  }, 0);
 }
 
 function stormPreference() {
@@ -91,40 +146,59 @@ function visibleGroundAndRotation() {
   h.run('winterSnow.step(.016,100)');
   close(h.run('winterSnow.totalMass()'), beforeFirstFrame, 'The first short frame does not dump airborne portrait flakes onto the new floor');
 
-  const getMask = () => Array.from(h.run('winterSnow.floorMask(winterSnow.floorBase())'));
-  const mask = getMask();
+  const mask = h.run('winterSnow.floorMask(winterSnow.floorBase())');
   const cell = x => Math.floor(x / 844 * mask.length);
   assert.equal(mask[cell(18)], 0, 'Landscape safety inset stays clear');
-  assert.equal(mask[cell(590)], 0, 'The lyrics panel interrupts the visible snowbank');
+  assert.equal(mask[cell(590)], 1, 'Lyrics can overlap the backdrop above the player without deleting its snow');
   assert.equal(mask[cell(430)], 1, 'There is a clear band where the snow can collect');
 
-  const drawing = h.run(`(() => {
+  const dots = h.run(`(() => {
     const ctx = winterSnow.ctx;
-    const original = {quadraticCurveTo: ctx.quadraticCurveTo, arc: ctx.arc};
-    const curves = [], dots = [];
+    const original = ctx.arc, dots = [];
     const flakes = winterSnow.flakes;
-    winterSnow.flakes = [{x: 350, y: 145, r: 2}, {x: 470, y: 165, r: 2}];
-    ctx.quadraticCurveTo = (x, y, endX, endY) => curves.push([x, y, endX, endY]);
+    winterSnow.flakes = [{x: 350, y: 145, r: 2}, {x: 470, y: 165, r: 2}, {x: 580, y: 251, r: 2}];
     ctx.arc = (x, y) => dots.push([x, y]);
     try { winterSnow.draw(); }
-    finally { Object.assign(ctx, original); winterSnow.flakes = flakes; }
-    return {curves, dots};
+    finally { ctx.arc = original; winterSnow.flakes = flakes; }
+    return dots;
   })()`);
-  assert(drawing.curves.some(([x]) => x >= 380 && x <= 480), 'Available ground still shows accumulated snow');
-  assert(drawing.curves.every(([x, y, endX, endY]) => x >= 44 && endX <= 800 && y < 272 && endY < 272));
-  assert(drawing.curves.every(([x, , endX]) => endX <= 505 || x >= 702), 'The visible drift has a gap around lyrics');
-  assert(drawing.dots.some(([x, y]) => x === 470 && y === 165), 'Snowfall stays visible beside the song information');
-  assert(drawing.dots.every(([x, y]) => x !== 350 || y !== 145), 'Falling snow stays off the song information');
+  for (const [x, y] of [[350, 145], [470, 165], [580, 251]]) {
+    assert(dots.some(([fx, fy]) => x === fx && y === fy), `The canvas draws a flake at ${x}, ${y} across song information and lyrics`);
+  }
+  assert.match(html, /#winterSnow\{[^}]*z-index:0\b/);
+  assert.match(html, /\.shell\{[^}]*position:relative;z-index:1\b/, 'Cover artwork and glyphs paint over the snow without a rectangular cutout');
 
-  const route = h.run('winterSnow.shovelTarget(null,true)?.route');
-  assert(route && route.scale < .85, 'The child fits the smaller passage between lyrics and the landscape safe edge');
+  h.run(`winterSnow.floor.fill(0);
+    winterSnow.flakes = [{x:430,y:winterSnow.floorBase()-1,r:2,v:36,phase:0}];
+    winterSnow.step(.05,120);`);
+  assert(h.run('winterSnow.floor[winterSnow.floorIndex(430)]') > 0, 'A flake reaching the ledge turns into deposited snow');
+  h.run(`winterSnow.flakes=[];
+    const bankMass = winterSnow.floorCapacity() * .8;
+    winterSnow.floor.set(Float64Array.from(winterSnow.floorMask(), allowed => allowed * bankMass));`);
+  const shown = groundPaint(h);
+  const shownGround = h.run('winterSnow.floorBase()');
+  assert(shown(430, shownGround - .5) > .3, 'The bank retains visible opacity at the base above the player');
+  assert.equal(shown(430, 319), 0, 'The bank cannot cover the progress or playback controls');
+  assert.equal(shown(430, shownGround - 24), 0, 'Even a loaded bank leaves the village above it visible');
 
-  const beforeParty = h.run('winterSnow.totalMass()');
+  const settled = () => h.run('winterSnow.floor.reduce((a,b) => a+b, 0)');
+  const beforeParty = settled();
   h.run('facePreferences.party=true;tickParty(8500);refreshSceneGeometry()');
-  assert(h.run('winterSnow.floorBase()') > 350, 'The full-screen floor follows the safe bottom');
-  assert.equal(getMask()[cell(590)], 1, 'An unobstructed lower band becomes available in Party Mode');
-  assert.equal(getMask()[cell(430)], 1, 'The hidden playback buttons no longer interrupt the lower band');
-  close(h.run('winterSnow.totalMass()'), beforeParty, 'Changing the visible ledge keeps stored snow');
+  assert.equal(h.run('winterSnow.floorBase()'), 390, 'Party Mode snow reaches the last visible row');
+  const party = groundPaint(h);
+  assert(party(430, 389.5) > .3, 'The party bank touches the screen edge with a visible fill');
+  assert.equal(party(430, shownGround - .5), 0, 'The bank above the old controls moves to the bottom');
+  assert.equal(h.run('winterSnow.floorMask()[winterSnow.floorIndex(18)]'), 1, 'The physical bottom extends into the side inset when the dock is hidden');
+  h.run('winterSnow.step(.05,8550);showPartyControls(true);refreshSceneGeometry();winterSnow.step(.05,8600)');
+  close(settled(), beforeParty, 'Hiding and then showing controls preserves the deposited snow');
+
+  h.window.visualViewport = {offsetLeft: 0, offsetTop: 2, width: 844, height: 328};
+  h.run('facePreferences.party=false;facePreferences.showMode=true;tickParty(9000);refreshSceneGeometry()');
+  assert.equal(h.run('winterSnow.floorBase()'), 330, 'Show Mode snow follows the visual viewport with browser chrome');
+  const show = groundPaint(h);
+  assert(show(430, 329.5) > .3, 'Show Mode draws the bank down to the physical visible edge');
+  assert.equal(show(430, 330.5), 0, 'Show Mode draws no bank into the hidden part of the layout viewport');
+  close(settled(), beforeParty, 'Changing viewport height keeps the deposits');
   assert.equal(h.frames.size, 1);
 }
 
@@ -172,20 +246,41 @@ function snowfallBudget() {
 
 function childFinishesAndAdapts() {
   const h = harness({width: 844, height: 390, preferences: {...winter, surprises: true}});
-  h.run('winterSnow.clear();winterSnow.floor.fill(winterSnow.floorCapacity());effects.active=null;winterSnow.shovelNext=0');
+  h.run('winterSnow.clear();winterSnow.flakes=[];winterSnow.floor.fill(winterSnow.floorCapacity());effects.active=null;winterSnow.shovelNext=0');
   assert(h.run('winterSnow.shovelTarget()'), 'A high pile is eligible for clearing');
   h.run('winterSnow.stepShoveler(.05,10000)');
   assert(h.run('winterSnow.shoveler'), 'A high pile calls the child without an explicit preview');
   const episode = h.run(`(() => {
     let t = 10000;
     const states = new Set([winterSnow.shoveler.state]);
+    const ctx = winterSnow.ctx, originalEllipse = ctx.ellipse;
+    let loadEllipses = 0, maxChunks = 0;
+    const floorMass = () => winterSnow.floor.reduce((a,b) => a+b, 0);
+    const initialSnow = floorMass(), drops = [];
     for (; t < 90000 && winterSnow.shoveler; t += 50) {
+      const {load, x} = winterSnow.shoveler;
+      const snow = floorMass();
       winterSnow.stepShoveler(.05, t);
-      if (winterSnow.shoveler) states.add(winterSnow.shoveler.state);
+      const child = winterSnow.shoveler;
+      maxChunks = Math.max(maxChunks, winterSnow.chunks.length);
+      if (child) states.add(child.state);
+      if (load && !child?.load) drops.push({x, returned: floorMass() - snow});
+      if (child?.load && child.x > 0 && child.x < winterSnow.width && !loadEllipses) {
+        ctx.ellipse = () => loadEllipses++;
+        try { winterSnow.drawShoveler(ctx); }
+        finally { ctx.ellipse = originalEllipse; }
+      }
     }
-    return {states: [...states], complete: !winterSnow.shoveler, t, next: winterSnow.shovelNext};
+    return {states: [...states], complete: !winterSnow.shoveler, t, next: winterSnow.shovelNext,
+      loadEllipses, maxChunks, drops, removed:initialSnow-floorMass(), cleared:winterSnow.clearedMass};
   })()`);
-  assert(episode.states.includes('scoop') && episode.states.includes('throw') && episode.states.includes('exit'));
+  assert(episode.states.includes('scoop') && episode.states.includes('carry'));
+  assert(episode.loadEllipses > 0, 'The child visibly carries a scoop of snow before leaving');
+  assert(episode.drops.length > 0, 'At least one load is removed from the scene');
+  assert(episode.drops.every(({x, returned}) => (x < 0 || x > 844) && returned === 0), 'Every load disappears beyond a physical edge without returning to the pile');
+  assert.equal(episode.maxChunks, 0, 'Carried snow never becomes another airborne object');
+  assert(episode.removed > 0, 'The child reduces the accumulated bank');
+  close(episode.removed, episode.cleared, 'Cleared mass accounts for all snow carried offscreen');
   assert(episode.complete, 'The child reaches its exit at real animation frame intervals');
   assert(episode.next > episode.t, 'Finishing starts a cooldown instead of an immediate repeat');
   const revisit = fraction => h.run(`(() => {

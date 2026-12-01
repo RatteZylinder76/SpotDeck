@@ -984,7 +984,8 @@
     .festive-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 16px;margin-top:8px}
     .festive-list .setting-row{min-width:0}
     .festive-list span{overflow-wrap:anywhere}
-    #winterSnow{position:fixed;inset:0;width:100%;height:100%;z-index:35;pointer-events:none}
+    /* Put snow over scenery and lights, behind the actual text glyphs and player. */
+    #winterSnow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
     .app[data-season="winter"]{--bg:#101d32;--glass:#1a2c44a8;--glass-clear:#d1e4ff16;--glass2:#111f33f7;--glass-edge:#d5e5ff54;--accent:#f5d29a}
     .app[data-season="winter"] .tint{background:radial-gradient(ellipse at 18% 12%,#647fa435,transparent 60%),linear-gradient(150deg,#0d172edc,#192e45bf)}
     .app[data-season="winter"] .meta{text-shadow:0 2px 14px #0a1424d9}
@@ -1089,9 +1090,9 @@
   <canvas id="festiveAmbient" aria-hidden="true" hidden></canvas>
   <canvas id="festiveStory" aria-hidden="true" hidden></canvas><canvas id="viceAmbient" aria-hidden="true" hidden></canvas><canvas id="viceStory" aria-hidden="true" hidden></canvas>
   <div id="sceneSafeArea" aria-hidden="true"></div>
-  <canvas id="winterSnow" aria-hidden="true" hidden></canvas>
   <div class="halloween-ambient" aria-hidden="true"><span class="ambient-moon"></span><span class="ambient-pumpkin">🎃</span></div>
   <canvas id="stageLightingCanvas" aria-hidden="true" hidden width="1" height="1"></canvas>
+  <canvas id="winterSnow" aria-hidden="true" hidden></canvas>
   <button class="glass glass-clear" id="showExit" aria-label="Show-Modus beenden und Bedienung anzeigen" hidden>×</button>
   <button class="glass glass-clear" id="partyExit" aria-label="Party-Modus beenden" hidden>Party-Modus beenden</button>
 
@@ -1339,7 +1340,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.01.6" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.01.7" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1365,7 +1366,7 @@
           <select class="setting-field" id="winterPreviewChoice"><option value="random">Überraschung</option></select>
           <details class="advanced-settings"><summary>26 Winter- und Zauberideen anpassen</summary><div id="festiveFeatureList" class="festive-list"></div></details>
           <button type="button" class="setting-action glass glass-clear" id="clearDecorations">Geschenke und Deko aufräumen</button>
-          <p class="setting-note">Schnee sammelt sich auf dem Smiley und auf freien Bodenflächen. Bei hohen Haufen räumt das Kind häufiger. Mit Maus oder Finger kannst du die Haufen verschieben.</p>
+          <p class="setting-note">Schnee sammelt sich auf dem Smiley und oberhalb der Player-Leiste. Wenn die Bedienung ausgeblendet ist, liegt er an der unteren Bildschirmkante. Bei größeren Haufen kommt das Kind häufiger und trägt Schnee aus dem Bild.</p>
           <div class="winter-actions">
             <button type="button" class="setting-action glass glass-clear" id="previewWinter">Winterszene zeigen</button>
             <button type="button" class="setting-action glass glass-clear" id="clearSnow">Schnee räumen</button>
@@ -1463,7 +1464,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.01.6</strong>
+        <strong id="appVersion">Version 2026.12.01.7</strong>
         <span id="appReleaseDate">Stand: 01.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2147,7 +2148,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.01.6","releasedAt":"2026-12-01","sourceId":"65ec5d4ea1642752794dadf66b14c4106e2aaf32d3ac573d7968616945c77828"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.01.7","releasedAt":"2026-12-01","sourceId":"ef795f802ac0e42bc31bcb7550925d9f2a7fdbcbc5ae8c68b1e5aab2c4deeb7c"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -4487,7 +4488,7 @@ THE SOFTWARE.
       this.width=0;this.height=0;this.floor=new Float64Array(128);this.head=new Float64Array(16);
       this.flakes=[];this.chunks=[];this.last=0;this.capAt=0;this.geometryDirty=true;this.enabled=false;this.face=null;this.brush=null;
       this.protected=[];this.allowedFloor=new Uint8Array(this.floor.length);this.driftDepth=new Float32Array(this.floor.length);this.floorGeometry=null;
-      this.shoveler=null;this.shovelNext=0;this.shovelFinished=-Infinity;this.meltedMass=0;
+      this.shoveler=null;this.shovelNext=0;this.shovelFinished=-Infinity;this.meltedMass=0;this.clearedMass=0;
     }
     resize(width=window.innerWidth||document.documentElement.clientWidth||800,height=window.innerHeight||document.documentElement.clientHeight||600){
       const previousWidth=this.width||width,previousHeight=this.height||height;
@@ -4497,7 +4498,11 @@ THE SOFTWARE.
       this.ctx?.setTransform(ratio,0,0,ratio,0,0);
       for(const flake of this.flakes){flake.x*=this.width/previousWidth;flake.y*=this.height/previousHeight}
       for(const chunk of this.chunks){chunk.x*=this.width/previousWidth;chunk.y*=this.height/previousHeight}
-      if(this.shoveler){this.shoveler.x*=this.width/previousWidth;this.shoveler.target*=this.width/previousWidth}
+      if(this.shoveler){
+        const scale=this.width/previousWidth;
+        this.shoveler.x*=scale;this.shoveler.target*=scale;
+        if(Number.isFinite(this.shoveler.pickupX))this.shoveler.pickupX*=scale;
+      }
       this.geometryDirty=true;this.adjustFlakes();
     }
     measure(){
@@ -4531,8 +4536,11 @@ THE SOFTWARE.
     }
     flake(initial=false){return {x:Math.random()*this.width,y:initial?Math.random()*this.floorBase():-10,r:1+Math.random()*1.9,v:24+Math.random()*32,phase:Math.random()*Math.PI*2}}
     floorBase(){
-      const world=runtime.festiveWorld,ground=world?.height>0?world.groundY():sceneViewport.bottom;
-      return Math.max(sceneViewport.top+2,Math.min(this.height-2,sceneViewport.bottom,ground)-3);
+      const visual=window.visualViewport;
+      const bottom=Math.min(this.height,(visual?.offsetTop||0)+(visual?.height||this.height));
+      const world=runtime.festiveWorld;
+      if(app.dataset.controlsHidden==="true"||!world?.height)return bottom;
+      return Math.min(bottom,world.groundY());
     }
     floorLimit(){return Math.min(16,this.height*.028)}
     floorCapacity(){return this.width/this.floor.length*this.floorLimit()*2}
@@ -4540,25 +4548,31 @@ THE SOFTWARE.
     floorY(index,ground=this.floorBase()){const mass=this.floor[clamp(index,0,this.floor.length-1)],cell=this.width/this.floor.length,limit=this.floorLimit();return ground-limit*(1-Math.exp(-mass/(cell*limit)))}
     floorMask(ground=this.floorBase()){
       this.measure();
-      const cover=runtime.festiveWorld?.cover,{left,right}=sceneViewport;
+      const cover=runtime.festiveWorld?.cover,hidden=app.dataset.controlsHidden==="true",visual=window.visualViewport;
+      const left=hidden?Math.max(0,visual?.offsetLeft||0):sceneViewport.left;
+      const right=hidden?Math.min(this.width,left+(visual?.width||this.width)):sceneViewport.right;
       const last=this.floorGeometry;
-      if(last?.ground===ground&&last.cover===cover&&last.left===left&&last.right===right)return this.allowedFloor;
-      const cell=this.width/this.floor.length,padding=6,top=ground-this.floorLimit();
-      const blocks=[...this.protected,cover].filter(box=>box&&top<box.bottom+padding&&ground>box.top-padding);
+      if(last?.ground===ground&&last.cover===cover&&last.left===left&&last.right===right&&last.hidden===hidden)return this.allowedFloor;
+      const cell=this.width/this.floor.length,top=ground-this.floorLimit();
       for(let i=0;i<this.floor.length;i++){
         const x=i*cell,end=x+cell;
-        this.allowedFloor[i]=x>=left+1&&end<=right-1&&!blocks.some(box=>x<box.right+padding&&end>box.left-padding);
+        this.allowedFloor[i]=hidden?end>left&&x<right:x>=left+1&&end<=right-1;
       }
-      this.floorGeometry={ground,cover,left,right};
+      this.floorGeometry={ground,cover,left,right,hidden};
       this.driftGradient=this.ctx?.createLinearGradient(0,top,0,ground)||null;
-      this.driftGradient?.addColorStop(0,"#e9f5ffbd");this.driftGradient?.addColorStop(.6,"#cddeed80");this.driftGradient?.addColorStop(1,"#c2dcf000");
+      this.driftGradient?.addColorStop(0,"#f1f8ff");this.driftGradient?.addColorStop(.55,"#e4f0fa");this.driftGradient?.addColorStop(1,"#c9dded");
       return this.allowedFloor;
     }
     deposit(x,mass,allowed=this.floorMask()){
       const index=this.floorIndex(x),kept=allowed[index]?Math.min(mass,Math.max(0,this.floorCapacity()-this.floor[index])):0;
       this.floor[index]+=kept;this.meltedMass+=mass-kept;
     }
-    totalMass(){return this.floor.reduce((a,b)=>a+b,0)+this.head.reduce((a,b)=>a+b,0)+this.chunks.reduce((a,b)=>a+b.mass,0)+(this.shoveler?.load||0)+this.meltedMass}
+    totalMass(){return this.floor.reduce((a,b)=>a+b,0)+this.head.reduce((a,b)=>a+b,0)+this.chunks.reduce((a,b)=>a+b.mass,0)+(this.shoveler?.load||0)+this.meltedMass+this.clearedMass}
+    shovelExit(side,scale){
+      const visual=window.visualViewport,left=Math.max(0,visual?.offsetLeft||0);
+      const edge=side===1?Math.min(this.width,left+(visual?.width||this.width)):left;
+      return edge+side*(52*scale+15);
+    }
     shovelLanes(ground){
       this.floorMask(ground);
       if(this.lanesGeometry===this.floorGeometry)return this.lanes;
@@ -4569,7 +4583,7 @@ THE SOFTWARE.
       for(const side of [1,-1]){
         const edge=side===1?right:left;
         for(const scale of new Set([naturalScale,Math.min(naturalScale,.64),Math.min(naturalScale,.5),Math.min(naturalScale,.42)])){
-          // The shovel faces the side bank, so only the body needs clearance toward the village.
+          // The loaded shovel faces the exit; only the body needs clearance toward the village.
           const outward=52*scale+7,inward=22*scale+7,reach=42*scale+14,bank=edge-side*outward;
           let min=left+(side===1?inward:outward),max=right-(side===1?outward:inward);
           for(const box of obstacles){
@@ -4580,7 +4594,7 @@ THE SOFTWARE.
           if(!this.allowedFloor[this.floorIndex(bank)]||max-min<reach)continue;
           const workLeft=side===1?min:min+reach,workRight=side===1?max-reach:max;
           if(!this.allowedFloor.some((allowed,i)=>allowed&&(i+.5)*cell>=workLeft&&(i+.5)*cell<=workRight))continue;
-          lanes.push({side,bank,min,max,scale,reach,exit:edge+side*(outward+8)});
+          lanes.push({side,bank,min,max,scale,reach,exit:this.shovelExit(side,scale)});
           break;
         }
       }
@@ -4623,7 +4637,7 @@ THE SOFTWARE.
     }
     stopShoveler(now){
       if(!this.shoveler)return;
-      if(this.shoveler.load)this.deposit(this.shoveler.x,this.shoveler.load);
+      if(this.shoveler.load)this.floor[this.floorIndex(this.shoveler.pickupX??this.shoveler.x)]+=this.shoveler.load;
       this.shoveler=null;this.shovelFinished=now;
       const pressure=this.shovelTarget()?.pressure||0;
       this.shovelNext=now+Math.round(30000-25000*pressure);
@@ -4636,53 +4650,57 @@ THE SOFTWARE.
         const target=this.shovelTarget();if(!target)return;
         const urgent=target.pressure>=.67||this.storm&&target.pressure>=.56;
         if(!urgent&&(now<this.shovelNext||effects.active))return;
-        child=this.shoveler={x:target.route.exit,target:target.x,side:target.route.side,state:"walk",age:0,load:0,trips:0,pressure:target.pressure,maxTrips:2+Math.floor(target.pressure*4)};
+        child=this.shoveler={x:target.route.exit,target:target.x,side:target.route.side,scale:target.route.scale,state:"walk",age:0,load:0,trips:0,pressure:target.pressure,maxTrips:2+Math.floor(target.pressure*4)};
       }
       const ground=this.floorBase(),lane=this.shovelLanes(ground).find(item=>item.side===child.side);
-      if(!lane||child.x<lane.min&&child.side===1||child.x>lane.max&&child.side===-1){this.stopShoveler(now);return}
-      child.target=clamp(child.target,lane.min,lane.max);child.age+=dt;
-      if(child.state==="walk"||child.state==="carry"||child.state==="exit"){
-        const destination=child.state==="walk"?child.target:child.state==="carry"?lane.bank:lane.exit;
+      if(child.state!=="carry"){
+        if(!lane||child.x<lane.min&&child.side===1||child.x>lane.max&&child.side===-1){this.stopShoveler(now);return}
+        child.scale=lane.scale;child.target=clamp(child.target,lane.min,lane.max);
+      }
+      child.age+=dt;
+      if(child.state==="walk"||child.state==="carry"){
+        const destination=child.state==="walk"?child.target:this.shovelExit(child.side,child.scale);
         const distance=destination-child.x,speed=(child.state==="carry"?72:100)+child.pressure*34;
         child.x+=Math.sign(distance)*Math.min(Math.abs(distance),dt*speed);
         if(Math.abs(destination-child.x)<.1){
-          if(child.state==="exit"){this.stopShoveler(now);return}
-          child.state=child.state==="walk"?"scoop":"throw";child.age=0;
+          if(child.state==="walk")child.state="scoop";
+          else{
+            // Count the load only after the child has carried it beyond the visible edge.
+            this.clearedMass+=child.load;child.load=0;child.trips++;
+            const next=child.trips<child.maxTrips?this.shovelTarget(child.side):null;
+            if(!next){this.stopShoveler(now);return}
+            child.target=next.x;child.state="walk";
+          }
+          child.age=0;
         }
       }else if(child.state==="scoop"&&child.age>=.9){
         const cell=this.width/this.floor.length,index=this.floorIndex(child.x),radius=Math.max(2,Math.ceil((22+child.pressure*10)/cell));
+        child.pickupX=child.x;
         for(let i=Math.max(0,index-radius);i<=Math.min(this.floor.length-1,index+radius);i++){
-          if(!this.allowedFloor[i]||Math.abs((i+.5)*cell-lane.bank)<25)continue;
+          if(!this.allowedFloor[i])continue;
           const portion=Math.min(this.floor[i]*(.34+.31*child.pressure),cell*(8+10*child.pressure));this.floor[i]-=portion;child.load+=portion;
         }
         child.state="carry";child.age=0;
-      }else if(child.state==="throw"&&child.age>=.65){
-        if(child.load)this.addChunk(lane.bank,ground-52*lane.scale,child.side*35,-65,child.load);
-        child.load=0;child.trips++;
-        const next=this.shovelTarget(child.side);
-        if(next&&child.trips<child.maxTrips){child.target=next.x;child.state="walk"}else child.state="exit";
-        child.age=0;
       }
     }
     drawShoveler(ctx){
       const child=this.shoveler;if(!child)return;
-      const walking=["walk","carry","exit"].includes(child.state),stride=walking?Math.sin(child.age*10):0;
+      const walking=child.state!=="scoop",stride=walking?Math.sin(child.age*10):0;
       const scoop=child.state==="scoop"?Math.sin(Math.min(1,child.age/.9)*Math.PI):0;
-      const toss=child.state==="throw"?Math.sin(Math.min(1,child.age/.65)*Math.PI):0;
-      const ground=this.floorBase(),lane=this.shovelLanes(ground).find(item=>item.side===child.side);
-      if(!lane)return;
+      const lift=child.state==="carry" ? .45 : 0;
+      const ground=this.floorBase();
       const y=this.floorY(this.floorIndex(child.x),ground);
-      ctx.save();ctx.translate(child.x,y);ctx.scale(lane.scale*child.side,lane.scale);ctx.lineCap="round";
+      ctx.save();ctx.translate(child.x,y);ctx.scale(child.scale*child.side,child.scale);ctx.lineCap="round";
       ctx.strokeStyle="#294756";ctx.lineWidth=8;
       for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*7,-21);ctx.lineTo(side*7+stride*side*6,-5);ctx.lineTo(side*7+stride*side*6+5,-3);ctx.stroke()}
-      ctx.save();ctx.translate(0,scoop*7+(walking?Math.abs(stride)*2:0));ctx.rotate(scoop*.2-toss*.12);
+      ctx.save();ctx.translate(0,scoop*7+(walking?Math.abs(stride)*2:0));ctx.rotate(scoop*.2);
       ctx.fillStyle="#bf6578";ctx.beginPath();ctx.moveTo(-13,-47);ctx.quadraticCurveTo(0,-55,13,-47);ctx.lineTo(16,-22);ctx.quadraticCurveTo(0,-17,-15,-23);ctx.closePath();ctx.fill();
       ctx.fillStyle="#efc9aa";ctx.beginPath();ctx.arc(0,-61,11,0,Math.PI*2);ctx.fill();
       ctx.fillStyle="#538d8b";ctx.beginPath();ctx.arc(0,-65,12,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-13,-66,26,5);ctx.beginPath();ctx.arc(0,-80,4,0,Math.PI*2);ctx.fill();
       ctx.fillStyle="#273c45";ctx.beginPath();ctx.arc(child.state==="walk"?-4:4,-61,1.2,0,Math.PI*2);ctx.fill();
       ctx.strokeStyle="#e9c584";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-12,-47);ctx.lineTo(13,-44);ctx.stroke();
       ctx.strokeStyle="#bc6379";ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(8,-43);ctx.lineTo(19,-34-scoop*2);ctx.stroke();
-      ctx.save();ctx.translate(18,-31);ctx.rotate(-scoop*.55-toss*1.7);ctx.strokeStyle="#c3a47c";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-4,-15);ctx.lineTo(17,23);ctx.stroke();
+      ctx.save();ctx.translate(18,-31-lift*19);ctx.rotate(-scoop*.55-lift);ctx.strokeStyle="#c3a47c";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-4,-15);ctx.lineTo(17,23);ctx.stroke();
       ctx.fillStyle="#9dc5d3";ctx.beginPath();ctx.moveTo(8,17);ctx.lineTo(28,14);ctx.lineTo(32,27);ctx.quadraticCurveTo(21,37,13,29);ctx.closePath();ctx.fill();
       if(child.load){ctx.fillStyle="#effaff";ctx.beginPath();ctx.ellipse(21,20,12,6,-.1,0,Math.PI*2);ctx.fill()}
       ctx.restore();ctx.restore();ctx.restore();
@@ -4735,9 +4753,9 @@ THE SOFTWARE.
       for(let i=0;i<this.flakes.length;i++){
         const f=this.flakes[i],before=f.y;f.y+=f.v*dt*fall;f.x+=(Math.sin(now/1200+f.phase)*(this.storm?18:8)+wind)*dt;
         if(f.x>this.width+4)f.x=-3;if(f.x< -4)f.x=this.width+3;
-        const head=this.headTop(f.x),mass=f.r*f.r*2;
-        if(head&&before<=head.y&&f.y>=head.y){this.head[head.index]+=mass;Object.assign(f,this.flake());continue}
-        if(f.y>=this.floorY(this.floorIndex(f.x),ground)){this.deposit(f.x,mass,allowed);Object.assign(f,this.flake())}
+        const head=this.headTop(f.x),mass=f.r*f.r;
+        if(head&&before<=head.y&&f.y>=head.y){this.head[head.index]+=mass*2;Object.assign(f,this.flake());continue}
+        if(f.y>=this.floorY(this.floorIndex(f.x),ground)){this.deposit(f.x,mass*3,allowed);Object.assign(f,this.flake())}
       }
       for(let i=this.chunks.length-1;i>=0;i--){
         const c=this.chunks[i];c.vy+=220*dt;c.x=clamp(c.x+c.vx*dt,0,this.width-1);c.y+=c.vy*dt;
@@ -4745,8 +4763,7 @@ THE SOFTWARE.
       }
       const settling=Math.min(.14,dt*2),meltRate=1-Math.exp(-dt*.7);
       for(let i=0;i<this.floor.length;i++){
-        // A layout change can uncover or cover sections of ground. Snow cannot cross covered sections.
-        const melt=allowed[i]?Math.max(0,this.floor[i]-capacity)*meltRate:this.floor[i];
+        const melt=Math.max(0,this.floor[i]-capacity)*meltRate;
         this.floor[i]-=melt;this.meltedMass+=melt;
         if(allowed[i]&&allowed[i+1]){
           const flow=(this.floor[i]-this.floor[i+1])*settling;this.floor[i]-=flow;this.floor[i+1]+=flow;
@@ -4756,29 +4773,18 @@ THE SOFTWARE.
       if(headMass>threshold&&now-this.capAt>18000&&!effects.active&&now>=vibeTapReactionUntil&&facePreferences.surprises)beginWinter("shake",now);
       this.stepShoveler(dt,now);this.drawCap();
     }
-    snowVisibility(x,y,r){
-      let visibility=1;
-      for(const box of this.protected){
-        const dx=Math.max(box.left-x,x-box.right,0),dy=Math.max(box.top-y,y-box.bottom,0);
-        if(dx>=r+13||dy>=r+13)continue;
-        visibility=Math.min(visibility,clamp((Math.hypot(dx,dy)-r-2)/11,0,1));
-        if(visibility===0)break;
-      }
-      return visibility;
-    }
     drawGround(ctx,ground){
       const cell=this.width/this.floor.length,allowed=this.floorMask(ground),depth=this.driftDepth;
-      ctx.globalAlpha=1;ctx.fillStyle=this.driftGradient||"#dcebf791";ctx.beginPath();
+      ctx.globalAlpha=.94;ctx.fillStyle=this.driftGradient||"#e4f0fa";ctx.beginPath();
       for(let i=0;i<depth.length;i++){
-        // Uneven ground and a transparent foot keep a full drift from looking like a white UI strip.
-        const contour=.82+.13*Math.sin(i*.32)+.05*Math.cos(i*.83);
+        const contour=.78+.15*Math.sin(i*.19)+.07*Math.cos(i*.56);
         depth[i]=allowed[i]?(ground-this.floorY(i,ground))*contour:0;
       }
       let start=0;
       while(start<depth.length){
-        if(depth[start]<.38){start++;continue}
+        if(depth[start]<.26){start++;continue}
         let end=start;
-        while(end+1<depth.length&&depth[end+1]>=.38)end++;
+        while(end+1<depth.length&&depth[end+1]>=.26)end++;
         ctx.moveTo(start*cell,ground);
         for(let i=start;i<=end;i++){
           const next=i<end?depth[i+1]:0;
@@ -4790,24 +4796,22 @@ THE SOFTWARE.
     }
     draw(moving=true){
       const ctx=this.ctx;if(!ctx)return;ctx.clearRect(0,0,this.width,this.height);
-      const ground=this.floorBase();
-      sceneViewport.clip(ctx,app.dataset.controlsHidden!=="true"?festiveWorld.groundY():sceneViewport.bottom);
+      const ground=this.floorBase(),visual=window.visualViewport;
+      const left=Math.max(0,visual?.offsetLeft||0),right=Math.min(this.width,left+(visual?.width||this.width)),top=Math.max(0,visual?.offsetTop||0);
+      ctx.save();ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(right,top);ctx.lineTo(right,ground);ctx.lineTo(left,ground);ctx.closePath();ctx.clip();
       ctx.fillStyle="#ebf6ff";
       if(moving){
-        for(const f of this.flakes)f.visibility=this.snowVisibility(f.x,f.y,f.r);
-        for(const bright of [false,true]){
-          ctx.globalAlpha=bright?(this.storm ? .65 : .57):.19;ctx.beginPath();
-          for(const f of this.flakes){if(f.visibility<=0||bright!==(f.visibility>=.65))continue;ctx.moveTo(f.x+f.r,f.y);ctx.arc(f.x,f.y,f.r,0,Math.PI*2)}
-          ctx.fill();
-        }
+        ctx.globalAlpha=this.storm ? .65 : .57;ctx.beginPath();
+        for(const f of this.flakes){ctx.moveTo(f.x+f.r,f.y);ctx.arc(f.x,f.y,f.r,0,Math.PI*2)}
+        ctx.fill();
         if(this.storm){
           ctx.globalAlpha=.37;ctx.lineWidth=1;ctx.lineCap="round";ctx.strokeStyle="#d5eafa";ctx.beginPath();
-          for(const f of this.flakes){if(f.r<1.8||f.visibility<.9||this.snowVisibility(f.x-10,f.y-6,1)<.7)continue;ctx.moveTo(f.x-4-f.r*3,f.y-2-f.r*1.7);ctx.lineTo(f.x,f.y)}
+          for(const f of this.flakes){if(f.r<1.8)continue;ctx.moveTo(f.x-4-f.r*3,f.y-2-f.r*1.7);ctx.lineTo(f.x,f.y)}
           ctx.stroke();
         }else if(effectivePerformance()!=="tv"&&this.height>=420){
           ctx.strokeStyle="#f0f8ffb3";ctx.lineWidth=.85;ctx.beginPath();
           for(const f of this.flakes){
-            if(f.r<2.5||f.visibility<.8)continue;
+            if(f.r<2.5)continue;
             const reach=f.r*1.65;
             for(let branch=0;branch<3;branch++){
               const angle=branch*Math.PI/3,dx=Math.cos(angle)*reach,dy=Math.sin(angle)*reach;
@@ -4818,8 +4822,8 @@ THE SOFTWARE.
         }
       }
       this.drawGround(ctx,ground);
-      ctx.fillStyle="#e4f1fb";
-      for(const c of this.chunks){const r=clamp(Math.sqrt(c.mass)*.45,2,8);ctx.globalAlpha=.86*this.snowVisibility(c.x,c.y,r);if(ctx.globalAlpha<=0)continue;ctx.beginPath();ctx.arc(c.x,c.y,r,0,Math.PI*2);ctx.fill()}
+      ctx.fillStyle="#e4f1fb";ctx.globalAlpha=.86;
+      for(const c of this.chunks){const r=clamp(Math.sqrt(c.mass)*.45,2,8);ctx.beginPath();ctx.arc(c.x,c.y,r,0,Math.PI*2);ctx.fill()}
       ctx.globalAlpha=1;this.drawShoveler(ctx);ctx.restore();
     }
     tick(now){
@@ -4829,7 +4833,7 @@ THE SOFTWARE.
       if(motionLevel()>0)this.step(dt,now);
       this.draw(motionLevel()>0);
     }
-    clear(){this.floor.fill(0);this.head.fill(0);this.chunks=[];this.shoveler=null;this.shovelNext=0;this.shovelFinished=-Infinity;this.meltedMass=0;this.last=0;this.capAt=performance.now();this.cap.style.opacity="0";this.ctx?.clearRect(0,0,this.width,this.height)}
+    clear(){this.floor.fill(0);this.head.fill(0);this.chunks=[];this.shoveler=null;this.shovelNext=0;this.shovelFinished=-Infinity;this.meltedMass=0;this.clearedMass=0;this.last=0;this.capAt=performance.now();this.cap.style.opacity="0";this.ctx?.clearRect(0,0,this.width,this.height)}
   }
   const winterSnow=new WinterSnow(winterSnowCanvas,winterCap);
   runtime.winterSnow=winterSnow;
@@ -7677,7 +7681,8 @@ THE SOFTWARE.
   }
   if(typeof ResizeObserver!=="undefined"){
     const sceneObserver=new ResizeObserver(invalidateSceneGeometry);
-    for(const node of [$("sceneSafeArea"),vibeFace,document.querySelector(".now"),document.querySelector(".art-wrap"),document.querySelector(".meta"),document.querySelector(".mini-actions")])if(node)sceneObserver.observe(node);
+    const layoutSelectors=[".now",".art-wrap",".meta",".mini-actions",".timeline",".controls"];
+    for(const node of [$("sceneSafeArea"),vibeFace,...layoutSelectors.map(selector=>document.querySelector(selector))])if(node)sceneObserver.observe(node);
   }
   window.addEventListener('resize',()=>festiveWorld.resize());
   document.addEventListener('visibilitychange',()=>{festiveWorld.last=0;festiveWorld.lastAmbient=-Infinity});
