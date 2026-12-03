@@ -859,8 +859,6 @@
     .shell{position:relative;z-index:1}
     #stageLightingCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
     #stageStrobe{position:fixed;inset:0;z-index:40;background:#fff;opacity:0;pointer-events:none}
-    #stageStrobeOff{position:fixed;z-index:46;left:calc(var(--safe-l) + 12px);bottom:calc(var(--safe-b) + 12px);min-height:44px;padding:0 12px;border:1px solid #e6e9ff5e;border-radius:22px;background:#111626eb;color:#fff4fb;font-size:12px;font-weight:650;cursor:pointer}
-    #stageStrobeOff::before{content:"";display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;background:#ffbf88}
     @media(prefers-reduced-motion:reduce){#stageStrobe{display:none}}
     .stage-lighting-unit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
     .stage-lighting-unit .setting-row{min-width:0;margin:0}
@@ -1100,7 +1098,6 @@
   <div class="halloween-ambient" aria-hidden="true"><span class="ambient-moon"></span><span class="ambient-pumpkin">🎃</span></div>
   <canvas id="stageLightingCanvas" aria-hidden="true" hidden width="1" height="1"></canvas>
   <div id="stageStrobe" aria-hidden="true"></div>
-  <button id="stageStrobeOff" type="button" hidden>Blitzlicht aus</button>
   <canvas id="winterSnow" aria-hidden="true" hidden></canvas>
   <canvas id="festiveStory" aria-hidden="true" hidden></canvas>
   <canvas id="workshopStory" aria-hidden="true" hidden width="1" height="1"></canvas>
@@ -1352,7 +1349,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.11" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.12" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1411,7 +1408,7 @@
           <option value="subtle">Dezent</option><option value="stage">Bühne</option><option value="concert">Konzert</option>
         </select>
         <label class="setting-row"><span>Weißes Vollbild-Stroboskop</span><input type="checkbox" id="stageStrobeSetting" aria-describedby="stageStrobeNote"></label>
-        <p class="setting-note" id="stageStrobeNote">Kurze Weißblitze an ausgewählten Akzenten. Maximal zwei pro Sekunde. Bei reduzierter Bewegung und nach dem Neuladen aus.</p>
+        <p class="setting-note" id="stageStrobeNote">Weißblitze an ausgewählten Akzenten mit Beat-Zeitmarken oder lokaler Takterkennung. Maximal zwei pro Sekunde. Bei reduzierter Bewegung und nach dem Neuladen aus.</p>
         <details class="advanced-settings" id="stageLightingAdvanced">
           <summary>Lichteinheiten auswählen und ansehen</summary>
           <div id="stageLightingUnits"></div>
@@ -1484,7 +1481,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.03.11</strong>
+        <strong id="appVersion">Version 2026.12.03.12</strong>
         <span id="appReleaseDate">Stand: 03.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2168,7 +2165,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.03.11","releasedAt":"2026-12-03","sourceId":"46edda4dd365899d12c8e7bb0b1b5df0017e06ec53c503add701b024b909acdb"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.03.12","releasedAt":"2026-12-03","sourceId":"3da23ca152f50521a30821b5033834f2a74d97538c85dc5edf9041a325d92990"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -8388,7 +8385,7 @@ THE SOFTWARE.
         document.querySelector(".art-wrap")||art,
         document.querySelector(".meta")||title,
         document.querySelector(".meta")?null:artists,
-        partyProgress,partyExit,$("showExit"),$("stageStrobeOff"),connect
+        partyProgress,partyExit,$("showExit"),connect
       ].filter(Boolean);
       this.controls=[
         $("progress"),document.querySelector(".controls"),
@@ -8662,7 +8659,7 @@ THE SOFTWARE.
         this.hide();
         return;
       }
-      const visibleButtons=[partyHidden,$("showExit").hidden,$("stageStrobeOff").hidden,partyProgress.hidden,this.caption.hidden].join(":");
+      const visibleButtons=[partyHidden,$("showExit").hidden,partyProgress.hidden,this.caption.hidden].join(":");
       if(visibleButtons!==this.visibleButtons){
         this.visibleButtons=visibleButtons;
         this.bounds=null;
@@ -9560,17 +9557,15 @@ THE SOFTWARE.
   const stageLighting=new StageLighting($("stageLightingCanvas"),$("stageStrobe"));
   runtime.stageLighting=stageLighting;
   const stageLightingSetting=$("stageLightingSetting"),stageLightingIntensity=$("stageLightingIntensity");
-  const stageStrobeSetting=$("stageStrobeSetting"),stageStrobeOff=$("stageStrobeOff");
+  const stageStrobeSetting=$("stageStrobeSetting");
   const stageStyleSetting=$("stageShowStyle"),stageShowPreview=$("stageShowPreview");
   stageLightingSetting.checked=facePreferences.stageLighting;
   stageLightingIntensity.value=facePreferences.stageLightingIntensity;
   stageStyleSetting.value=facePreferences.stageShowStyle;
   stageStrobeSetting.checked=false;
-  stageStrobeOff.hidden=true;
   function setStageStrobe(enabled){
     stageStrobeSetting.checked=enabled;
     stageLighting.strobeEnabled=enabled;
-    stageStrobeOff.hidden=!enabled;
     stageLighting.stopStrobe();
   }
   function updateStageStrobeSetting(){
@@ -9606,11 +9601,6 @@ THE SOFTWARE.
   stageStrobeSetting.addEventListener("change",()=>{
     updateStageStrobeSetting();
     setStageStrobe(stageStrobeSetting.checked);
-  });
-  stageStrobeOff.addEventListener("click",()=>{
-    setStageStrobe(false);
-    const focusTarget=facePreferences.showMode&&partyHidden?$("showExit"):settingsBtn;
-    focusTarget.focus?.({preventScroll:true});
   });
   motionSetting.addEventListener("change",updateStageStrobeSetting);
   if(reducedFaceMotion.addEventListener)reducedFaceMotion.addEventListener("change",updateStageStrobeSetting);
@@ -10340,11 +10330,10 @@ THE SOFTWARE.
     if(!facePreferences.party&&!facePreferences.showMode)return;
     if(facePreferences.showMode&&partyHidden){
       const exit=$("showExit");
-      if(event.key==="Tab"||!stageStrobeOff.hidden&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)){
+      if(event.key==="Tab"){
         event.preventDefault();
-        const next=!stageStrobeOff.hidden&&document.activeElement===exit?stageStrobeOff:exit;
-        next.focus?.({preventScroll:true});
-      }else if(event.target!==exit&&(stageStrobeOff.hidden||event.target!==stageStrobeOff)){
+        exit.focus?.({preventScroll:true});
+      }else if(event.target!==exit){
         event.preventDefault();event.stopImmediatePropagation?.();
       }
       return;
@@ -10355,7 +10344,7 @@ THE SOFTWARE.
     if(wasHidden){partyWakeKey=event.code||event.key;event.preventDefault();event.stopImmediatePropagation?.();return}
     if(partyWakeKey===(event.code||event.key)){event.preventDefault();event.stopImmediatePropagation?.();return}
     if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)||event.target.closest?.("input,select,textarea,[role=slider]")||settings.classList.contains("open")||library.classList.contains("open")||lyrics.classList.contains("open"))return;
-    const candidates=[...document.querySelectorAll(".ctrl,.mini,#partyExit,#stageStrobeOff,#vibeFace")].filter(el=>!el.hidden&&!el.disabled&&el.getClientRects().length);
+    const candidates=[...document.querySelectorAll(".ctrl,.mini,#partyExit,#vibeFace")].filter(el=>!el.hidden&&!el.disabled&&el.getClientRects().length);
     const current=document.activeElement,origin=current?.getBoundingClientRect?.();
     let next;
     if(!origin||!candidates.includes(current))next=playPauseBtn;

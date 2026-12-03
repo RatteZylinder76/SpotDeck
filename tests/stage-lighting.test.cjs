@@ -375,11 +375,13 @@ test('Mainstage has a phased trajectory, Club has its own look, and unmeasured s
   assert.equal(estimated.h.run('stageLighting.cue.source'), 'tempo');
 });
 
-test('fresh local audio can create a drop at a different point than the grid', () => {
-  const rig = createStage({ preferences: { stageLighting: true, stageLightingDisabled: units } });
+test('fresh local audio can launch a drop flash before the grid-only drop', () => {
+  const rig = createStrobe();
   const { h } = rig;
   let time = 0;
   h.context.performance.now = () => time;
+  rig.enable(true);
+  rig.select(true);
   rig.setPlaying(true, 0, 'local-audio-test', true);
   setBeatGrid(h);
   h.run(`Object.assign(liveBeat, {
@@ -407,6 +409,9 @@ test('fresh local audio can create a drop at a different point than the grid', (
   for (const name of ['groove', 'break', 'build', 'drop', 'release']) {
     assert(cues.has(name), `The local dynamics drive ${name}`);
   }
+  assert(rig.animations.length > 0, 'A qualified local-audio drop requests the strobe animation');
+  assert(rig.animations.every(({ cue, source, start }) => cue === 'drop' && source === 'audio' && start < 48 * 500),
+    'Flashes come from the audio drop earlier than the first scheduled grid drop');
   time += 250;
   h.run('stageLighting.tick(performance.now())');
   assert.equal(h.run('stageLighting.cue.source'), 'grid', 'Stale capture falls back to the existing beat grid');
@@ -545,7 +550,10 @@ function createStrobe({ reduced = false, preferences } = {}) {
   const animations = [];
   const time = () => h.run('performance.now()');
   overlay.animate = (keyframes, options) => {
-    const observed = { keyframes, options, start: time(), cue: h.run('stageLighting.cue.name'), cancelled: null };
+    const observed = {
+      keyframes, options, start: time(), color: overlay.style.background,
+      cue: h.run('stageLighting.cue.name'), source: h.run('stageLighting.cue.source'), cancelled: null,
+    };
     animations.push(observed);
     return { cancel() { observed.cancelled = time(); } };
   };
@@ -702,37 +710,67 @@ test('the strobe requires playback and tempo, stops when interrupted, and respec
   assert.equal(reduced.animations.length, 0, 'Reduced motion stays free of flashes throughout playback');
 });
 
-test('the strobe has its own immediate off button inside the compact Show presentation', () => {
+test('the strobe works in the compact player, fullscreen, Party and Show, with opt-in in settings only', () => {
   const rig = createStrobe();
   const { h, active, animations, setting } = rig;
-  const off = h.nodes.get('stageStrobeOff');
-  assert(off, 'The strobe has a direct off control');
-  assert.equal(off.hidden, true);
+  const controls = () => h.nodes.get('app').dataset.controlsHidden;
+  const settings = h.nodes.get('settings');
+  const openSettings = () => {
+    h.event(h.nodes.get('settingsBtn'), 'click');
+    assert(settings.classList.contains('open'));
+  };
+  const closeSettings = () => h.event(h.nodes.get('closeSettings'), 'click');
+  const choosePresentation = id => {
+    openSettings();
+    const presentation = h.nodes.get(id);
+    presentation.checked = true;
+    h.event(presentation, 'change');
+    closeSettings();
+    h.step(10000, 25);
+    assert.equal(controls(), 'true', `${id} hides ordinary controls`);
+  };
+  const verifyWhite = name => {
+    h.step(150, 10);
+    rig.primeDrop(120, 'room-concert-' + name);
+    const flash = rig.stepUntilFlash();
+    assert.equal(flash.source, 'grid');
+    assert.equal(flash.cue, 'drop');
+    assert.equal(flash.color, '#fff', `${name} requests the full white overlay`);
+    assert(flash.keyframes[0].opacity > 0 && flash.keyframes.at(-1).opacity === 0);
+  };
+  assert.equal(h.nodes.has('stageStrobeOff'), false, 'No permanent on-screen strobe switch');
+  openSettings();
   rig.enable(true);
   rig.select(true);
-  assert.equal(off.hidden, false);
+  closeSettings();
+  assert.equal(controls(), 'false');
+  verifyWhite('normal');
 
-  const presentation = h.nodes.get('showModeSetting');
-  presentation.checked = true;
-  h.event(presentation, 'change');
-  h.step(10000, 25);
-  assert.equal(h.nodes.get('app').dataset.controlsHidden, 'true', 'The main Show controls collapsed');
-  assert.equal(off.hidden, false, 'The strobe stop control stays available in Show');
-  assert(!off.inert, 'The direct control remains reachable when ordinary controls are inert');
+  const root = h.document.documentElement;
+  root.requestFullscreen = async () => {
+    h.document.fullscreenElement = root;
+    h.event(h.document, 'fullscreenchange');
+  };
+  h.event(h.nodes.get('fsBtn'), 'click');
+  assert.equal(h.document.fullscreenElement, root);
+  verifyWhite('fullscreen');
+
+  choosePresentation('partySetting');
+  verifyWhite('party');
+  h.event(h.document, 'pointermove');
+  assert.equal(controls(), 'false', 'Party wakes on pointer movement');
+  choosePresentation('showModeSetting');
+  verifyWhite('show');
   const exit = h.nodes.get('showExit');
-  exit.focus();
-  h.event(h.document, 'keydown', { key: 'Tab', target: exit });
-  assert.equal(h.document.activeElement, off, 'Keyboard users can reach off from the Show exit');
-  const enter = h.event(h.document, 'keydown', { key: 'Enter', target: off });
-  assert(!enter.defaultPrevented, 'The Show keyboard guard allows native button activation');
-
-  rig.primeDrop();
-  rig.stepUntilFlash();
-  h.event(off, 'click');
+  assert.equal(exit.hidden, false);
+  h.event(exit, 'click');
+  assert.equal(controls(), 'false', 'The Show X brings back Settings');
+  openSettings();
+  rig.select(false);
   assert.equal(active(), false);
   assert.equal(setting.checked, false);
-  assert.equal(off.hidden, true);
   assert.equal(rig.master.checked, true, 'Stopping white flashes keeps the rest of the light show');
+  closeSettings();
   const count = animations.length;
   h.step(40000, 20);
   assert.equal(animations.length, count, 'The disabled strobe stays off in later cues');
