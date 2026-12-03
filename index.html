@@ -1349,7 +1349,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.12" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.13" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1408,7 +1408,7 @@
           <option value="subtle">Dezent</option><option value="stage">Bühne</option><option value="concert">Konzert</option>
         </select>
         <label class="setting-row"><span>Weißes Vollbild-Stroboskop</span><input type="checkbox" id="stageStrobeSetting" aria-describedby="stageStrobeNote"></label>
-        <p class="setting-note" id="stageStrobeNote">Weißblitze an ausgewählten Akzenten mit Beat-Zeitmarken oder lokaler Takterkennung. Maximal zwei pro Sekunde. Bei reduzierter Bewegung und nach dem Neuladen aus.</p>
+        <p class="setting-note" id="stageStrobeNote">Weißblitze an ausgewählten Akzenten mit Beat-Zeitmarken oder lokaler Takterkennung. Mit Datenbank-BPM und aktueller Songposition blitzt es vereinzelt im geschätzten Takt. Maximal zwei Blitze pro Sekunde. Bei reduzierter Bewegung und nach dem Neuladen aus.</p>
         <details class="advanced-settings" id="stageLightingAdvanced">
           <summary>Lichteinheiten auswählen und ansehen</summary>
           <div id="stageLightingUnits"></div>
@@ -1481,7 +1481,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.03.12</strong>
+        <strong id="appVersion">Version 2026.12.03.13</strong>
         <span id="appReleaseDate">Stand: 03.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2165,7 +2165,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.03.12","releasedAt":"2026-12-03","sourceId":"3da23ca152f50521a30821b5033834f2a74d97538c85dc5edf9041a325d92990"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.03.13","releasedAt":"2026-12-03","sourceId":"487009f07b3c32f24db203ba69338e43b4721536d428c79296789fb282c13de6"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -8592,7 +8592,10 @@ THE SOFTWARE.
       const {source,offset,confidence,revision}=beatEngine;
       const {period,phase,beats}=clock;
       const position=getCurrentPositionMs();
-      if(!Number.isFinite(period)||period<=0||!Number.isFinite(phase)||
+      const estimated=cue.source==="tempo";
+      if((estimated&&(!beatEngine.running||now-lastPollAt>5*playbackPollInterval||
+        !Number.isFinite(track.duration_ms)||position>=track.duration_ms))||
+        !Number.isFinite(period)||period<=0||!Number.isFinite(phase)||
         (source==="catalog-grid"&&!clock.phaseKnown)||
         (source==="onset"&&ownPlayback.active&&position-ownPlayback.lastOnset>Math.max(2400,period*3))||
         ((source==="onset"||source==="live")&&confidence<.5)){
@@ -8603,7 +8606,8 @@ THE SOFTWARE.
       const device=playback.device?.id;
       const previous=this.strobeSample;
       const changed=previous&&(key!==previous.key||device!==previous.device||source!==previous.source||
-        revision!==previous.revision||cue.source!==previous.cueSource||Math.abs(offset-previous.offset)>30);
+        revision!==previous.revision||cue.source!==previous.cueSource||Math.abs(offset-previous.offset)>30||
+        estimated&&period!==previous.period);
       if(changed)this.stopStrobe();
       this.strobeSample={now,period,phase,source,offset,key,device,position,revision,cueSource:cue.source};
       if(!previous||changed)return;
@@ -8613,17 +8617,20 @@ THE SOFTWARE.
       if(!wrapped||elapsed<=0||elapsed>120||
         Math.abs(position-previous.position-elapsed)>Math.max(180,previous.period*.25)||
         Math.abs(phase+1-previous.phase-elapsed/previous.period)>.16)return;
-      const relativeBeat=Math.floor(beats)-cue.startBeat;
-      if(cue.name!=="drop"||cue.variant===2||relativeBeat!==0&&!(relativeBeat===2&&cue.variant===0))return;
+      const beat=Math.floor(beats),relativeBeat=beat-cue.startBeat;
+      if(estimated){
+        // BPM alone supplies spacing, so light occasional estimated downbeats.
+        if(beat<stageLightCueBeats||beat%stageLightCueBeats!==0)return;
+      }else if(cue.name!=="drop"||cue.variant===2||relativeBeat!==0&&!(relativeBeat===2&&cue.variant===0))return;
       const flashAt=performance.now();
-      if(flashAt-this.lastStrobeAt<560)return;
+      if(flashAt-this.lastStrobeAt<(estimated?6000:560))return;
       this.lastStrobeAt=flashAt;
       this.strobeAnimation?.cancel();
       const club=facePreferences.stageShowStyle==="club";
-      const full=cue.variant===0&&relativeBeat===0;
+      const full=estimated||cue.variant===0&&relativeBeat===0;
       const left=cue.variant===1;
       this.strobe.style.background=full?"#fff":`linear-gradient(${left?90:270}deg,#fff 2%,#fff5 58%,#fff0 100%)`;
-      const peak=(full?(club?.66:.78):relativeBeat===2?.35:club?.42:.57)*stageLightLevels[facePreferences.stageLightingIntensity];
+      const peak=(estimated?.56:full?(club?.66:.78):relativeBeat===2?.35:club?.42:.57)*stageLightLevels[facePreferences.stageLightingIntensity];
       this.strobeAnimation=this.strobe.animate([{opacity:peak},{opacity:peak*(full?.7:.54),offset:.35},{opacity:0}],
         {duration:full?(club?82:106):92,fill:"none"});
     }
@@ -8651,7 +8658,7 @@ THE SOFTWARE.
       }
       if(!visible)this.director.reset();
       const strobing=regular&&this.strobeEnabled&&!preview&&playing&&!reduced&&!reducedFaceMotion.matches&&
-        (cue.source==="audio"||cue.source==="grid")&&
+        (cue.source==="audio"||cue.source==="grid"||cue.source==="tempo"&&beatEngine.source==="catalog-tempo")&&
         beatEngine.bpm&&beatEngine.source!=="none"&&typeof this.strobe.animate==="function";
       if(strobing)this.tickStrobe(now,clock,track,cue);
       else if(this.strobeSample||this.strobeAnimation)this.stopStrobe();

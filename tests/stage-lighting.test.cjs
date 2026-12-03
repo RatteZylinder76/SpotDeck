@@ -178,6 +178,20 @@ function setBeatGrid(h, bpm = 120) {
   })()`);
 }
 
+function setReccoTempo(h, bpm = 170) {
+  h.context.stageFixtureRecco = {
+    status: 'found', source: 'ReccoBeats', phaseKnown: false, beatMap: null, candidates: [],
+    record: { title: 'Room concert', duration: 120, bpm }, match: { score: .95 },
+  };
+  h.run(`(() => {
+    const identity = trackIdentity(playback.item);
+    Object.assign(lookupState.tempo, { identity, key: identity.key, signature: identity.signature });
+    setTempoMetadata(stageFixtureRecco);
+  })()`);
+  assert.equal(h.run('beatEngine.source'), 'catalog-tempo');
+  assert.equal(h.run('beatEngine.state().phaseKnown'), false, 'The fixture has BPM but no beat timestamps');
+}
+
 test('stage lighting is optional and saves intensity and the nine individually selected units', () => {
   const rig = createStage();
   const { h, canvas, master, intensity, showStyle, enable, emit, enabledUnit } = rig;
@@ -652,6 +666,70 @@ test('the first strobe cue follows the raw grid and a seek does not replay a mis
   seek.setGrid(100);
   seek.h.step(250, 10);
   assert.equal(seek.animations.length, 0, 'Jumping across the transition does not replay a missed drop');
+});
+
+test('a ReccoBeats tempo near 170 BPM produces sparse white accents on the estimated original beat', () => {
+  const bpm = 170;
+  const period = 60000 / bpm;
+  const offset = 120;
+  const firstBoundary = period + offset;
+  const trackId = 'R'.repeat(22);
+  const rig = createStrobe({ preferences: { tempoLookup: true, beatOffset: offset } });
+  const { h, animations } = rig;
+  rig.enable(true);
+  rig.select(true);
+  rig.setPlaying(true, 15 * period, trackId, true);
+  setReccoTempo(h, bpm);
+  assert.equal(h.run('beatEngine.danceBpm()'), 85, 'The face may use half-time');
+
+  h.step(Math.floor(firstBoundary - 40), 10);
+  assert.equal(animations.length, 0, 'Neither an early beat nor an uncorrected phase flashes');
+  const flash = rig.stepUntilFlash();
+  assert(Math.abs(flash.start - firstBoundary) <= 35, 'The first burst follows the original 170 BPM clock with its offset');
+  assert.equal(flash.source, 'tempo');
+  assert.equal(flash.color, '#fff');
+  assert(flash.keyframes[0].opacity > 0);
+  assert.equal(flash.keyframes.at(-1).opacity, 0);
+  assert(flash.options.duration > 0 && flash.options.duration <= 150);
+  assert.equal(flash.options.fill, 'none');
+
+  h.step(Math.ceil(16 * period) + 60, 10);
+  assert.equal(animations.length, 1, 'A following 16-beat boundary closer than six seconds is skipped');
+  h.step(Math.ceil(16 * period), 10);
+  assert.equal(animations.length, 2, 'The next adequately spaced accent is visible');
+  assert(animations[1].start - flash.start >= 6000);
+});
+
+test('BPM-only white accents require fresh playback and are never replayed after seeking', () => {
+  const trackId = 'S'.repeat(22);
+  const rig = createStrobe({ preferences: { tempoLookup: true } });
+  const { h, animations } = rig;
+  rig.enable(true);
+  rig.select(true);
+  rig.setPlaying(true, 15 * 500, trackId, true);
+  setReccoTempo(h, 120);
+  h.step(450, 10);
+  assert.equal(animations.length, 0);
+  rig.setPlaying(true, 16 * 500 + 10, trackId, true);
+  setReccoTempo(h, 120);
+  h.step(250, 10);
+  assert.equal(animations.length, 0, 'An explicit seek past the boundary does not replay the flash');
+
+  h.step(8100, 10);
+  assert.equal(animations.length, 1, 'A future boundary can fire with a still-fresh playing report');
+  h.step(28000, 20);
+  assert.equal(animations.length, 2, 'There are no new accents after playback reports become stale');
+  assert(animations.every(({ start }) => start - 450 <= 20000), 'Every accent uses a fresh report');
+
+  rig.setPlaying(true, 15 * 500, trackId, true);
+  setReccoTempo(h, 120);
+  const current = rig.stepUntilFlash();
+  rig.setPlaying(false, 16 * 500, trackId, true);
+  h.step(40, 10);
+  assert.notEqual(current.cancelled, null, 'A pause immediately clears the current estimated pulse');
+  const count = animations.length;
+  h.step(9000, 20);
+  assert.equal(animations.length, count, 'A retained BPM value cannot flash while paused');
 });
 
 test('the strobe requires playback and tempo, stops when interrupted, and respects reduced motion', () => {
