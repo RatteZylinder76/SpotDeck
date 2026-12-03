@@ -858,6 +858,8 @@
     .ambient-pumpkin{position:absolute;left:3%;bottom:6%;font-size:clamp(28px,4vw,72px);opacity:.22}
     .shell{position:relative;z-index:1}
     #stageLightingCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+    #stageStrobe{position:fixed;inset:0;z-index:40;background:#fff;opacity:0;pointer-events:none}
+    @media(prefers-reduced-motion:reduce){#stageStrobe{display:none}}
     .stage-lighting-unit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
     .stage-lighting-unit .setting-row{min-width:0;margin:0}
     .stage-lighting-unit .setting-action{min-height:36px;margin:0;padding:6px 12px}
@@ -1095,6 +1097,7 @@
   <div id="sceneSafeArea" aria-hidden="true"></div>
   <div class="halloween-ambient" aria-hidden="true"><span class="ambient-moon"></span><span class="ambient-pumpkin">🎃</span></div>
   <canvas id="stageLightingCanvas" aria-hidden="true" hidden width="1" height="1"></canvas>
+  <div id="stageStrobe" aria-hidden="true"></div>
   <canvas id="winterSnow" aria-hidden="true" hidden></canvas>
   <canvas id="festiveStory" aria-hidden="true" hidden></canvas>
   <canvas id="workshopStory" aria-hidden="true" hidden width="1" height="1"></canvas>
@@ -1346,7 +1349,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.9" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.10" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1399,6 +1402,8 @@
         <select class="setting-field" id="stageLightingIntensity">
           <option value="subtle">Dezent</option><option value="stage">Bühne</option><option value="concert">Konzert</option>
         </select>
+        <label class="setting-row"><span>Weißes Vollbild-Stroboskop</span><input type="checkbox" id="stageStrobeSetting" aria-describedby="stageStrobeNote"></label>
+        <p class="setting-note" id="stageStrobeNote">Blitzlicht im Takt. Maximal zwei Blitze pro Sekunde. Bei reduzierter Bewegung und nach dem Neuladen ausgeschaltet.</p>
         <details class="advanced-settings" id="stageLightingAdvanced">
           <summary>Lichteinheiten auswählen und ansehen</summary>
           <div id="stageLightingUnits"></div>
@@ -1407,6 +1412,8 @@
       <section class="party-section" aria-labelledby="syncTitle">
         <h3 id="syncTitle">Tempo &amp; Musikdaten</h3>
         <p class="tempo-status" id="tempoSummary" role="status" aria-live="polite"></p>
+        <label class="label" for="tempoFactor">Tanztempo des Smileys</label>
+        <select class="setting-field" id="tempoFactor"><option value="auto">Automatisch</option><option value="original">Originaltempo</option><option value="0.5">Halbes Tempo (50 %)</option><option value="2">Doppeltes Tempo</option></select>
         <label class="setting-row"><span>Tempo automatisch in freien Datenbanken suchen</span><input type="checkbox" id="tempoLookupSetting" checked></label>
         <button class="setting-action glass glass-clear" id="refreshTempo">Tempo neu suchen</button>
         <select class="setting-field" id="tempoCandidates" aria-label="Passende Aufnahme für Tempo auswählen" hidden></select>
@@ -1433,16 +1440,14 @@
           <h4>Im Takt tippen oder Tempo vorgeben</h4>
           <p class="setting-note">Mindestens viermal gleichmäßig im Takt tippen. Das Ergebnis wird oben direkt angezeigt. „Zurück auf automatisch“ setzt die Korrektur zurück.</p>
           <div class="setting-row"><button class="setting-action glass glass-clear" id="tapTempo">Im Takt tippen</button><button class="setting-action glass glass-clear" id="autoTempo">Zurück auf automatisch</button></div>
-          <div class="setting-grid">
-            <div><label class="label" for="manualBpm">Tempo selbst festlegen (BPM)</label><input class="setting-field" id="manualBpm" type="number" min="30" max="400" step="0.1" placeholder="Automatisch"></div>
-            <div><label class="label" for="tempoFactor">Tanzgeschwindigkeit</label><select class="setting-field" id="tempoFactor"><option value="auto">Automatisch</option><option value="original">Originaltempo</option><option value="0.5">Halbes Tempo</option><option value="2">Doppeltes Tempo</option></select></div>
-          </div>
+          <label class="label" for="manualBpm">Tempo selbst festlegen (BPM)</label>
+          <input class="setting-field" id="manualBpm" type="number" min="30" max="400" step="0.1" placeholder="Automatisch">
           <h4>Falls Bewegung oder Text zu früh kommen</h4>
           <div class="setting-grid">
             <div><label class="label" for="beatOffset">Bewegung verschieben (ms)</label><input class="setting-field" id="beatOffset" type="number" min="-2000" max="2000" step="10"></div>
             <div><label class="label" for="lyricsOffset">Text verschieben (ms)</label><input class="setting-field" id="lyricsOffset" type="number" min="-5000" max="5000" step="10"></div>
           </div>
-          <p class="setting-note">Positive Werte verzögern Bewegung bzw. Text. Bewegungskorrekturen gelten für Datenbank-Beatmarken, geschätztes Tempo und Live-Erkennung; Textkorrekturen für eigene Musik. Halbes oder doppeltes Tempo kannst du hier anpassen.</p>
+          <p class="setting-note">Positive Werte verzögern Bewegung bzw. Text. Bewegungskorrekturen gelten für Datenbank-Beatmarken, geschätztes Tempo und Live-Erkennung. Textkorrekturen gelten für eigene Musik.</p>
           <p class="diagnostic" id="beatDiagnostic" role="note" aria-label="Tempostatus"></p>
         </details>
       </section>
@@ -1471,7 +1476,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.03.9</strong>
+        <strong id="appVersion">Version 2026.12.03.10</strong>
         <span id="appReleaseDate">Stand: 03.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2155,7 +2160,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.03.9","releasedAt":"2026-12-03","sourceId":"22b15b9811cf55cb56938be617b682dcc24a8065745b084dcdc1218139f806e4"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.03.10","releasedAt":"2026-12-03","sourceId":"cbdfaed6b5154ddde5d2f377c73e4256fcca0592b5947317676ff07e14a5a41d"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -4268,22 +4273,22 @@ THE SOFTWARE.
     danceBpm(){
       let bpm=this.bpm || 96;
       const factor=this.danceFactor();
-      if(this.factor==="original"||(["live","catalog"].includes(this.kind)&&this.bpm))return bpm*factor;
+      if(this.factor!=="auto"||(["live","catalog"].includes(this.kind)&&this.bpm))return bpm*factor;
       while(bpm<80)bpm*=2;
       while(bpm>160)bpm/=2;
       return bpm*factor;
     }
-    state(now=performance.now()){
+    state(now=performance.now(),original=false){
       if(this.kind==="catalog"&&this.beatMap?.length){
         const map=this.beatMap,position=this.positionAt(now)-this.offset;
         let low=0,high=map.length-1;
         while(low<=high){const mid=(low+high)>>1;if(map[mid]<=position)low=mid+1;else high=mid-1}
         const index=clamp(high,0,map.length-2),interval=map[index+1]-map[index];
-        const factor=this.danceFactor();
+        const factor=original?1:this.danceFactor();
         const beats=(index+(position-map[index])/interval)*factor,period=interval/factor;
         return {period,beats,phase:((beats%1)+1)%1,measured:true,phaseKnown:position>=map[0]&&position<=map.at(-1),energy:this.energy};
       }
-      const period=60000/this.danceBpm();
+      const period=60000/(original?(this.bpm||96):this.danceBpm());
       const position=["owned","catalog"].includes(this.kind)&&this.bpm!==null?this.positionAt(now):now;
       const beats=(position-this.offset-this.phaseOrigin)/period;
       return {period,beats,phase:((beats%1)+1)%1,measured:this.bpm!==null,phaseKnown:false,energy:this.energy};
@@ -8163,9 +8168,13 @@ THE SOFTWARE.
     viceDawn:{primary:"#fda583",secondary:"#86e6cf",accent:"#f6a8ca",warm:"#ffd0a1"}
   };
   class StageLighting {
-    constructor(canvas){
+    constructor(canvas,strobe){
       this.canvas=canvas;
       this.ctx=canvas.getContext?.("2d");
+      this.strobe=strobe;
+      this.strobeEnabled=false;
+      this.strobe.style.opacity="0";
+      this.lastStrobeAt=-Infinity;
       this.preview=null;
       this.bounds=null;
       this.fixedMasks=[];
@@ -8202,6 +8211,7 @@ THE SOFTWARE.
       this.accentMix=Math.min(1,.94/Math.max(.94,accentWeight));
       this.bounds=null;
       this.preview=null;
+      this.stopStrobe();
       if(!facePreferences.stageLighting||!this.enabledUnits.length)this.hide();
     }
 
@@ -8216,6 +8226,7 @@ THE SOFTWARE.
 
     startPreview(unit){
       const start=performance.now();
+      this.stopStrobe();
       this.preview={unit,start,end:start+18000};
       this.bounds=null;
       this.level=0;
@@ -8366,12 +8377,58 @@ THE SOFTWARE.
       }
     }
 
+    stopStrobe(){
+      this.strobeSample=null;
+      this.strobeAnimation?.cancel();
+      this.strobeAnimation=null;
+    }
+
+    tickStrobe(now,clock,track){
+      const {source,offset,confidence}=beatEngine;
+      const {period,phase}=clock;
+      const position=getCurrentPositionMs();
+      if(!Number.isFinite(period)||period<=0||!Number.isFinite(phase)||
+        (source==="catalog-grid"&&!clock.phaseKnown)||
+        (source==="onset"&&ownPlayback.active&&position-ownPlayback.lastOnset>Math.max(2400,period*3))||
+        ((source==="onset"||source==="live")&&confidence<.5)){
+        this.stopStrobe();
+        return;
+      }
+      const key=track.uri||track.id;
+      const device=playback.device?.id;
+      const previous=this.strobeSample;
+      this.strobeSample={now,period,phase,source,offset,key,device,position};
+      if(!previous||key!==previous.key||device!==previous.device||source!==previous.source||
+        Math.abs(offset-previous.offset)>30)return;
+      const elapsed=now-previous.now;
+      const wrapped=previous.phase>=.65&&phase<=.24;
+      // Rebase after clock changes or skips. Never replay a missed flash.
+      if(!wrapped||elapsed<=0||elapsed>120||
+        Math.abs(position-previous.position-elapsed)>Math.max(180,previous.period*.25)||
+        Math.abs(phase+1-previous.phase-elapsed/previous.period)>.16)return;
+      const flashAt=performance.now();
+      if(flashAt-this.lastStrobeAt<560)return;
+      this.lastStrobeAt=flashAt;
+      this.strobeAnimation?.cancel();
+      const peak=.78*stageLightLevels[facePreferences.stageLightingIntensity];
+      this.strobeAnimation=this.strobe.animate([{opacity:peak},{opacity:peak*.75,offset:.35},{opacity:0}],
+        {duration:115,fill:"none"});
+    }
+
     tick(now){
       if(this.preview&&now>=this.preview.end)this.preview=null;
       const preview=this.preview;
       const track=playback?.item;
-      if(!this.ctx||!preview&&(!facePreferences.stageLighting||!track||!this.enabledUnits.length)||
-        [settings,library,lyrics].some(dialog=>dialog.classList.contains("open"))){
+      const visible=document.visibilityState==="visible"&&
+        ![settings,library,lyrics].some(dialog=>dialog.classList.contains("open"));
+      const regular=visible&&facePreferences.stageLighting&&track;
+      const reduced=motionLevel()===0;
+      const strobing=regular&&this.strobeEnabled&&!preview&&playback.is_playing&&!reduced&&!reducedFaceMotion.matches&&
+        beatEngine.bpm&&beatEngine.source!=="none"&&typeof this.strobe.animate==="function";
+      const strobeClock=strobing?beatEngine.state(now,true):null;
+      if(strobeClock)this.tickStrobe(now,strobeClock,track);
+      else if(this.strobeSample||this.strobeAnimation)this.stopStrobe();
+      if(!visible||!this.ctx||!preview&&(!regular||!this.enabledUnits.length)){
         this.hide();
         return;
       }
@@ -8388,7 +8445,6 @@ THE SOFTWARE.
       const ctx=this.ctx;
       ctx.clearRect(0,0,this.width,this.height);
 
-      const reduced=motionLevel()===0;
       const playing=!!preview||!!playback?.is_playing;
       const playbackKey=track?.uri||track?.id||null;
       if(playbackKey!==this.playbackKey){
@@ -9014,12 +9070,24 @@ THE SOFTWARE.
 
   }
 
-  const stageLighting=new StageLighting($("stageLightingCanvas"));
+  const stageLighting=new StageLighting($("stageLightingCanvas"),$("stageStrobe"));
   const stageLightingSetting=$("stageLightingSetting"),stageLightingIntensity=$("stageLightingIntensity");
+  const stageStrobeSetting=$("stageStrobeSetting");
   stageLightingSetting.checked=facePreferences.stageLighting;
   stageLightingIntensity.value=facePreferences.stageLightingIntensity;
+  stageStrobeSetting.checked=false;
+  function updateStageStrobeSetting(){
+    stageStrobeSetting.disabled=!facePreferences.stageLighting||motionLevel()===0||reducedFaceMotion.matches||
+      typeof stageLighting.strobe.animate!=="function";
+    if(stageStrobeSetting.disabled){
+      stageStrobeSetting.checked=false;
+      stageLighting.strobeEnabled=false;
+      stageLighting.stopStrobe();
+    }
+  }
   function applyStageLighting(){
     stageLighting.configure();
+    updateStageStrobeSetting();
     persistPartyPreferences();
   }
   stageLightingSetting.addEventListener("change",()=>{
@@ -9031,6 +9099,14 @@ THE SOFTWARE.
     facePreferences.stageLightingIntensity=stageLightingIntensity.value;
     applyStageLighting();
   });
+  stageStrobeSetting.addEventListener("change",()=>{
+    updateStageStrobeSetting();
+    stageLighting.strobeEnabled=stageStrobeSetting.checked;
+    stageLighting.stopStrobe();
+  });
+  motionSetting.addEventListener("change",updateStageStrobeSetting);
+  if(reducedFaceMotion.addEventListener)reducedFaceMotion.addEventListener("change",updateStageStrobeSetting);
+  else reducedFaceMotion.addListener?.(updateStageStrobeSetting);
   for(const unit of stageLightUnits){
     const row=document.createElement("div"),label=document.createElement("label");
     const text=document.createElement("span"),input=document.createElement("input"),preview=document.createElement("button");
@@ -9061,9 +9137,12 @@ THE SOFTWARE.
     $("stageLightingUnits").append(row);
   }
   stageLighting.configure();
+  updateStageStrobeSetting();
+  window.addEventListener("pagehide",()=>stageLighting.stopStrobe());
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="hidden"){
       stageLighting.preview=null;
+      stageLighting.stopStrobe();
       stageLighting.hide();
     }
   });
@@ -10164,7 +10243,7 @@ THE SOFTWARE.
     let state="idle",message="Starte einen Song, um verfügbare Tempoangaben zu suchen.";
     if(liveBeat.active){
       state=beatEngine.bpm?(["manual","tap"].includes(beatEngine.source)?"manual":"analysed"):"searching";
-      message=beatEngine.bpm?`Live-Takt: ${beatEngine.bpm.toFixed(1)} BPM · ${Math.round(beatEngine.confidence*100)} % Übereinstimmung. Halbes/doppeltes Tempo und Versatz sind unten anpassbar.`:"Noch kein stabiler Live-Takt. Bitte hörbare Musik freigeben; das Gesicht tanzt bis dahin frei.";
+      message=beatEngine.bpm?`Live-Takt: ${beatEngine.bpm.toFixed(1)} BPM · Smiley ${beatEngine.danceBpm().toFixed(1)} BPM · ${Math.round(beatEngine.confidence*100)} % Übereinstimmung.`:"Noch kein stabiler Live-Takt. Bitte hörbare Musik freigeben; das Gesicht tanzt bis dahin frei.";
       if(state==="manual")message=`${beatEngine.source==="tap"?"Getipptes":"Selbst festgelegtes"} Tempo: ${beatEngine.bpm.toFixed(1)} BPM. „Zurück auf automatisch“ hört wieder auf die Musik.`;
       const status=liveBeat.context?.state!=="running"?"Die Audioquelle ist pausiert. Stoppe und starte die Erkennung erneut.":message;
       if($("liveBeatStatus").textContent!==status)$("liveBeatStatus").textContent=status;
@@ -10192,7 +10271,7 @@ THE SOFTWARE.
     }
     tempoSummary.dataset.state=state;if(tempoSummary.textContent!==message)tempoSummary.textContent=message;
     $("refreshTempo").disabled=ownPlayback.active;
-    for(const field of [manualBpm,tempoFactor,beatOffset,$("tapTempo"),$("autoTempo")])field.disabled=!ownPlayback.active&&!liveBeat.active&&!playback?.item;
+    for(const field of [manualBpm,beatOffset,$("tapTempo"),$("autoTempo")])field.disabled=!ownPlayback.active&&!liveBeat.active&&!playback?.item;
     lyricsOffset.disabled=!ownPlayback.active;
   }
   function lyricText(record){

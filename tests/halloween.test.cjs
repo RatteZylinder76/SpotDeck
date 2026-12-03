@@ -55,8 +55,9 @@ function setupOwned(h){
   for(const raw of [70,140,280]){
     h.run(`beatEngine.reset('owned');beatEngine.setTempo(${raw},'manual')`);
     assert.equal(h.run('beatEngine.bpm'),raw);assert.equal(h.run('beatEngine.danceBpm()'),140);
-    h.run('beatEngine.factor=.5');assert.equal(h.run('beatEngine.danceBpm()'),70);
-    h.run('beatEngine.factor=2');assert.equal(h.run('beatEngine.danceBpm()'),280);
+    h.run('beatEngine.factor="original"');assert.equal(h.run('beatEngine.danceBpm()'),raw);
+    h.run('beatEngine.factor=.5');assert.equal(h.run('beatEngine.danceBpm()'),raw/2,'Half time uses the original tempo of an owned track');
+    h.run('beatEngine.factor=2');assert.equal(h.run('beatEngine.danceBpm()'),raw*2,'Double time uses the original tempo of an owned track');
   }
   h.run("beatEngine.reset('owned');beatEngine.setTempo(120);beatEngine.anchor(1000,true,0,true)");
   assert.equal(h.run('beatEngine.positionAt(1000)'),2000);
@@ -71,7 +72,7 @@ function setupOwned(h){
     h.run(`beatEngine.reset('owned');for(let i=0;i<20;i++)beatEngine.onset(i*60000/${bpm},1)`);
     assert.equal(h.run('beatEngine.source'),'onset');assert(Math.abs(h.run('beatEngine.bpm')-140)<.01);assert(h.run('beatEngine.confidence')>.35);
   }
-  console.log('PASS raw vs dance BPM, 70/140/280 half/double tempo, jitter correction, pause/resume, seek, phase offset, tap and synthetic onset estimates.');
+  console.log('PASS auto-normalized dance BPM, explicit raw-tempo multipliers, jitter correction, pause/resume, seek, phase offset, tap and synthetic onset estimates.');
 
   const rows=parse(h,yaml);assert.equal(rows[0].words[0].start,1000);assert.equal(rows[0].timing,'word');
   assert.throws(()=>parse(h,yaml.replace('start_ms: 1000','start_ms: -1')));

@@ -1,6 +1,6 @@
 // Recording metadata and clocks are synthetic; tests never access a private account.
 const assert=require('node:assert/strict');
-const {harness}=require('./spotdeck.test.cjs');
+const {harness,html}=require('./spotdeck.test.cjs');
 const trackId='0123456789abcdefghijkl',secondId='abcdefghijkl0123456789';
 const mbid='564ccd5c-c4d3-4752-9abf-c33bb085d6a5',reccoId='c982a754-3d7b-4d03-bfd1-f6e867da0557';
 const track=(id=trackId,name='Example',duration=200)=>({id,type:'track',name,artists:[{name:'Singer'}],album:{name:'Album'},duration_ms:duration*1000,external_ids:{isrc:'USAAA2000001'}});
@@ -16,6 +16,19 @@ function prepareLookup(h,data){h.context.data=data;h.run('renderPlayback(data);f
 
 (async()=>{
   const h=harness({preferences:{tempoLookup:false}});
+  const tempoControls=html.slice(html.indexOf('id="tempoSummary"'),html.indexOf('id="tempoAdvanced"'));
+  assert.match(tempoControls,/<label[^>]*for="tempoFactor">Tanztempo des Smileys<\/label>/);
+  assert.match(tempoControls,/<select[^>]*id="tempoFactor"[^>]*>[\s\S]*?<option value="0\.5">Halbes Tempo \(50 %\)<\/option>/);
+  assert.equal(Array.from(html.matchAll(/id="tempoFactor"/g)).length,1,'The primary selector replaces the advanced-only control');
+  const idleRate=h.nodes.get('tempoFactor');
+  assert.equal(idleRate.disabled,false,'The dance preference can be selected before any track plays');
+  idleRate.value='0.5';h.event(idleRate,'change');
+  const savedRate=JSON.parse(h.store.get('spotdeck.facePreferences'));
+  assert.equal(savedRate.tempoFactor,.5,'Half time is stored as the numeric multiplier');
+  const restored=harness({preferences:savedRate});
+  assert.equal(restored.nodes.get('tempoFactor').value,'0.5','Half time stays selected after reload');
+  assert.equal(restored.run('beatEngine.factor'),.5,'The restored control applies to the dance engine');
+
   h.context.gridSeconds=Array.from({length:81},(_,i)=>i*.5);
   assert.deepEqual(Array.from(h.run('normalizeBeatMap(gridSeconds,50)')),Array.from({length:81},(_,i)=>i*500),'Provider seconds become the engine millisecond clock');
   for(const bad of [null,[],[0,1,2,3,4,5,6],Array.from({length:12001},(_,i)=>i*.1),[...Array.from({length:80},(_,i)=>i*.5),NaN],[...Array.from({length:80},(_,i)=>i*.5),Infinity],[-1,...Array.from({length:80},(_,i)=>i*.5)],[0,.01,...Array.from({length:79},(_,i)=>1+i*.5)],[...Array.from({length:80},(_,i)=>i*.5),39]]){
