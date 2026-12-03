@@ -859,6 +859,8 @@
     .shell{position:relative;z-index:1}
     #stageLightingCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
     #stageStrobe{position:fixed;inset:0;z-index:40;background:#fff;opacity:0;pointer-events:none}
+    #stageStrobeOff{position:fixed;z-index:46;left:calc(var(--safe-l) + 12px);bottom:calc(var(--safe-b) + 12px);min-height:44px;padding:0 12px;border:1px solid #e6e9ff5e;border-radius:22px;background:#111626eb;color:#fff4fb;font-size:12px;font-weight:650;cursor:pointer}
+    #stageStrobeOff::before{content:"";display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;background:#ffbf88}
     @media(prefers-reduced-motion:reduce){#stageStrobe{display:none}}
     .stage-lighting-unit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
     .stage-lighting-unit .setting-row{min-width:0;margin:0}
@@ -1098,6 +1100,7 @@
   <div class="halloween-ambient" aria-hidden="true"><span class="ambient-moon"></span><span class="ambient-pumpkin">🎃</span></div>
   <canvas id="stageLightingCanvas" aria-hidden="true" hidden width="1" height="1"></canvas>
   <div id="stageStrobe" aria-hidden="true"></div>
+  <button id="stageStrobeOff" type="button" hidden>Blitzlicht aus</button>
   <canvas id="winterSnow" aria-hidden="true" hidden></canvas>
   <canvas id="festiveStory" aria-hidden="true" hidden></canvas>
   <canvas id="workshopStory" aria-hidden="true" hidden width="1" height="1"></canvas>
@@ -1349,7 +1352,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.10" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.11" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1397,13 +1400,18 @@
       <section class="party-section" aria-labelledby="stageLightingTitle">
         <h3 id="stageLightingTitle">Bühnenlicht</h3>
         <label class="setting-row"><span>Bühnenlicht in allen Themes</span><input type="checkbox" id="stageLightingSetting"></label>
-        <p class="setting-note">Aktivierte Strahler leuchten während der Wiedergabe durchgehend. LED-Muster, Laser und Publikumsblinder können sich darüber im Takt überlagern.</p>
+        <label class="label" for="stageShowStyle">Lichtshow</label>
+        <select class="setting-field" id="stageShowStyle">
+          <option value="mainstage">Festival-Mainstage</option><option value="club">Techno-Bunker</option>
+        </select>
+        <button class="setting-action glass glass-clear" type="button" id="stageShowPreview">Lichtshow ansehen · ohne Blitzlicht</button>
+        <p class="setting-note" id="stageShowStatus">Die Lichtshow folgt dem Takt, sobald Tempo erkannt wird.</p>
         <label class="label" for="stageLightingIntensity">Lichtintensität</label>
         <select class="setting-field" id="stageLightingIntensity">
           <option value="subtle">Dezent</option><option value="stage">Bühne</option><option value="concert">Konzert</option>
         </select>
         <label class="setting-row"><span>Weißes Vollbild-Stroboskop</span><input type="checkbox" id="stageStrobeSetting" aria-describedby="stageStrobeNote"></label>
-        <p class="setting-note" id="stageStrobeNote">Blitzlicht im Takt. Maximal zwei Blitze pro Sekunde. Bei reduzierter Bewegung und nach dem Neuladen ausgeschaltet.</p>
+        <p class="setting-note" id="stageStrobeNote">Kurze Weißblitze an ausgewählten Akzenten. Maximal zwei pro Sekunde. Bei reduzierter Bewegung und nach dem Neuladen aus.</p>
         <details class="advanced-settings" id="stageLightingAdvanced">
           <summary>Lichteinheiten auswählen und ansehen</summary>
           <div id="stageLightingUnits"></div>
@@ -1476,7 +1484,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.03.10</strong>
+        <strong id="appVersion">Version 2026.12.03.11</strong>
         <span id="appReleaseDate">Stand: 03.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2160,7 +2168,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.03.10","releasedAt":"2026-12-03","sourceId":"cbdfaed6b5154ddde5d2f377c73e4256fcca0592b5947317676ff07e14a5a41d"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.03.11","releasedAt":"2026-12-03","sourceId":"46edda4dd365899d12c8e7bb0b1b5df0017e06ec53c503add701b024b909acdb"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -2216,6 +2224,7 @@ THE SOFTWARE.
     {id:"blinders",label:"Publikumsblinder",method:"drawBlinders",role:"accent",weight:.54,offset:20}
   ];
   const stageLightLevels={subtle:.44,stage:.86,concert:1};
+  const stageShowStyles=["mainstage","club"];
   const stageLightCueBeats=16;
   const facePreferences=readFacePreferences();
   let frameLast=0, progressLast=0;
@@ -2324,7 +2333,7 @@ THE SOFTWARE.
 
   function readFacePreferences(){
     const defaults={articulationLanguage:"auto",motion:"system",sound:false,size:"large",transparency:"system",halloween:false,season:"winter",party:false,effects:"normal",ambient:true,surprises:true,magicMode:false,winterStorm:false,winterCycleMode:"manual",viceCycleMode:"manual",viceMood:"sunset",viceIntensity:"party",viceAction:true,viceAccessories:true,viceDisabled:[],showMode:false,homeLyrics:false,dance:"auto",manualBpm:0,beatOffset:0,lyricsOffset:0,tempoFactor:"auto",tempoLookup:true,performance:"auto",festiveDisabled:[]};
-    Object.assign(defaults,{stageLighting:false,stageLightingIntensity:"stage",stageLightingDisabled:[]});
+    Object.assign(defaults,{stageLighting:false,stageLightingIntensity:"stage",stageLightingDisabled:[],stageShowStyle:"mainstage"});
     try{
       const saved=JSON.parse(localStorage.getItem("spotdeck.facePreferences") || "{}");
       if(!saved||typeof saved!=="object")return defaults;
@@ -2340,6 +2349,7 @@ THE SOFTWARE.
       if(Array.isArray(saved.viceDisabled))defaults.viceDisabled=[...new Set(saved.viceDisabled.filter(id=>viceKeys.includes(id)))];
       if(typeof saved.stageLighting==="boolean")defaults.stageLighting=saved.stageLighting;
       if(Object.hasOwn(stageLightLevels,saved.stageLightingIntensity))defaults.stageLightingIntensity=saved.stageLightingIntensity;
+      if(stageShowStyles.includes(saved.stageShowStyle))defaults.stageShowStyle=saved.stageShowStyle;
       if(Array.isArray(saved.stageLightingDisabled)){
         defaults.stageLightingDisabled=stageLightUnits.filter(unit=>saved.stageLightingDisabled.includes(unit.id)).map(unit=>unit.id);
       }
@@ -2897,6 +2907,7 @@ THE SOFTWARE.
     return id ? `${path}${path.includes("?")?"&":"?"}device_id=${encodeURIComponent(id)}` : path;
   }
   async function seekPlayback(ms){
+    runtime.stageLighting?.resetTimeline();
     if(ownPlayback.active){ownedAudio.currentTime=clamp(ms,0,ownedDuration())/1000;beatEngine.anchor(ownedPosition(),!ownedAudio.paused,performance.now(),true);resetVibeLyrics();effects.queue=[];return}
     const local=isLocalPlayback(),revision=++playbackRevision,epoch=localPlayerEpoch,trackId=playback?.item?.id,deviceId=playback?.device?.id;
     pollController?.abort();
@@ -4217,7 +4228,7 @@ THE SOFTWARE.
   const partyExit=$("partyExit"),halloweenLayer=$("halloweenLayer"),coverGhost=$("coverGhost");
   const beatDiagnostic=$("beatDiagnostic"),manualBpm=$("manualBpm"),beatOffset=$("beatOffset"),lyricsOffset=$("lyricsOffset"),tempoFactor=$("tempoFactor");
   const ownedAudio=$("ownedAudio"),ownedFile=$("ownedFile"),ownedLyrics=$("ownedLyrics"),ownedRights=$("ownedRights"),ownedStatus=$("ownedStatus");
-  const ownPlayback={active:false,url:null,file:null,context:null,source:null,analyser:null,bins:null,previousBins:null,flux:[],lastOnset:-Infinity,lastAnalysis:0,lyrics:[],previous:null,epoch:0};
+  const ownPlayback={active:false,url:null,file:null,context:null,source:null,analyser:null,bins:null,previousBins:null,flux:[],lastOnset:-Infinity,lastAnalysis:0,stageAudio:null,stagePosition:null,lyrics:[],previous:null,epoch:0};
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const numberIn=(v,a,b,fallback=0)=>Number.isFinite(Number(v))?clamp(Number(v),a,b):fallback;
   const sceneViewport={left:8,top:8,right:window.innerWidth-8,bottom:window.innerHeight-8,dirty:true,
@@ -4238,6 +4249,7 @@ THE SOFTWARE.
   class BeatEngine{
     constructor(){this.reset()}
     reset(kind="free"){
+      this.revision=(this.revision??0)+1;
       this.kind=kind;this.bpm=null;this.source="none";this.confidence=0;this.offset=0;this.factor="auto";
       this.position=0;this.anchorAt=performance.now();this.running=false;this.correction=0;this.taps=[];this.onsets=[];this.energy=.3;this.phaseOrigin=0;this.beatMap=null;this.phaseKnown=false;this.catalogResult=null;
     }
@@ -4249,7 +4261,7 @@ THE SOFTWARE.
     }
     anchor(position,playing,now=performance.now(),force=false){
       const predicted=this.positionAt(now),drift=position-predicted;
-      if(force || this.running!==!!playing || Math.abs(drift)>1200){this.position=position;this.correction=0;this.onsets=[]}
+      if(force || this.running!==!!playing || Math.abs(drift)>1200){this.position=position;this.correction=0;this.onsets=[];this.revision++}
       else{this.position=predicted;this.correction=drift}
       this.anchorAt=now;this.running=!!playing;
     }
@@ -4378,8 +4390,44 @@ THE SOFTWARE.
       this.confidence=best.agreement*Math.min(1,peaks.length/12);
     }
   }
-  const liveBeat={epoch:0,active:false,pending:false,stream:null,context:null,source:null,analyser:null,sink:null,bins:null,wave:null,lastAnalysis:0,tracker:new LivePulseTracker(),track:null};
+  const stageAudioFreshMs=180;
+  function stageAudioBands(bins,sampleRate,fftSize,onsetAt){
+    const binWidth=sampleRate/fftSize;
+    if(!Number.isFinite(binWidth)||binWidth<=0)return null;
+    // Both analysers return byte-scaled magnitudes. Use the same frequency bands
+    // regardless of the capture sample rate or FFT resolution.
+    const bassStart=Math.max(1,Math.ceil(40/binWidth));
+    const midStart=Math.min(bins.length,Math.ceil(190/binWidth));
+    const highStart=Math.min(bins.length,Math.ceil(2500/binWidth));
+    const end=Math.min(bins.length,Math.ceil(8500/binWidth));
+    let bassPower=0,midPower=0,highPower=0;
+    for(let i=bassStart;i<midStart;i++)bassPower+=(bins[i]/255)**2;
+    for(let i=midStart;i<highStart;i++)midPower+=(bins[i]/255)**2;
+    for(let i=highStart;i<end;i++)highPower+=(bins[i]/255)**2;
+    bassPower/=Math.max(1,midStart-bassStart);
+    midPower/=Math.max(1,highStart-midStart);
+    highPower/=Math.max(1,end-highStart);
+    return {energy:Math.sqrt(bassPower*.45+midPower*.35+highPower*.20),bass:Math.sqrt(bassPower),highs:Math.sqrt(highPower),onsetAt};
+  }
+  const liveBeat={epoch:0,active:false,pending:false,stream:null,audioTrack:null,context:null,source:null,analyser:null,sink:null,bins:null,wave:null,lastAnalysis:0,tracker:new LivePulseTracker(),track:null,stageAudio:null,stageDevice:null,stagePosition:null};
+  function stageCaptureReady(){
+    const {audioTrack,stream,context,active}=liveBeat;
+    return active&&context?.state==="running"&&stream?.active!==false&&audioTrack&&
+      audioTrack.readyState!=="ended"&&audioTrack.enabled!==false&&!audioTrack.muted;
+  }
+  function readStageAudioEvidence(now=performance.now()){
+    if(document.visibilityState!=="visible"||!playback?.is_playing)return null;
+    if(ownPlayback.active){
+      if(!ownedRights.checked||ownedAudio.paused||ownedAudio.seeking||ownedAudio.ended||ownPlayback.context?.state!=="running")return null;
+    }else if(!stageCaptureReady()||liveBeat.track!==(playback.item?.id||null)||liveBeat.stageDevice!==playback.device?.id){return null}
+    const source=ownPlayback.active?ownPlayback:liveBeat;
+    const age=now-source.lastAnalysis;
+    if(!source.stageAudio||age<0||age>stageAudioFreshMs)return null;
+    const position=getCurrentPositionMs();
+    return Math.abs(position-source.stagePosition-age)<=300?source.stageAudio:null;
+  }
   function resetLiveBeat(){
+    liveBeat.stageAudio=null;liveBeat.stagePosition=null;
     liveBeat.tracker.reset();beatEngine.reset(liveBeat.active?"live":"free");
     beatEngine.factor=facePreferences.tempoFactor;beatEngine.offset=facePreferences.beatOffset;
     if(facePreferences.manualBpm)beatEngine.setTempo(facePreferences.manualBpm,"manual");
@@ -4391,7 +4439,7 @@ THE SOFTWARE.
   }
   function stopLiveBeat(message="Aus. Mikrofon und Tonfreigabe sind beendet."){
     liveBeat.epoch++;releaseLiveResources(liveBeat.stream,liveBeat.context,liveBeat.source,liveBeat.sink);
-    Object.assign(liveBeat,{active:false,pending:false,stream:null,context:null,source:null,analyser:null,sink:null,bins:null,wave:null});
+    Object.assign(liveBeat,{active:false,pending:false,stream:null,audioTrack:null,context:null,source:null,analyser:null,sink:null,bins:null,wave:null,stageAudio:null,stagePosition:null});
     if(!ownPlayback.active)resetLiveBeat();
     $("liveBeatStatus").textContent=message;$("liveBeatStart").disabled=false;$("liveBeatStop").disabled=true;$("liveBeatSource").disabled=false;
     renderBeatDiagnostic(true);
@@ -4411,10 +4459,12 @@ THE SOFTWARE.
       if(epoch!==liveBeat.epoch){releaseLiveResources(stream,context);return}
       await resumed;
       if(epoch!==liveBeat.epoch){releaseLiveResources(stream,context);return}
-      if(!stream.getAudioTracks().length)throw Error("NO_AUDIO");
+      const audioTrack=stream.getAudioTracks()[0];
+      if(!audioTrack)throw Error("NO_AUDIO");
       source=context.createMediaStreamSource(stream);const analyser=context.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=0;
       sink=context.createGain();sink.gain.value=0;source.connect(analyser);analyser.connect(sink);sink.connect(context.destination);
-      Object.assign(liveBeat,{active:true,pending:false,stream,context,source,sink,analyser,bins:new Uint8Array(analyser.frequencyBinCount),wave:new Uint8Array(analyser.fftSize),lastAnalysis:0,track:playback?.item?.id||null});resetLiveBeat();
+      Object.assign(liveBeat,{active:true,pending:false,stream,audioTrack,context,source,sink,analyser,bins:new Uint8Array(analyser.frequencyBinCount),wave:new Uint8Array(analyser.fftSize),lastAnalysis:0,track:playback?.item?.id||null});resetLiveBeat();
+      audioTrack.addEventListener("mute",()=>{if(epoch===liveBeat.epoch){liveBeat.stageAudio=null;liveBeat.stagePosition=null}});
       for(const track of stream.getTracks())track.addEventListener("ended",()=>{if(epoch===liveBeat.epoch)stopLiveBeat("Die Tonfreigabe wurde beendet. Das Gesicht tanzt wieder frei.")});
       $("liveBeatStatus").textContent="Hört lokal auf den Rhythmus. Bitte einige Sekunden Musik laufen lassen …";renderBeatDiagnostic(true);
     }catch(error){
@@ -4423,13 +4473,22 @@ THE SOFTWARE.
     }
   }
   function analyseLiveBeat(now){
-    if(!liveBeat.active||now-liveBeat.lastAnalysis<20)return;
+    const elapsed=now-liveBeat.lastAnalysis;
+    if(!liveBeat.active||elapsed<20)return;
     liveBeat.lastAnalysis=now;
     const track=playback?.item?.id||null;
     if(liveBeat.track!==track){liveBeat.track=track;resetLiveBeat()}
     if(liveBeat.context.state!=="running"){resetLiveBeat();return}
     liveBeat.analyser.getByteFrequencyData(liveBeat.bins);liveBeat.analyser.getByteTimeDomainData(liveBeat.wave);
     const tracker=liveBeat.tracker;tracker.sample(liveBeat.bins,liveBeat.wave,liveBeat.context.sampleRate,liveBeat.analyser.fftSize,now);
+    const position=getCurrentPositionMs(),device=playback?.device?.id;
+    if(playback?.is_playing&&stageCaptureReady()){
+      const continuous=liveBeat.stageAudio&&elapsed<=stageAudioFreshMs&&device===liveBeat.stageDevice&&
+        Math.abs(position-liveBeat.stagePosition-elapsed)<=300;
+      const onsetAt=continuous?(tracker.lastPeak===now?now:liveBeat.stageAudio.onsetAt):-Infinity;
+      liveBeat.stageAudio=stageAudioBands(liveBeat.bins,liveBeat.context.sampleRate,liveBeat.analyser.fftSize,onsetAt);
+      liveBeat.stagePosition=position;liveBeat.stageDevice=device;
+    }else{liveBeat.stageAudio=null;liveBeat.stagePosition=null}
     if(tracker.bpm&&tracker.confidence>=.5){
       if(!["manual","tap"].includes(beatEngine.source)){beatEngine.setTempo(tracker.bpm,"live",tracker.confidence);beatEngine.phaseOrigin=tracker.origin}
     }else if(beatEngine.source==="live"){beatEngine.bpm=null;beatEngine.confidence=0;beatEngine.source="none";beatEngine.phaseOrigin=0}
@@ -8167,6 +8226,141 @@ THE SOFTWARE.
     viceNight:{primary:"#e966e4",secondary:"#65d8fd",accent:"#8f86f9",warm:"#f6afbc"},
     viceDawn:{primary:"#fda583",secondary:"#86e6cf",accent:"#f6a8ca",warm:"#ffd0a1"}
   };
+  const stageShowPalettes={
+    club:[
+      {primary:"#42deef",secondary:"#7257f0",accent:"#b0f4e3",warm:"#e799ff"},
+      {primary:"#a580f8",secondary:"#3879ff",accent:"#7be7fa",warm:"#e9b4ff"},
+      {primary:"#58eec0",secondary:"#2856d9",accent:"#9df5e8",warm:"#8ed5ff"}
+    ],
+    mainstage:[
+      {primary:"#41d6ff",secondary:"#d36bfe",accent:"#88f6f7",warm:"#ffd285"},
+      {primary:"#bd83ff",secondary:"#38cfef",accent:"#f6b8ff",warm:"#ffe3a2"},
+      {primary:"#fac16e",secondary:"#5aa1ff",accent:"#9ce9ff",warm:"#fff0bf"}
+    ]
+  };
+  // First light, movement, LED surfaces, and accents each have their own cue level.
+  const stageCueLooks={
+    intro:{drive:.24,lights:.67,patterns:.31,laser:0,blinders:0},
+    groove:{drive:.48,lights:.96,patterns:.68,laser:.24,blinders:0},
+    build:{drive:.76,lights:1.04,patterns:.90,laser:.64,blinders:.17},
+    break:{drive:.18,lights:.43,patterns:.19,laser:0,blinders:0},
+    drop:{drive:1,lights:1.25,patterns:1.13,laser:1,blinders:.93},
+    release:{drive:.42,lights:.80,patterns:.55,laser:.20,blinders:.12}
+  };
+  const stagePhrase=[
+    [0,32,"groove"],[32,46,"build"],[46,48,"break"],[48,56,"drop"],[56,64,"release"]
+  ];
+  const stageShowDemo=[
+    [0,7,"intro"],[7,17,"groove"],[17,27,"build"],[27,29,"break"],[29,37,"drop"],[37,44,"release"]
+  ];
+  const stageShowSourceLabels={
+    ambient:"Ruhiges Bühnenlicht, bis Tempo verfügbar ist.",
+    tempo:"Lichtfolge nach geschätztem Takt.",
+    grid:"Lichtfolge an den Beat-Zeitmarken.",
+    audio:"Lichtfolge reagiert auf die lokale Tonauswertung."
+  };
+  class StageCueDirector {
+    reset(){
+      this.last=null;
+      this.audio=null;
+    }
+
+    cueFor(name,beat,start,length,source,cycle=0){
+      const progress=clamp((beat-start)/length,0,1);
+      const strength=stageCueLooks[name].drive;
+      const drive=name==="build"?.46+.35*progress:name==="drop"?strength-.26*progress:
+        name==="release"?.67-.33*progress:strength;
+      return {name,progress,drive,source,startBeat:start,variant:cycle%4};
+    }
+
+    demo(beat){
+      const phase=stageShowDemo.find(([,end])=>beat<end)??stageShowDemo.at(-1);
+      const [start,end,name]=phase;
+      return this.cueFor(name,beat,start,end-start,"demo");
+    }
+
+    update(now,clock,track,device,position,playing){
+      const grid=beatEngine.source==="catalog-grid"&&clock.phaseKnown;
+      const tempo=beatEngine.bpm&&beatEngine.source!=="none"&&Number.isFinite(clock.period)&&clock.period>0;
+      const beat=tempo?Math.max(0,grid?clock.beats:position/clock.period):0;
+      const previous=this.last;
+      const elapsed=previous?now-previous.now:0;
+      const revision=beatEngine.revision;
+      if(!previous||previous.track!==track||previous.device!==device||previous.revision!==revision||
+        (playing&&Math.abs(position-previous.position-elapsed)>Math.max(350,(clock.period||600)*.5))){
+        this.audio=null;
+      }
+      this.last={now,track,device,position,revision};
+      const evidence=playing&&typeof readStageAudioEvidence==="function"?readStageAudioEvidence(now):null;
+      if(evidence)return this.audioCue(now,tempo,clock,evidence);
+      this.audio=null;
+      if(!tempo)return this.cueFor("intro",0,0,1,"ambient");
+      const source=grid?"grid":"tempo";
+      if(beat<16)return this.cueFor("intro",beat,0,16,source);
+      const cycle=Math.floor(beat/64);
+      const [start,end,name]=stagePhrase.find(([,limit])=>beat%64<limit);
+      return this.cueFor(name,beat,cycle*64+start,end-start,source,cycle);
+    }
+
+    audioCue(now,tempo,clock,evidence){
+      const beat=tempo?clock.beats:now/500;
+      const sample=this.audio??={index:null,energy:0,bass:0,highs:0,frames:0,history:[],name:"intro",
+        start:beat,breakAt:-Infinity,dropAt:-Infinity,variant:0};
+      const index=Math.floor(beat);
+      if(sample.index!==null&&(index<sample.index||index>sample.index+2)){
+        sample.energy=sample.bass=sample.highs=sample.frames=0;
+      }
+      if(index!==sample.index&&sample.frames){
+        sample.history.push({energy:sample.energy/sample.frames,bass:sample.bass/sample.frames,highs:sample.highs/sample.frames});
+        if(sample.history.length>24)sample.history.shift();
+        sample.energy=sample.bass=sample.highs=sample.frames=0;
+        this.advanceAudioCue(sample,beat);
+      }
+      sample.index=index;
+      sample.frames++;
+      sample.energy+=evidence.energy;
+      sample.bass+=evidence.bass;
+      sample.highs+=evidence.highs;
+      const length={intro:8,groove:16,build:10,break:6,drop:8,release:6}[sample.name];
+      return {...this.cueFor(sample.name,beat,sample.start,length,"audio",sample.variant),
+        onset:clamp(1-(now-evidence.onsetAt)/165,0,1)};
+    }
+
+    advanceAudioCue(sample,beat){
+      const {history,name,breakAt,dropAt,start}=sample;
+      const last=history.at(-1);
+      const long=history.slice(-12,-2);
+      const mean=(entries,key)=>entries.reduce((sum,entry)=>sum+entry[key],0)/Math.max(1,entries.length);
+      const baseEnergy=mean(long,"energy"),baseBass=mean(long,"bass");
+      const recent=history.slice(-2),energy=mean(recent,"energy"),bass=mean(recent,"bass"),highs=mean(recent,"highs");
+      const reference=history.slice(-7,-3);
+      const shortEnergy=mean(reference,"energy"),shortBass=mean(reference,"bass");
+      const before=beat-start;
+      let next=name;
+      if(name==="drop"){
+        if(before>=8)next="release";
+      }else if(name==="release"){
+        if(before>=6)next="groove";
+      }else if(history.length<5){
+        if(history.length>=3&&energy>.045)next="groove";
+      }else{
+        const quiet=energy<Math.max(.038,baseEnergy*.56)&&bass<Math.max(.035,baseBass*.60);
+        const rising=energy>shortEnergy+.025&&highs>mean(reference,"highs")+.035;
+        const prepared=beat-breakAt<18||name==="build";
+        const impact=prepared&&beat-dropAt>=24&&last.bass>Math.max(.12,shortBass*1.50,baseBass*1.24)&&
+          bass>Math.max(.085,shortBass*1.30)&&energy>Math.max(.085,shortEnergy*1.25);
+        if(impact){next="drop";sample.dropAt=beat}
+        else if(quiet&&before>=2){next="break";sample.breakAt=beat}
+        else if(rising&&(name==="break"||name==="groove")&&before>=3)next="build";
+        else if((name==="build"&&before>=10)||(name==="break"&&before>=5&&energy>.07)||name==="intro")next="groove";
+      }
+      if(next!==name){
+        if(next==="drop")sample.variant=(sample.variant+Number(Number.isFinite(dropAt)))%4;
+        sample.name=next;
+        sample.start=Math.floor(beat);
+      }
+    }
+  }
   class StageLighting {
     constructor(canvas,strobe){
       this.canvas=canvas;
@@ -8186,13 +8380,15 @@ THE SOFTWARE.
       this.lastFrame=null;
       this.showBeats=0;
       this.playbackKey=null;
+      this.director=new StageCueDirector();
+      this.status=$("stageShowStatus");
       this.enabledUnits=[];
       this.caption=$("homeLyrics");
       this.elements=[
         document.querySelector(".art-wrap")||art,
         document.querySelector(".meta")||title,
         document.querySelector(".meta")?null:artists,
-        partyProgress,partyExit,$("showExit"),connect
+        partyProgress,partyExit,$("showExit"),$("stageStrobeOff"),connect
       ].filter(Boolean);
       this.controls=[
         $("progress"),document.querySelector(".controls"),
@@ -8212,6 +8408,7 @@ THE SOFTWARE.
       this.bounds=null;
       this.preview=null;
       this.stopStrobe();
+      this.cueMix=null;
       if(!facePreferences.stageLighting||!this.enabledUnits.length)this.hide();
     }
 
@@ -8227,10 +8424,11 @@ THE SOFTWARE.
     startPreview(unit){
       const start=performance.now();
       this.stopStrobe();
-      this.preview={unit,start,end:start+18000};
+      this.preview={unit,start,end:start+(unit?18000:19600)};
       this.bounds=null;
       this.level=0;
       this.lastFrame=null;
+      this.cueMix=null;
       startProgressAnimation();
     }
 
@@ -8356,24 +8554,29 @@ THE SOFTWARE.
       return rise*fall;
     }
 
-    drawShow(scene,precise){
-      const {beats,opacity,reduced}=scene;
+    drawShow(scene,elapsed){
+      const {beats,opacity,reduced,cue}=scene;
       const strength=opacity*this.sceneLevel;
-      const span=2*stageLightCueBeats;
-      for(const unit of this.steadyUnits){
-        let level=1;
-        if(unit.role==="texture"){
-          const phase=(beats+unit.offset)/span*Math.PI*2;
-          level=reduced ? .60 : .79-.20*Math.cos(phase);
-        }
-        this.drawUnit(unit,scene,strength*this.steadyMix*unit.weight*level);
+      if(this.enabledUnits.length){
+        this.ctx.save();
+        this.ctx.globalAlpha=clamp(strength,0,1);
+        this.drawShowScenery(this.ctx,scene);
+        this.ctx.restore();
       }
-      // Timings are offset but not exclusive. Both accents can rise together.
-      const standby=this.steadyUnits.length ? 0 : .36;
-      for(const unit of this.accentUnits){
-        const hold=reduced ? 0 : this.accentEnvelope((beats+unit.offset)%span);
-        const lift=hold*this.accentLevel*(precise ? 1 : .65);
-        this.drawUnit(unit,scene,strength*this.accentMix*unit.weight*(standby+(1-standby)*lift));
+      const look=stageCueLooks[cue.name];
+      const mix=this.cueMix??={...look};
+      const blend=reduced?1:1-Math.exp(-elapsed/(cue.name==="drop"?145:280));
+      for(const group of ["lights","patterns","laser","blinders"]){
+        mix[group]+=(look[group]-mix[group])*blend;
+      }
+      for(const unit of this.enabledUnits){
+        const group=unit.id==="laser-fans"?"laser":unit.id==="blinders"?"blinders":unit.role==="texture"?"patterns":"lights";
+        const accent=unit.role==="accent";
+        const phase=(beats+(unit.offset||0))*Math.PI/8;
+        const movement=reduced?.7:.84+.16*Math.cos(phase);
+        const contrast=cue.name==="break"&&(unit.id==="follow-spot"||unit.id==="gobos")?1.32:1;
+        const level=accent?mix[group]*(reduced?.2:this.accentLevel):mix[group]*movement*contrast;
+        this.drawUnit(unit,scene,strength*(accent?this.accentMix:this.steadyMix)*unit.weight*level);
       }
     }
 
@@ -8383,9 +8586,14 @@ THE SOFTWARE.
       this.strobeAnimation=null;
     }
 
-    tickStrobe(now,clock,track){
-      const {source,offset,confidence}=beatEngine;
-      const {period,phase}=clock;
+    resetTimeline(){
+      this.stopStrobe();
+      this.director.reset();
+    }
+
+    tickStrobe(now,clock,track,cue){
+      const {source,offset,confidence,revision}=beatEngine;
+      const {period,phase,beats}=clock;
       const position=getCurrentPositionMs();
       if(!Number.isFinite(period)||period<=0||!Number.isFinite(phase)||
         (source==="catalog-grid"&&!clock.phaseKnown)||
@@ -8397,42 +8605,64 @@ THE SOFTWARE.
       const key=track.uri||track.id;
       const device=playback.device?.id;
       const previous=this.strobeSample;
-      this.strobeSample={now,period,phase,source,offset,key,device,position};
-      if(!previous||key!==previous.key||device!==previous.device||source!==previous.source||
-        Math.abs(offset-previous.offset)>30)return;
+      const changed=previous&&(key!==previous.key||device!==previous.device||source!==previous.source||
+        revision!==previous.revision||cue.source!==previous.cueSource||Math.abs(offset-previous.offset)>30);
+      if(changed)this.stopStrobe();
+      this.strobeSample={now,period,phase,source,offset,key,device,position,revision,cueSource:cue.source};
+      if(!previous||changed)return;
       const elapsed=now-previous.now;
       const wrapped=previous.phase>=.65&&phase<=.24;
       // Rebase after clock changes or skips. Never replay a missed flash.
       if(!wrapped||elapsed<=0||elapsed>120||
         Math.abs(position-previous.position-elapsed)>Math.max(180,previous.period*.25)||
         Math.abs(phase+1-previous.phase-elapsed/previous.period)>.16)return;
+      const relativeBeat=Math.floor(beats)-cue.startBeat;
+      if(cue.name!=="drop"||cue.variant===2||relativeBeat!==0&&!(relativeBeat===2&&cue.variant===0))return;
       const flashAt=performance.now();
       if(flashAt-this.lastStrobeAt<560)return;
       this.lastStrobeAt=flashAt;
       this.strobeAnimation?.cancel();
-      const peak=.78*stageLightLevels[facePreferences.stageLightingIntensity];
-      this.strobeAnimation=this.strobe.animate([{opacity:peak},{opacity:peak*.75,offset:.35},{opacity:0}],
-        {duration:115,fill:"none"});
+      const club=facePreferences.stageShowStyle==="club";
+      const full=cue.variant===0&&relativeBeat===0;
+      const left=cue.variant===1;
+      this.strobe.style.background=full?"#fff":`linear-gradient(${left?90:270}deg,#fff 2%,#fff5 58%,#fff0 100%)`;
+      const peak=(full?(club?.66:.78):relativeBeat===2?.35:club?.42:.57)*stageLightLevels[facePreferences.stageLightingIntensity];
+      this.strobeAnimation=this.strobe.animate([{opacity:peak},{opacity:peak*(full?.7:.54),offset:.35},{opacity:0}],
+        {duration:full?(club?82:106):92,fill:"none"});
     }
 
     tick(now){
       if(this.preview&&now>=this.preview.end)this.preview=null;
       const preview=this.preview;
       const track=playback?.item;
+      const key=track?.uri||track?.id||null;
       const visible=document.visibilityState==="visible"&&
         ![settings,library,lyrics].some(dialog=>dialog.classList.contains("open"));
       const regular=visible&&facePreferences.stageLighting&&track;
       const reduced=motionLevel()===0;
-      const strobing=regular&&this.strobeEnabled&&!preview&&playback.is_playing&&!reduced&&!reducedFaceMotion.matches&&
+      const playing=!!preview||!!playback?.is_playing;
+      const clock=beatEngine.state(now,true);
+      const demo=preview&&!preview.unit;
+      const previewBeat=preview?(now-preview.start)/(demo?445:500):0;
+      const cue=demo?this.director.demo(reduced?8:previewBeat):
+        regular?this.director.update(now,clock,key,playback.device?.id,getCurrentPositionMs(),playing):
+          this.director.cueFor("intro",0,0,1,"ambient");
+      this.cue=cue;
+      if(!preview){
+        const label=stageShowSourceLabels[cue.source];
+        if(this.status.textContent!==label)this.status.textContent=label;
+      }
+      if(!visible)this.director.reset();
+      const strobing=regular&&this.strobeEnabled&&!preview&&playing&&!reduced&&!reducedFaceMotion.matches&&
+        (cue.source==="audio"||cue.source==="grid")&&
         beatEngine.bpm&&beatEngine.source!=="none"&&typeof this.strobe.animate==="function";
-      const strobeClock=strobing?beatEngine.state(now,true):null;
-      if(strobeClock)this.tickStrobe(now,strobeClock,track);
+      if(strobing)this.tickStrobe(now,clock,track,cue);
       else if(this.strobeSample||this.strobeAnimation)this.stopStrobe();
       if(!visible||!this.ctx||!preview&&(!regular||!this.enabledUnits.length)){
         this.hide();
         return;
       }
-      const visibleButtons=[partyHidden,$("showExit").hidden,partyProgress.hidden,this.caption.hidden].join(":");
+      const visibleButtons=[partyHidden,$("showExit").hidden,$("stageStrobeOff").hidden,partyProgress.hidden,this.caption.hidden].join(":");
       if(visibleButtons!==this.visibleButtons){
         this.visibleButtons=visibleButtons;
         this.bounds=null;
@@ -8440,29 +8670,28 @@ THE SOFTWARE.
       const geometryChanged=!this.bounds||this.width!==window.innerWidth||this.height!==window.innerHeight||
         this.dpr!==(window.devicePixelRatio||1)||this.tv!==(effectivePerformance()==="tv");
       if(geometryChanged)this.measure();
-      else if(this.compact&&!preview&&this.enabledUnits.length>4&&this.lastFrame!==null&&now-this.lastFrame<31)return;
+      else if(this.compact&&!preview?.unit&&this.enabledUnits.length>4&&this.lastFrame!==null&&now-this.lastFrame<31)return;
       this.canvas.hidden=false;
       const ctx=this.ctx;
       ctx.clearRect(0,0,this.width,this.height);
 
-      const playing=!!preview||!!playback?.is_playing;
-      const playbackKey=track?.uri||track?.id||null;
-      if(playbackKey!==this.playbackKey){
-        this.playbackKey=playbackKey;
+      if(key!==this.playbackKey){
+        this.playbackKey=key;
         this.showBeats=0;
+        this.cueMix=null;
       }
-      const clock=beatEngine.state(now);
       const synced=!!beatEngine.bpm&&beatEngine.source!=="none";
       const precise=!!preview||clock.phaseKnown||
         (["live","onset","tap"].includes(beatEngine.source)&&beatEngine.confidence>=.5);
       const elapsed=this.lastFrame===null?32:clamp(now-this.lastFrame,0,100);
       // Use the detected period for cue length. The cue trajectory can then
       // continue even when a seek or a newly loaded beat grid changes phase.
-      if(!preview&&playing&&!reduced)this.showBeats+=elapsed/(synced?clamp(clock.period,320,1120):720);
-      const beats=reduced?0:preview?(now-preview.start)/500:this.showBeats;
+      if(!preview&&playing&&!reduced)this.showBeats+=elapsed/(synced?clamp(clock.period,150,2000):1150);
+      const beats=reduced?0:preview?previewBeat:clock.phaseKnown?clock.beats:this.showBeats;
       const phase=preview?beats%1:clock.phase;
       const beatGlow=Math.max(this.smooth(1-phase/.78),this.smooth((phase-.86)/.14));
-      const pulse=playing&&!reduced&&(preview||synced) ? .26+beatGlow*(precise ? .74 : .39) : .26;
+      const pulse=playing&&!reduced?
+        .26+Math.max(preview||synced?beatGlow*(precise?.74:.39):0,(cue.onset||0)*.62):.26;
       const targetLevel=preview||playing&&synced ? 1 : playing ? .85 : .35;
       const nextLevel=targetLevel+(this.level-targetLevel)*Math.exp(-elapsed/240);
       this.level=reduced||Math.abs(nextLevel-targetLevel)<.001?targetLevel:nextLevel;
@@ -8471,25 +8700,108 @@ THE SOFTWARE.
       this.sceneLevel=reduced?1:this.sceneLevel+(sceneTarget-this.sceneLevel)*(1-Math.exp(-elapsed/680));
       this.lastFrame=now;
       const intensity=stageLightLevels[facePreferences.stageLightingIntensity];
-      const opacity=this.level*intensity*(reduced ? .65 : 1);
+      const opacity=this.level*intensity*(reduced?.65:1)*(demo?this.smooth((preview.end-now)/1700):1);
       const season=activeSeason();
       let palette=stageLightPalettes[season]||stageLightPalettes.off;
       if(season==="winter"&&winterMagicOn())palette=stageLightPalettes.winterMagic;
       if(season==="vice"&&viceMoodNow()==="night")palette=stageLightPalettes.viceNight;
       if(season==="vice"&&viceMoodNow()==="dawn")palette=stageLightPalettes.viceDawn;
+      const showStyle=preview?.unit?null:facePreferences.stageShowStyle;
+      if(showStyle){
+        const palettes=stageShowPalettes[showStyle];
+        palette=palettes[cue.variant%palettes.length];
+      }
       const face=this.currentFace();
-      const scene={viewport:this.bounds,face,palette,season,beats,pulse,opacity,
+      const scene={viewport:this.bounds,face,palette,season,beats,pulse,opacity,showStyle,cue,
         compact:this.compact,lowPower:this.tv||this.compact,reduced};
-      if(preview){
+      if(preview?.unit){
         const envelope=!reduced&&preview.unit.role==="accent" ? .42+.58*this.accentEnvelope(beats%stageLightCueBeats) : 1;
         const release=this.smooth((preview.end-now)/2200);
         this.drawUnit(preview.unit,scene,opacity*envelope*release);
       }else{
-        this.drawShow(scene,precise);
+        this.drawShow(scene,elapsed);
       }
       this.cutOutForeground(face);
     }
 
+
+    drawShowScenery(ctx, scene) {
+      const {viewport, showStyle, cue, palette, lowPower} = scene;
+      if (!showStyle) return;
+      const {left, top, width, height} = viewport;
+      const drive = cue?.drive ?? .45;
+      const stageX = fraction => left + width * fraction;
+      const stageY = fraction => top + height * fraction;
+      ctx.save();
+      ctx.lineJoin = "round";
+      if (showStyle === "club") {
+        // The side tracks and overhead conduit give the bunker a vanishing point.
+        // Leave the middle of the stage open for the performer and displays.
+        for (const [direction, color] of [[1, palette.primary], [-1, palette.secondary]]) {
+          const x = fraction => stageX(direction > 0 ? fraction : 1 - fraction);
+          const steel = ctx.createLinearGradient(x(.03), stageY(.86), x(.47), stageY(.39));
+          steel.addColorStop(0, this.tint(color, .53 + .24 * drive));
+          steel.addColorStop(.52, this.tint(color, .23 + .20 * drive));
+          steel.addColorStop(1, this.tint(color, 0));
+          ctx.strokeStyle = steel;
+          ctx.lineWidth = lowPower ? 1.5 : 2.4;
+          ctx.beginPath();
+          for (const [entry, shoulder, far] of [[.032,.128,.267],[.093,.165,.298],[.17,.218,.348]]) {
+            ctx.moveTo(x(entry), stageY(.96));
+            ctx.lineTo(x(entry), stageY(.30 + entry * .30));
+            ctx.lineTo(x(shoulder), stageY(.13 + entry * .59));
+            ctx.lineTo(x(far), stageY(.13 + entry * .59));
+            ctx.moveTo(x(entry), stageY(.96));
+            ctx.lineTo(x(.44), stageY(.63));
+          }
+          ctx.stroke();
+          ctx.strokeStyle = this.tint(color, .15 + .16 * drive);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (const offset of [.025, .053, .088, .135]) {
+            ctx.moveTo(x(offset), stageY(.94 - offset * 1.26));
+            ctx.lineTo(x(offset + .154), stageY(.85 - offset * 1.01));
+          }
+          ctx.stroke();
+        }
+      } else {
+        const truss = ctx.createLinearGradient(stageX(.04), 0, stageX(.96), 0);
+        truss.addColorStop(0, this.tint(palette.primary, .68));
+        truss.addColorStop(.27, this.tint(palette.primary, .35));
+        truss.addColorStop(.5, this.tint(palette.accent, .30 + .16 * drive));
+        truss.addColorStop(.73, this.tint(palette.secondary, .35));
+        truss.addColorStop(1, this.tint(palette.secondary, .68));
+        ctx.strokeStyle = truss;
+        ctx.lineWidth = lowPower ? 1.65 : 3.2;
+        ctx.beginPath();
+        for (const offset of [0, .026]) {
+          ctx.moveTo(stageX(.041), stageY(.32 + offset));
+          ctx.bezierCurveTo(stageX(.11), stageY(.10 + offset), stageX(.27), stageY(.045 + offset), stageX(.5), stageY(.09 + offset));
+          ctx.bezierCurveTo(stageX(.73), stageY(.045 + offset), stageX(.89), stageY(.10 + offset), stageX(.959), stageY(.32 + offset));
+        }
+        ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        const fittings = lowPower ? 7 : 12;
+        for (let i=0;i<fittings;i++) {
+          const fraction = (i + 1) / (fittings + 1);
+          const x = stageX(.09 + fraction * .82);
+          const y = stageY(.072 + .16 * Math.abs(fraction * 2 - 1) ** 3);
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + width * .008, y + height * .028);
+        }
+        for (const direction of [1,-1]) {
+          const x = fraction => stageX(direction > 0 ? fraction : 1 - fraction);
+          for (const offset of [0,.025,.06]) {
+            ctx.moveTo(x(.012+offset),stageY(.98));
+            ctx.lineTo(x(.084+offset),stageY(.86));
+            ctx.quadraticCurveTo(x(.19+offset),stageY(.79),x(.32+offset),stageY(.80));
+          }
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     drawLightCone(ctx, x, y, targetX, targetY, aperture, spread, color, strength, lowPower, diffuse = false) {
       const length = Math.hypot(targetX - x, targetY - y);
@@ -8520,25 +8832,34 @@ THE SOFTWARE.
     }
 
     drawMovingHeads(ctx, scene) {
-      const { viewport, face, palette, compact, lowPower, reduced, beats, pulse } = scene;
+      const { viewport, face, palette, compact, lowPower, reduced, beats, pulse, showStyle, cue } = scene;
       const { left, top, width, height } = viewport;
+      const club = showStyle === "club";
+      const mainstage = showStyle === "mainstage";
+      const drive = cue?.drive ?? .45;
       const fixtureSize = Math.min(compact ? 12 : 17, width * .035, height * .056);
       const ceiling = top + Math.min(height * .092, 42);
       const targetY = face
         ? clamp(face.top + face.height * .18, top + height * .42, top + height * .62)
         : top + height * .54;
-      const sweep = reduced ? .54 : .5 - .5 * Math.cos(beats * Math.PI / 8);
-      const arc = reduced ? 0 : Math.sin(beats * Math.PI / 8);
-      for (const direction of [1, -1]) {
-        const color = direction > 0 ? palette.primary : palette.secondary;
-        const anchor=this.fixturePosition("moving-head-"+direction,left+width*(direction>0 ? .095 : .905),
-          ceiling,fixtureSize*1.1,fixtureSize*1.5);
+      const rhythm = club ? 12 : 8;
+      const sweep = reduced ? .54 : .5 - .5 * Math.cos(beats * Math.PI / rhythm);
+      const arc = reduced ? 0 : Math.sin(beats * Math.PI / rhythm);
+      const fixtures = mainstage && !lowPower ? [[1,0],[-1,0],[1,1],[-1,1]] : [[1,0],[-1,0]];
+      for (const [direction, tier] of fixtures) {
+        const color = tier ? palette.accent : direction > 0 ? palette.primary : palette.secondary;
+        const fromCenter = club ? .407 : mainstage ? .36 - .14 * tier : .405;
+        const anchor=this.fixturePosition("moving-head-"+direction+"-"+tier,left+width*(.5-direction*fromCenter),
+          ceiling + (showStyle ? height * (.05 + tier * .025) : 0),fixtureSize*1.1,fixtureSize*1.5);
         if(anchor.scale<.35)continue;
-        const {x,y:pivotY}=anchor,size=fixtureSize*anchor.scale;
-        const aimX = left + width * (.5 + direction * (-.29 + sweep * .43) + arc * .042);
-        const aimY = targetY + direction * height * arc * .035;
+        const {x,y:pivotY}=anchor,size=fixtureSize*anchor.scale*(tier ? .83 : 1);
+        const heading = club ? -.19 + sweep * .47 : mainstage ? .11 - drive * (.41 - tier * .14) + arc * .061 : -.29 + sweep * .43;
+        const aimX = left + width * (.5 + direction * heading + arc * .042);
+        const aimY = (club ? top + height * .64 : mainstage ? top + height * (.73 - .12 * drive + tier * .07) : targetY)
+          + direction * height * arc * .035;
+        const spread = Math.min(width * .13, height * .19) * (1 - sweep * .14);
         this.drawLightCone(ctx, x, pivotY, aimX, aimY, size * .42,
-          Math.min(width * .13, height * .19) * (1 - sweep * .14), color, .79 + .17 * pulse, lowPower);
+          spread * (club ? .43 : mainstage ? .93 + drive * .48 : 1), color, .79 + .17 * pulse, lowPower);
 
         // Ceiling mount and yoke sit on the side opposite the beam.
         ctx.save();
@@ -8579,19 +8900,23 @@ THE SOFTWARE.
     }
 
     drawWash(ctx, scene) {
-      const { viewport, palette, pulse, beats, compact, lowPower, reduced } = scene;
+      const { viewport, palette, pulse, beats, compact, lowPower, reduced, showStyle, cue } = scene;
       const { left, top, right, width, height } = viewport;
+      const club = showStyle === "club";
+      const mainstage = showStyle === "mainstage";
+      const drive = cue?.drive ?? .45;
       const box = Math.min(compact ? 10 : 15, width * .037, height * .065);
-      const y = top + height * (compact ? .23 : .34);
+      const y = top + height * (club ? .47 : mainstage ? .30 : compact ? .23 : .34);
       const drift = reduced ? .5 : .5 - .5 * Math.cos(beats * Math.PI / 16);
       for (const direction of [1, -1]) {
         const x = direction > 0 ? left + box * 1.36 : right - box * 1.36;
         const color = direction > 0 ? palette.primary : palette.secondary;
         const crossColor = direction > 0 ? palette.secondary : palette.primary;
         const strength = (.63 + .16 * pulse) * (direction > 0 ? 1 - drift * .21 : .79 + drift * .21);
-        const aimX = x + direction * width * (.52 + .08 * drift);
-        const aimY = y + height * (.20 + .095 * (1 - drift));
-        this.drawLightCone(ctx, x, y, aimX, aimY, box * .85, Math.min(width * .38, height * .34),
+        const aimX = x + direction * width * (club ? .37 + .07 * drift : .52 + .08 * drift);
+        const aimY = y + height * (club ? .09 : .20 + .095 * (1 - drift));
+        const spread = Math.min(width * .38, height * .34) * (club ? .44 : mainstage ? .87 + drive * .56 : 1);
+        this.drawLightCone(ctx, x, y, aimX, aimY, box * .85, spread,
           color, strength, lowPower, true);
 
         ctx.save();
@@ -8613,6 +8938,10 @@ THE SOFTWARE.
     }
 
     drawPixelbars(ctx, scene) {
+      if (scene.showStyle) {
+        this.drawShowPixelbars(ctx, scene);
+        return;
+      }
       const { viewport, palette, beats, pulse, compact, lowPower, reduced } = scene;
       const { left, top, width, height } = viewport;
       const span = Math.min(width * (compact ? .67 : .61), 960);
@@ -8665,21 +8994,84 @@ THE SOFTWARE.
       ctx.restore();
     }
 
+    drawShowPixelbars(ctx, scene) {
+      const {viewport, showStyle, cue, palette, lowPower, reduced, beats, pulse} = scene;
+      const {left, top, width, height} = viewport;
+      const club = showStyle === "club";
+      const drive = cue?.drive ?? .45;
+      const count = lowPower ? 7 : 12;
+      const span = Math.min(width * (club ? .24 : .35), club ? 365 : 595);
+      const thickness = clamp(height * .016, 2, club ? 7 : 10);
+      const phase = reduced ? .47 : (beats / (club ? 4 : 8)) % 1;
+      for (const [direction, color] of [[1, palette.primary], [-1, palette.secondary]]) {
+        const x = left + width * (.5 - direction * (club ? .27 : .224));
+        const y = top + height * (club ? .083 : .128);
+        const anchor = this.fixturePosition('show-pixel-' + showStyle + '-' + direction, x, y, span * .52, thickness * 2.2);
+        if (anchor.scale < .35) continue;
+        const pitch = span * anchor.scale / count;
+        const lens = thickness * anchor.scale;
+        const reach = lens * (club ? 5.2 : 7 + drive * 3);
+        ctx.save();
+        ctx.translate(anchor.x, anchor.y);
+        ctx.rotate(direction * (club ? .054 : -.099));
+        ctx.lineWidth = Math.max(.8, lens * .17);
+        ctx.strokeStyle = this.tint(color, .57);
+        ctx.beginPath();
+        ctx.moveTo(-pitch * count / 2, -lens * .77);
+        ctx.lineTo(pitch * count / 2, -lens * .77);
+        ctx.stroke();
+        const paint = ctx.createLinearGradient(0,lens,0,lens + reach);
+        paint.addColorStop(0,this.tint(color,.63));
+        paint.addColorStop(.41,this.tint(color,.23));
+        paint.addColorStop(1,this.tint(color,0));
+        const opacity = ctx.globalAlpha;
+        for (let i=0;i<count;i++) {
+          const outward = direction > 0 ? 1 - i/(count-1) : i/(count-1);
+          const delta = outward - phase;
+          const wave = club
+            ? (.5 + .5 * Math.cos(delta * Math.PI * 4)) ** 4
+            : Math.exp(-delta * delta * 10.24);
+          const offset = (i - count/2) * pitch + pitch * .12;
+          const bar = pitch * .76;
+          ctx.globalAlpha = opacity * (.23 + (.39 + .23 * drive) * wave);
+          ctx.fillStyle = paint;
+          ctx.beginPath();
+          ctx.moveTo(offset, lens);
+          ctx.lineTo(offset - pitch * .12, lens + reach);
+          ctx.lineTo(offset + bar + pitch * .12, lens + reach);
+          ctx.lineTo(offset + bar, lens);
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = opacity;
+          ctx.fillStyle = this.tint(color, .48 + wave * (.33 + .15 * pulse));
+          ctx.fillRect(offset, 0, bar, lens);
+          ctx.fillStyle = this.tint('#f3f8ff', .24 + wave * .57);
+          ctx.fillRect(offset + bar * .09, lens * .16, bar * .82, Math.max(.6,lens * .29));
+        }
+        ctx.restore();
+      }
+    }
+
     drawFloorSpots(ctx, scene) {
-      const { viewport, palette, beats, pulse, compact, lowPower, reduced } = scene;
+      const { viewport, palette, beats, pulse, compact, lowPower, reduced, showStyle, cue } = scene;
       const { left, top, bottom, width, height } = viewport;
+      const club = showStyle === "club";
+      const mainstage = showStyle === "mainstage";
+      const drive = cue?.drive ?? .45;
       const size = Math.min(compact ? 12 : 17, width * .039, height * .053);
       const alternating = reduced ? .5 : .5 + .5 * Math.cos(beats * Math.PI / 3);
       const y = bottom - Math.max(4, size * 1.48);
       for (const direction of [1, -1]) {
-        const color = direction > 0 ? palette.warm : palette.secondary;
+        const color = direction > 0 ? (club ? palette.primary : palette.warm) : palette.secondary;
         const level = direction > 0 ? alternating : 1 - alternating;
-        const x = left + width * (direction > 0 ? .065 : .935);
-        const targetX = x + direction * width * ((compact ? .092 : .13) + .052 * level);
-        const targetY = top + height * (.32 - .11 * level);
+        const x = left + width * (.5 - direction * (mainstage ? .365 : .435));
+        const lean = club ? .41 - .07 * level : mainstage ? .10 + .14 * drive : (compact ? .092 : .13) + .052 * level;
+        const targetX = x + direction * width * lean;
+        const targetY = top + height * (club ? .67 - .12 * drive : mainstage ? .23 - .10 * level : .32 - .11 * level);
         const lensY = y - size * .30;
+        const spread = Math.min(width * .107, height * .17) * (club ? .36 : mainstage ? .95 + drive * .48 : 1);
         this.drawLightCone(ctx, x, lensY, targetX, targetY, size * .43,
-          Math.min(width * .107, height * .17), color, .63 + .27 * level * (.61 + .39 * pulse), lowPower);
+          spread, color, .63 + .27 * level * (.61 + .39 * pulse), lowPower);
 
         ctx.save();
         ctx.fillStyle = this.tint(color, .32 + .18 * level);
@@ -8716,21 +9108,25 @@ THE SOFTWARE.
     }
 
     drawFollowSpot(ctx, scene) {
-      const { viewport, face, palette, pulse, compact, lowPower } = scene;
+      const { viewport, face, palette, pulse, compact, lowPower, showStyle, cue } = scene;
       if (!face) return;
       const x = (face.left + face.right) / 2;
       const y = (face.top + face.bottom) / 2;
       const swell = 1 + .055 * pulse;
-      const radiusX = (face.width * .71 + Math.min(20, viewport.width * .05)) * swell;
-      const radiusY = (face.height * .69 + Math.min(18, viewport.height * .073)) * swell;
-      const color = palette.warm;
+      const club = showStyle === "club";
+      const mainstage = showStyle === "mainstage";
+      const drive = cue?.drive ?? .45;
+      const radiusX = (face.width * (club ? .64 : .71) + Math.min(20, viewport.width * .05)) * swell;
+      const radiusY = (face.height * (club ? .61 : .69) + Math.min(18, viewport.height * .073)) * swell;
+      const color = club ? palette.accent : palette.warm;
       const {left, top, width, height} = viewport;
       const size = Math.min(compact ? 9 : 15, width * .037, height * .057);
-      const source = this.fixturePosition('follow-spot-source',
-        left + width * (x < left + width * .5 ? .66 : .55), top + height * .14, size * 1.2, size * 1.2);
+      const sourceX = left + width * (club ? .84 : x < left + width * .5 ? .66 : .55);
+      const source = this.fixturePosition('follow-spot-source', sourceX,
+        top + height * (club ? .28 : mainstage ? .19 : .14), size * 1.2, size * 1.2);
       const targetY = y + radiusY * .48;
-      this.drawLightCone(ctx, source.x, source.y, x, targetY, size * .44, radiusX * .70,
-        color, .62 + .14 * pulse, lowPower);
+      this.drawLightCone(ctx, source.x, source.y, x, targetY, size * .44, radiusX * (club ? .30 : .70),
+        color, (club ? .46 : .62) + .14 * pulse + (mainstage ? drive * .09 : 0), lowPower);
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(Math.max(1, radiusX), Math.max(1, radiusY));
@@ -8767,7 +9163,7 @@ THE SOFTWARE.
       ctx.lineWidth = Math.max(.8, size * .07);
       ctx.fillRect(-size * .50, -size * 1.18, size, size * 1.22);
       ctx.strokeRect(-size * .50, -size * 1.18, size, size * 1.22);
-      ctx.fillStyle = palette.warm;
+      ctx.fillStyle = color;
       ctx.beginPath();
       ctx.ellipse(0, 0, size * .51, size * .22, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -8779,16 +9175,21 @@ THE SOFTWARE.
     }
 
     drawGobos(ctx, scene) {
-      const {viewport, palette, compact, lowPower, reduced, season, beats, pulse} = scene;
+      const {viewport, palette, compact, lowPower, reduced, season, beats, pulse, showStyle, cue} = scene;
       const {left, top, width, height} = viewport;
-      const desiredRadius = Math.max(4, Math.min(width * .102, height * .133, 87));
-      const lampY = top + Math.min(height * .063, 34);
-      const positions = [[.19, .29, palette.primary], [.80, .72, palette.secondary]];
+      const club = showStyle === "club";
+      const mainstage = showStyle === "mainstage";
+      const drive = cue?.drive ?? .45;
+      const desiredRadius = Math.max(4, Math.min(width * .102, height * .133, 87) * (club ? 1.17 : 1));
+      const lampY = top + (club ? height * .44 : mainstage ? height * .22 : Math.min(height * .063, 34));
+      const positions = club ? [[.095, .23, palette.primary], [.905, .77, palette.secondary]]
+        : mainstage ? [[.195, .23, palette.accent], [.81, .79, palette.secondary]]
+        : [[.19, .29, palette.primary], [.80, .72, palette.secondary]];
       for (const [index, [lampX, projectionX, color]] of positions.entries()) {
-        const angle = reduced ? .28 : beats * .105 + index * .57;
+        const angle = reduced ? .28 : beats * (club ? .065 : .105) + index * .57;
         const drift = reduced ? 0 : Math.sin(beats * Math.PI / 8 + index);
         const position = this.fixturePosition("gobo-"+index,left+width*projectionX,
-          top+height*(compact?.22:.26),desiredRadius*1.35,desiredRadius*1.2);
+          top+height*(club ? .81 : mainstage ? .36 : compact ? .22 : .26),desiredRadius*1.35,desiredRadius*(club ? .42 : 1.2));
         const radius = desiredRadius * position.scale;
         if (radius < 4) continue;
         const targetX = position.x + drift * radius * .14;
@@ -8818,13 +9219,14 @@ THE SOFTWARE.
 
         ctx.save();
         ctx.translate(targetX, targetY);
+        if (club) ctx.scale(1,.32 + drive*.08);
         ctx.rotate(angle * (index ? -1 : 1));
         ctx.strokeStyle = this.tint(color, .58 + .17 * pulse);
         ctx.lineWidth = Math.max(2.4, radius * .065);
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
-        this.traceGoboPattern(ctx, radius, season, index, lowPower);
-        ctx.strokeStyle = this.tint('#fffaf2', .67 + .20 * pulse);
+        this.traceGoboPattern(ctx, radius, showStyle || season, index, lowPower);
+        ctx.strokeStyle = this.tint('#fffaf2', (club ? .36 : .67) + .20 * pulse);
         ctx.lineWidth = Math.max(1.15, radius * .026);
         ctx.stroke();
         ctx.restore();
@@ -8838,7 +9240,25 @@ THE SOFTWARE.
     traceGoboPattern(ctx, radius, season, variant, lowPower) {
       const circle = Math.PI * 2;
       ctx.beginPath();
-      if (season === "winter") {
+      if (season === "club") {
+        for (const distance of lowPower ? [.36,.73] : [.30,.54,.79]) {
+          for (const side of [-1,1]) {
+            const x = side * radius * distance;
+            ctx.moveTo(x * .26, -radius * .69);
+            ctx.lineTo(x, 0);
+            ctx.lineTo(x * .26, radius * .69);
+          }
+        }
+      } else if (season === "mainstage") {
+        for (let i=0;i<(lowPower ? 5 : 8);i++) {
+          const angle = i * circle / (lowPower ? 5 : 8);
+          const length = i % 2 ? .77 : .92;
+          ctx.moveTo(Math.cos(angle)*radius*.32,Math.sin(angle)*radius*.32);
+          ctx.lineTo(Math.cos(angle)*radius*length,Math.sin(angle)*radius*length);
+        }
+        ctx.moveTo(radius*.55,0);
+        ctx.arc(0,0,radius*.55,0,circle);
+      } else if (season === "winter") {
         for (let i = 0; i < 6; i++) {
           const angle = i * Math.PI / 3;
           const x = Math.cos(angle) * radius;
@@ -8905,16 +9325,20 @@ THE SOFTWARE.
     }
 
     drawLaserFans(ctx, scene) {
-      const {viewport, palette, compact, lowPower, reduced, beats, pulse} = scene;
+      const {viewport, palette, compact, lowPower, reduced, beats, pulse, showStyle, cue} = scene;
       const {left, top, width, height} = viewport;
-      const originY = top + height * .075;
-      const landingY = top + height * (compact ? .29 : .37);
-      const rayCount = lowPower ? 5 : 8;
-      const spread = reduced ? .17 : .125 + .065 * (.5 + .5 * Math.sin(beats * Math.PI / 4)) + .028 * pulse;
+      const club = showStyle === "club";
+      const mainstage = showStyle === "mainstage";
+      const drive = cue?.drive ?? .45;
+      const originY = top + height * (club ? .49 : mainstage ? .22 : .075);
+      const landingY = top + height * (club ? .62 : mainstage ? .75 : compact ? .29 : .37);
+      const rayCount = lowPower ? (club ? 4 : 5) : (club ? 6 : 8);
+      const fan = reduced ? .17 : .125 + .065 * (.5 + .5 * Math.sin(beats * Math.PI / 4)) + .028 * pulse;
+      const spread = fan * (club ? .53 : mainstage ? 1.26 + .52 * drive : 1);
       for (const [direction, color] of [[1, palette.accent], [-1, palette.secondary]]) {
-        const source = left + width * (.5 - direction * .29);
+        const source = left + width * (.5 - direction * (club ? .421 : mainstage ? .318 : .29));
         const sway = reduced ? 0 : Math.sin(beats * Math.PI / 6) * .055;
-        const center = left + width * (.5 + direction * (.09 + sway));
+        const center = left + width * (.5 + direction * ((mainstage ? -.06 - drive*.07 : .09) + sway));
         const first = center - width * spread;
         const last = center + width * spread;
         const wash = ctx.createLinearGradient(source, originY, center, landingY);
@@ -8934,8 +9358,8 @@ THE SOFTWARE.
         laser.addColorStop(.55, this.tint(color, .48));
         laser.addColorStop(1, this.tint(color, 0));
         const core = ctx.createLinearGradient(source, originY, center, landingY);
-        core.addColorStop(0, this.tint('#f6faff', .92));
-        core.addColorStop(.49, this.tint('#f6faff', .56 + .18 * pulse));
+        core.addColorStop(0, this.tint(club ? color : '#f6faff', .92));
+        core.addColorStop(.49, this.tint(club ? color : '#f6faff', .56 + .18 * pulse));
         core.addColorStop(1, this.tint(color, 0));
         ctx.beginPath();
         for (let i = 0; i < rayCount; i++) {
@@ -8957,6 +9381,10 @@ THE SOFTWARE.
     }
 
     drawMatrix(ctx, scene) {
+      if (scene.showStyle) {
+        this.drawShowMatrix(ctx, scene);
+        return;
+      }
       const {viewport, palette, compact, lowPower, reduced, beats, pulse} = scene;
       const {left, top, width, height} = viewport;
       const columns = lowPower ? 13 : 23;
@@ -9023,44 +9451,103 @@ THE SOFTWARE.
       }
     }
 
+    drawShowMatrix(ctx, scene) {
+      const {viewport, showStyle, cue, palette, lowPower, reduced, beats, pulse} = scene;
+      const {left, top, width, height} = viewport;
+      const club = showStyle === "club";
+      const drive = cue?.drive ?? .45;
+      const cols = club ? 2 : lowPower ? 3 : 5;
+      const rows = lowPower ? 5 : club ? 8 : 7;
+      const pitch = Math.max(2,Math.min(width*.040,height*(club ? .042 : .037),club ? 26 : 29));
+      const phase = reduced ? .46 : (beats / (club ? 8 : 12)) % 1;
+      for (const [direction, color] of [[1, palette.primary],[-1,palette.secondary]]) {
+        const x = left + width*(.5-direction*(club ? .409 : .337));
+        const y = top + height*(club ? .34 : .49);
+        const anchor=this.fixturePosition('show-matrix-'+showStyle+'-'+direction,x,y,pitch*(cols*.66+.7),pitch*(rows*.56+.5));
+        if(anchor.scale<.35)continue;
+        const step=pitch*anchor.scale;
+        const w=cols*step/2,h=rows*step/2;
+        ctx.save();
+        ctx.translate(anchor.x,anchor.y);
+        ctx.rotate(direction*(club ? .037 : -.20));
+        ctx.strokeStyle=this.tint(color,.35+drive*.31);
+        ctx.lineWidth=Math.max(.85,step*.08);
+        ctx.beginPath();
+        for(const side of [-1,1]){
+          ctx.moveTo(side*(w*.88+step*.34),-h-step*.54);
+          ctx.lineTo(side*(w+step*.44),h+step*.49);
+          ctx.lineTo(side*w*.54,h+step*.49);
+        }
+        ctx.stroke();
+        for (let row=0;row<rows;row++) {
+          const v=row/(rows-1);
+          const wave=club ? (.5+.5*Math.cos((v-phase)*Math.PI*2))**5
+            : .5+.5*Math.cos((v+phase)*Math.PI*2);
+          const tone=club||row%3!==0 ? color : palette.accent;
+          ctx.fillStyle=this.tint(tone,.34+wave*(.31+.22*drive));
+          ctx.beginPath();
+          for(let col=0;col<cols;col++){
+            const u=col-(cols-1)/2;
+            const dx=u*step*(club ? 1 : .79+v*.21);
+            const dy=(row+.5)*step-h;
+            const radius=step*(club ? .23 : .27);
+            ctx.moveTo(dx + radius,dy);
+            ctx.arc(dx,dy,radius,0,Math.PI*2);
+          }
+          ctx.fill();
+          ctx.fillStyle=this.tint('#f3f8ff', .22+wave*(.34+.14*pulse));
+          for(let col=0;col<cols;col++){
+            const u=col-(cols-1)/2,dx=u*step*(club ? 1 : .79+v*.21),dy=(row+.5)*step-h;
+            const size=step*(club ? .17 : .22);
+            ctx.fillRect(dx-size/2,dy-size/2,size,size);
+          }
+        }
+        ctx.restore();
+      }
+    }
+
     drawBlinders(ctx, scene) {
-      const {viewport, palette, compact, lowPower, reduced, pulse} = scene;
+      const {viewport, palette, compact, lowPower, reduced, pulse, showStyle, cue} = scene;
       const {left, top, right, width, height} = viewport;
-      const bulbs = lowPower ? 3 : 4;
+      const club=showStyle==="club";
+      const mainstage=showStyle==="mainstage";
+      const drive=cue?.drive??.45;
+      const bulbs = club ? 2 : lowPower ? 3 : 4;
       const size = Math.max(3, Math.min(width * .026, height * .029, 16));
-      const centerY = top + height * (compact ? .45 : .48);
+      const centerY = top + height * (club ? .57 : mainstage ? .70 : compact ? .45 : .48);
       const halfHeight = (bulbs * 2.55 + .3) * size / 2;
-      const light = reduced ? .76 : .74 + .15 * pulse;
+      const light = reduced ? .76 : club ? .60 + .13 * drive : .74 + .15 * pulse;
       for (const direction of [1, -1]) {
         const x = direction > 0 ? left + 2.65 * size : right - 2.65 * size;
+        const color = club ? (direction>0?palette.primary:palette.secondary) : palette.warm;
         if (ctx.createRadialGradient) {
           ctx.save();
           ctx.translate(x + direction * size * 2.6, centerY);
-          ctx.scale(size * (compact ? 7 : 10.4), size * (compact ? 6.8 : 9));
+          ctx.scale(size * (club ? 4.7 : compact ? 7 : 10.4), size * (club ? 3.9 : compact ? 6.8 : 9));
           const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-          glow.addColorStop(0, this.tint(palette.warm, light * .52));
-          glow.addColorStop(.41, this.tint(palette.warm, light * .24));
-          glow.addColorStop(1, this.tint(palette.warm, 0));
+          glow.addColorStop(0, this.tint(color, light * .52));
+          glow.addColorStop(.41, this.tint(color, light * .24));
+          glow.addColorStop(1, this.tint(color, 0));
           ctx.fillStyle = glow;
           ctx.fillRect(-1, -1, 2, 2);
           ctx.restore();
         }
         ctx.fillStyle = this.tint("#17151e", .92);
         ctx.fillRect(x - size * 1.53, centerY - halfHeight, size * 3.06, halfHeight * 2);
-        ctx.strokeStyle = this.tint(palette.warm, light * .66);
+        ctx.strokeStyle = this.tint(color, light * .66);
         ctx.lineWidth = 1.1;
         ctx.strokeRect(x - size * 1.53, centerY - halfHeight, size * 3.06, halfHeight * 2);
         for (let i = 0; i < bulbs; i++) {
           const y = centerY + (i - (bulbs - 1) / 2) * size * 2.55;
-          ctx.fillStyle = this.tint(palette.warm, light * .75);
+          ctx.fillStyle = this.tint(color, light * .75);
           ctx.beginPath();
           ctx.arc(x, y, size * 1.11, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = this.tint("#fff0cc", light);
+          ctx.fillStyle = this.tint(club ? color : "#fff0cc", light);
           ctx.beginPath();
           ctx.arc(x, y, size * .80, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = this.tint("#fffaf0", light * .93);
+          ctx.fillStyle = this.tint("#fffaf0", light * (club ? .46 : .93));
           ctx.beginPath();
           ctx.arc(x - size * .13, y - size * .13, size * .43, 0, Math.PI * 2);
           ctx.fill();
@@ -9071,22 +9558,29 @@ THE SOFTWARE.
   }
 
   const stageLighting=new StageLighting($("stageLightingCanvas"),$("stageStrobe"));
+  runtime.stageLighting=stageLighting;
   const stageLightingSetting=$("stageLightingSetting"),stageLightingIntensity=$("stageLightingIntensity");
-  const stageStrobeSetting=$("stageStrobeSetting");
+  const stageStrobeSetting=$("stageStrobeSetting"),stageStrobeOff=$("stageStrobeOff");
+  const stageStyleSetting=$("stageShowStyle"),stageShowPreview=$("stageShowPreview");
   stageLightingSetting.checked=facePreferences.stageLighting;
   stageLightingIntensity.value=facePreferences.stageLightingIntensity;
+  stageStyleSetting.value=facePreferences.stageShowStyle;
   stageStrobeSetting.checked=false;
+  stageStrobeOff.hidden=true;
+  function setStageStrobe(enabled){
+    stageStrobeSetting.checked=enabled;
+    stageLighting.strobeEnabled=enabled;
+    stageStrobeOff.hidden=!enabled;
+    stageLighting.stopStrobe();
+  }
   function updateStageStrobeSetting(){
     stageStrobeSetting.disabled=!facePreferences.stageLighting||motionLevel()===0||reducedFaceMotion.matches||
       typeof stageLighting.strobe.animate!=="function";
-    if(stageStrobeSetting.disabled){
-      stageStrobeSetting.checked=false;
-      stageLighting.strobeEnabled=false;
-      stageLighting.stopStrobe();
-    }
+    if(stageStrobeSetting.disabled)setStageStrobe(false);
   }
   function applyStageLighting(){
     stageLighting.configure();
+    stageShowPreview.disabled=!stageLighting.enabledUnits.length;
     updateStageStrobeSetting();
     persistPartyPreferences();
   }
@@ -9099,10 +9593,24 @@ THE SOFTWARE.
     facePreferences.stageLightingIntensity=stageLightingIntensity.value;
     applyStageLighting();
   });
+  stageStyleSetting.addEventListener("change",()=>{
+    if(!stageShowStyles.includes(stageStyleSetting.value))return;
+    facePreferences.stageShowStyle=stageStyleSetting.value;
+    applyStageLighting();
+  });
+  stageShowPreview.addEventListener("click",()=>{
+    if(!stageLighting.enabledUnits.length)return;
+    closeSettingsPanel();
+    stageLighting.startPreview();
+  });
   stageStrobeSetting.addEventListener("change",()=>{
     updateStageStrobeSetting();
-    stageLighting.strobeEnabled=stageStrobeSetting.checked;
-    stageLighting.stopStrobe();
+    setStageStrobe(stageStrobeSetting.checked);
+  });
+  stageStrobeOff.addEventListener("click",()=>{
+    setStageStrobe(false);
+    const focusTarget=facePreferences.showMode&&partyHidden?$("showExit"):settingsBtn;
+    focusTarget.focus?.({preventScroll:true});
   });
   motionSetting.addEventListener("change",updateStageStrobeSetting);
   if(reducedFaceMotion.addEventListener)reducedFaceMotion.addEventListener("change",updateStageStrobeSetting);
@@ -9137,12 +9645,13 @@ THE SOFTWARE.
     $("stageLightingUnits").append(row);
   }
   stageLighting.configure();
+  stageShowPreview.disabled=!stageLighting.enabledUnits.length;
   updateStageStrobeSetting();
-  window.addEventListener("pagehide",()=>stageLighting.stopStrobe());
+  window.addEventListener("pagehide",()=>stageLighting.resetTimeline());
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="hidden"){
       stageLighting.preview=null;
-      stageLighting.stopStrobe();
+      stageLighting.resetTimeline();
       stageLighting.hide();
     }
   });
@@ -9829,14 +10338,24 @@ THE SOFTWARE.
 
   function partyKey(event){
     if(!facePreferences.party&&!facePreferences.showMode)return;
-    if(facePreferences.showMode&&partyHidden){if(event.key==="Tab"){event.preventDefault();$("showExit").focus?.({preventScroll:true})}else if(event.target!==$("showExit")){event.preventDefault();event.stopImmediatePropagation?.()}return}
+    if(facePreferences.showMode&&partyHidden){
+      const exit=$("showExit");
+      if(event.key==="Tab"||!stageStrobeOff.hidden&&["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)){
+        event.preventDefault();
+        const next=!stageStrobeOff.hidden&&document.activeElement===exit?stageStrobeOff:exit;
+        next.focus?.({preventScroll:true});
+      }else if(event.target!==exit&&(stageStrobeOff.hidden||event.target!==stageStrobeOff)){
+        event.preventDefault();event.stopImmediatePropagation?.();
+      }
+      return;
+    }
     const dialogOpen=settings.classList.contains("open")||library.classList.contains("open")||lyrics.classList.contains("open");
     if(event.key==="Escape"&&!dialogOpen){facePreferences.party=false;facePreferences.showMode=false;applyPartyPreferences();event.preventDefault();event.stopImmediatePropagation?.();return}
     const wasHidden=partyHidden;showPartyControls();
     if(wasHidden){partyWakeKey=event.code||event.key;event.preventDefault();event.stopImmediatePropagation?.();return}
     if(partyWakeKey===(event.code||event.key)){event.preventDefault();event.stopImmediatePropagation?.();return}
     if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)||event.target.closest?.("input,select,textarea,[role=slider]")||settings.classList.contains("open")||library.classList.contains("open")||lyrics.classList.contains("open"))return;
-    const candidates=[...document.querySelectorAll(".ctrl,.mini,#partyExit,#vibeFace")].filter(el=>!el.hidden&&!el.disabled&&el.getClientRects().length);
+    const candidates=[...document.querySelectorAll(".ctrl,.mini,#partyExit,#stageStrobeOff,#vibeFace")].filter(el=>!el.hidden&&!el.disabled&&el.getClientRects().length);
     const current=document.activeElement,origin=current?.getBoundingClientRect?.();
     let next;
     if(!origin||!candidates.includes(current))next=playPauseBtn;
@@ -9876,7 +10395,7 @@ THE SOFTWARE.
     }catch(error){if(epoch===ownPlayback.epoch){if(ownPlayback.active)stopOwnedAudio();else if(ownPlayback.context)void ownPlayback.context.suspend();ownedStatus.textContent=error.message||"Testquelle konnte nicht starten. Bitte erneut tippen."}}
   }
   function stopOwnedAudio(){
-    ownPlayback.epoch++;ownedAudio.pause?.();
+    ownPlayback.epoch++;ownPlayback.stageAudio=null;ownedAudio.pause?.();
     if(ownPlayback.context)void ownPlayback.context.suspend();
     if(!ownPlayback.active)return;
     ownPlayback.active=false;delete app.dataset.audioSource;beatEngine.reset("free");effects.queue=[];resetVibeLyrics();syncedLyrics=[];
@@ -9893,8 +10412,9 @@ THE SOFTWARE.
   }
   function analyseOwnedAudio(now){
     if(!ownPlayback.active)return;
-    beatEngine.anchor(ownedPosition(),!ownedAudio.paused,now);
-    if(!ownPlayback.analyser||ownedAudio.paused||now-ownPlayback.lastAnalysis<32)return;
+    const position=ownedPosition(),elapsed=now-ownPlayback.lastAnalysis;
+    beatEngine.anchor(position,!ownedAudio.paused,now);
+    if(!ownPlayback.analyser||ownedAudio.paused||ownedAudio.seeking||ownedAudio.ended||elapsed<32)return;
     ownPlayback.lastAnalysis=now;const {bins,previousBins,analyser}=ownPlayback;analyser.getByteFrequencyData(bins);
     let flux=0,energy=0;
     for(let i=1;i<Math.min(bins.length,180);i++){const value=bins[i]/255;flux+=Math.max(0,value-previousBins[i]);energy+=value*value;previousBins[i]=value}
@@ -9902,8 +10422,12 @@ THE SOFTWARE.
     ownPlayback.flux.push(flux);ownPlayback.flux=ownPlayback.flux.slice(-48);
     const mean=ownPlayback.flux.reduce((a,b)=>a+b,0)/ownPlayback.flux.length;
     const variance=ownPlayback.flux.reduce((a,b)=>a+(b-mean)**2,0)/ownPlayback.flux.length;
-    const position=ownedPosition();
-    if(ownPlayback.flux.length>12&&energy>.025&&flux>mean+Math.max(.006,Math.sqrt(variance)*1.2)&&position-ownPlayback.lastOnset>190){ownPlayback.lastOnset=position;beatEngine.onset(position,clamp(flux/Math.max(.001,mean),.4,2))}
+    const onset=ownPlayback.flux.length>12&&energy>.025&&flux>mean+Math.max(.006,Math.sqrt(variance)*1.2)&&position-ownPlayback.lastOnset>190;
+    if(onset){ownPlayback.lastOnset=position;beatEngine.onset(position,clamp(flux/Math.max(.001,mean),.4,2))}
+    const continuous=ownPlayback.stageAudio&&elapsed<=stageAudioFreshMs&&Math.abs(position-ownPlayback.stagePosition-elapsed)<=300;
+    const onsetAt=continuous?(onset?now:ownPlayback.stageAudio.onsetAt):-Infinity;
+    ownPlayback.stageAudio=stageAudioBands(bins,ownPlayback.context?.sampleRate,analyser.fftSize,onsetAt);
+    ownPlayback.stagePosition=position;
   }
   async function importOwnedLyrics(file){
     if(!file)return;
@@ -9944,12 +10468,12 @@ THE SOFTWARE.
   ownedLyrics.addEventListener("change",()=>{void importOwnedLyrics(ownedLyrics.files?.[0])});
   ownedRights.addEventListener("change",()=>{if(!ownedRights.checked)stopOwnedAudio()});
   $("ownedStart").addEventListener("click",()=>{void startOwnedAudio()});$("ownedStop").addEventListener("click",stopOwnedAudio);
-  ownedAudio.addEventListener("pause",()=>{if(ownPlayback.active){beatEngine.anchor(ownedPosition(),false);renderOwnedPlayback()}});
-  ownedAudio.addEventListener("play",()=>{if(ownPlayback.active){beatEngine.anchor(ownedPosition(),true);renderOwnedPlayback()}});
-  ownedAudio.addEventListener("seeking",()=>{if(ownPlayback.active){beatEngine.anchor(ownedPosition(),!ownedAudio.paused,performance.now(),true);beatEngine.onsets=[];ownPlayback.flux=[];ownPlayback.lastOnset=-Infinity;effects.queue=[];resetVibeLyrics()}});
-  ownedAudio.addEventListener("ended",()=>{if(ownPlayback.active){beatEngine.anchor(ownedPosition(),false);renderOwnedPlayback()}});
+  ownedAudio.addEventListener("pause",()=>{ownPlayback.stageAudio=null;if(ownPlayback.active){beatEngine.anchor(ownedPosition(),false);renderOwnedPlayback()}});
+  ownedAudio.addEventListener("play",()=>{ownPlayback.stageAudio=null;if(ownPlayback.active){beatEngine.anchor(ownedPosition(),true);renderOwnedPlayback()}});
+  ownedAudio.addEventListener("seeking",()=>{ownPlayback.stageAudio=null;if(ownPlayback.active){beatEngine.anchor(ownedPosition(),!ownedAudio.paused,performance.now(),true);beatEngine.onsets=[];ownPlayback.flux=[];ownPlayback.lastOnset=-Infinity;effects.queue=[];resetVibeLyrics()}});
+  ownedAudio.addEventListener("ended",()=>{ownPlayback.stageAudio=null;if(ownPlayback.active){beatEngine.anchor(ownedPosition(),false);renderOwnedPlayback()}});
   ownedAudio.addEventListener("error",()=>{if(ownPlayback.active)stopOwnedAudio();ownedStatus.textContent="Der Browser kann diese Audiodatei nicht abspielen."});
-  document.addEventListener("visibilitychange",()=>{app.dataset.pageHidden=String(document.visibilityState!=="visible");if(document.visibilityState==="hidden"){effects.hiddenAt=performance.now();clearHalloween();effects.queue=[]}else{if(effects.hiddenAt!==null){effects.nextAt+=Math.max(0,performance.now()-effects.hiddenAt);effects.hiddenAt=null;effects.viceDueSince=null}showPartyControls();if(ownPlayback.active)beatEngine.anchor(ownedPosition(),!ownedAudio.paused,performance.now(),true)}});
+  document.addEventListener("visibilitychange",()=>{ownPlayback.stageAudio=null;app.dataset.pageHidden=String(document.visibilityState!=="visible");if(document.visibilityState==="hidden"){effects.hiddenAt=performance.now();clearHalloween();effects.queue=[]}else{if(effects.hiddenAt!==null){effects.nextAt+=Math.max(0,performance.now()-effects.hiddenAt);effects.hiddenAt=null;effects.viceDueSince=null}showPartyControls();if(ownPlayback.active)beatEngine.anchor(ownedPosition(),!ownedAudio.paused,performance.now(),true)}});
   window.addEventListener("pagehide",()=>{stopOwnedAudio();clearHalloween();effects.queue=[];if(ownPlayback.url){URL.revokeObjectURL(ownPlayback.url);ownPlayback.url=null}});
   window.addEventListener("pageshow",()=>{if(ownPlayback.file&&!ownPlayback.url){ownPlayback.url=URL.createObjectURL(ownPlayback.file);ownedAudio.src=ownPlayback.url;ownedAudio.load()}});
 

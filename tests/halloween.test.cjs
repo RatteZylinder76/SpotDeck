@@ -95,14 +95,25 @@ function setupOwned(h){
 
   const own=harness(),audio=setupOwned(own);await own.run('startOwnedAudio()');
   assert(own.run('ownPlayback.active'));assert.equal(own.nodes.get('app').dataset.audioSource,'owned');
+  const ownedEvidence=own.run(`(() => {
+    ownPlayback.context={sampleRate:48000,state:'running',suspend(){return Promise.resolve()},resume(){return Promise.resolve()}};
+    ownPlayback.analyser={fftSize:1024,getByteFrequencyData(bins){bins.fill(0);bins.fill(225,1,5)}};
+    ownPlayback.bins=new Uint8Array(512);ownPlayback.previousBins=new Float32Array(512);
+    analyseOwnedAudio(33);
+    return readStageAudioEvidence(33);
+  })()`);
+  assert(ownedEvidence.energy>0&&ownedEvidence.bass>.8&&ownedEvidence.highs===0);
+  assert.equal(ownedEvidence.onsetAt,-Infinity,'A fresh local audio source starts without an old onset');
   own.context.rows=rows;own.run('ownPlayback.lyrics=rows;renderSyncedLyrics(rows);facePreferences.lyricsOffset=200;vibeSpeechTrack="owned-audio"');
   own.run('updateVibeVocalReaction(1199)');assert.equal(own.run('effects.queue.length'),0,'Word cue cannot fire before its actual start plus offset');
   own.run('updateVibeVocalReaction(1200)');assert(own.run('effects.queue.length')>0);
   own.run('updateVibeVocalReaction(1700)');assert.equal(own.run('vibeSpeech.open'),0,'Real word gaps close the singing mouth');
   await own.run('seekPlayback(7000)');assert.equal(audio.currentTime,7);assert.equal(own.run('effects.queue.length'),0);
+  assert.equal(own.run('readStageAudioEvidence(33)'),null,'An owned seek invalidates evidence from the previous position');
   await own.run('playPause()');assert(audio.paused);await own.run('playPause()');assert(!audio.paused);
   await own.run('setVolume(30)');assert.equal(audio.volume,.3);
   own.nodes.get('ownedRights').checked=false;own.event(own.nodes.get('ownedRights'),'change');assert(!own.run('ownPlayback.active'));assert(audio.paused);
+  assert.equal(own.run('readStageAudioEvidence(33)'),null,'The lighting does not retain evidence after rights are withdrawn');
   console.log('PASS permitted local source, rights gate, exact cue/offset, word gaps, seeking, pause/resume, volume and rights revocation.');
 
   const denied=harness({session:true,fetcher:async(url,opts,res)=>url.endsWith('/me/player/pause')?res(null,403):res(null,204)});await denied.flush();const deniedAudio=setupOwned(denied);

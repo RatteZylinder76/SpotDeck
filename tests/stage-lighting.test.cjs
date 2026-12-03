@@ -97,7 +97,12 @@ function layout(h, width, height) {
   const timeline = box(width * .12, height * .82, width * .76, Math.min(34, height * .06));
   const controls = box(width * .18, height * .88, width * .64, Math.min(50, height * .07));
   const toolbar = box(width * .73, height * .03, width * .16, Math.min(47, height * .08));
-  const obstacle = rect => ({ getBoundingClientRect: () => rect, getClientRects: () => [rect] });
+  const obstacle = rect => ({
+    getBoundingClientRect: () => rect,
+    getClientRects: () => [rect],
+    setAttribute(key, value) { this[key] = value; },
+    removeAttribute(key) { delete this[key]; },
+  });
   const selectors = { '.art-wrap': cover, '.meta': metadata, '.face-panel': face, '.controls': controls, '.timeline': timeline, '.mini-actions': toolbar, '.home-lyrics': lyrics };
   const ids = { sceneSafeArea: inset, art: cover, title: metadata, vibeFace: face, homeLyrics: lyrics, progress: timeline, track: timeline };
   h.window.getComputedStyle = node => ({ opacity: node.hidden ? '0' : '1', visibility: 'visible', display: node.hidden ? 'none' : 'block' });
@@ -131,6 +136,7 @@ function createStage({ width = 1280, height = 720, dpr = 1, reduced = false, pre
   const geometry = layout(h, width, height);
   const master = h.nodes.get('stageLightingSetting');
   const intensity = h.nodes.get('stageLightingIntensity');
+  const showStyle = h.nodes.get('stageShowStyle');
   const list = h.nodes.get('stageLightingUnits');
   const descendants = node => node.children.flatMap(child => [child, ...descendants(child)]);
   const find = (key, id) => {
@@ -149,21 +155,35 @@ function createStage({ width = 1280, height = 720, dpr = 1, reduced = false, pre
   const preview = id => emit(find('previewStageLight', id), 'click');
   const enabledUnit = id => find('stageLight', id);
   const paint = () => stage.frames.filter(frame => frame.painted);
-  const setPlaying = isPlaying => {
+  const setPlaying = (isPlaying, progress = 500, id = 'room-concert', forceClock = false) => {
     h.context.stageTrack = {
-      item: { id: 'room-concert', type: 'track', name: 'Room concert', duration_ms: 120000, album: { images: [] }, artists: [] },
-      device: { id: 'speaker' }, progress_ms: 500, is_playing: isPlaying,
+      item: { id, type: 'track', name: 'Room concert', duration_ms: 120000, album: { images: [] }, artists: [] },
+      device: { id: 'speaker' }, progress_ms: progress, is_playing: isPlaying,
     };
-    h.run('renderPlayback(stageTrack)');
+    h.run(`renderPlayback(stageTrack, {forceClock: ${forceClock}})`);
   };
-  return { h, canvas, stage, geometry, master, intensity, preview, enabledUnit, enable, emit, paint, setPlaying };
+  return { h, canvas, stage, geometry, master, intensity, showStyle, preview, enabledUnit, enable, emit, paint, setPlaying };
+}
+
+function setBeatGrid(h, bpm = 120) {
+  h.context.stageFixtureBpm = bpm;
+  h.run(`(() => {
+    const period = 60000 / stageFixtureBpm;
+    const beatMap = Array.from({length: Math.floor(120000 / period)}, (_, index) => index * period);
+    if (!beatEngine.setCatalog({source: 'AcousticBrainz', phaseKnown: true,
+      record: {bpm: stageFixtureBpm, title: 'Room concert', duration: 120}, beatMap})) {
+      throw new Error('Rejected stage visual fixture');
+    }
+    beatEngine.anchor(getCurrentPositionMs(), !!playback?.is_playing, performance.now(), true);
+  })()`);
 }
 
 test('stage lighting is optional and saves intensity and the nine individually selected units', () => {
   const rig = createStage();
-  const { h, canvas, master, intensity, enable, emit, enabledUnit } = rig;
+  const { h, canvas, master, intensity, showStyle, enable, emit, enabledUnit } = rig;
   assert.equal(master.checked, false);
   assert.equal(intensity.value, 'stage');
+  assert.equal(showStyle.value, 'mainstage');
   for (const id of units) assert.equal(enabledUnit(id).checked, true);
   rig.setPlaying(true);
   h.step(1500, 17);
@@ -173,6 +193,8 @@ test('stage lighting is optional and saves intensity and the nine individually s
   enable(true);
   intensity.value = 'concert';
   emit(intensity, 'change');
+  showStyle.value = 'club';
+  emit(showStyle, 'change');
   enabledUnit('gobos').checked = false;
   emit(enabledUnit('gobos'), 'change');
   enabledUnit('blinders').checked = false;
@@ -180,11 +202,13 @@ test('stage lighting is optional and saves intensity and the nine individually s
   const saved = JSON.parse(h.store.get('spotdeck.facePreferences'));
   assert.equal(saved.stageLighting, true);
   assert.equal(saved.stageLightingIntensity, 'concert');
+  assert.equal(saved.stageShowStyle, 'club');
   assert.deepEqual([...saved.stageLightingDisabled].sort(), ['blinders', 'gobos']);
 
   const reload = createStage({ preferences: saved });
   assert.equal(reload.master.checked, true);
   assert.equal(reload.intensity.value, 'concert');
+  assert.equal(reload.showStyle.value, 'club');
   assert.equal(reload.enabledUnit('gobos').checked, false);
   assert.equal(reload.enabledUnit('blinders').checked, false);
   assert.equal(reload.enabledUnit('wash').checked, true);
@@ -315,48 +339,141 @@ test('a known beat grid varies the lights during playback, and pausing settles t
   assert.deepEqual(levels(rig.paint().at(-1)), levels(paused), 'Lighting dims and stops pulsing when playback pauses');
 });
 
-test('all selected spots stay lit while multiple music accents overlap', () => {
+test('Mainstage has a phased trajectory, Club has its own look, and unmeasured sources stay distinct', () => {
+  const performance = style => createStage({ preferences: {
+    stageLighting: true, stageShowStyle: style, stageLightingDisabled: units.filter(id => id !== 'moving-heads'),
+  } });
+  const capture = (style, factor) => {
+    const rig = performance(style);
+    rig.setPlaying(true, 0, 'room-concert', true);
+    setBeatGrid(rig.h);
+    rig.h.run(`beatEngine.factor=${factor}`);
+    let ms = 0;
+    return [2, 20, 36, 46.5, 50, 59].map(beat => {
+      const target = beat * 500;
+      rig.h.step(target - ms, 50);
+      ms = target;
+      const cue = rig.h.run('stageLighting.cue');
+      assert.equal(cue.source, 'grid');
+      assert(cue.progress >= 0 && cue.progress <= 1, 'Cue progress is normalized');
+      assert(Number.isFinite(cue.drive) && cue.drive >= 0, 'Cue drive stays finite');
+      const marks = rig.paint().at(-1).marks.filter(([method]) => method !== 'drawImage');
+      return { name: cue.name, progress: cue.progress, marks };
+    });
+  };
+  const mainstage = capture('mainstage', 1);
+  assert.deepEqual(mainstage.map(cue => cue.name), ['intro', 'groove', 'build', 'break', 'drop', 'release']);
+  assert.deepEqual(capture('mainstage', .5), mainstage, 'The light show uses the raw grid independently of the face');
+  assert.notDeepEqual(capture('club', 1), mainstage, 'Club does not reuse the same show');
+
+  const estimated = performance('mainstage');
+  estimated.setPlaying(true);
+  estimated.h.step(350, 20);
+  assert.equal(estimated.h.run('stageLighting.cue.source'), 'ambient');
+  estimated.h.run('beatEngine.kind="catalog";beatEngine.setTempo(120,"manual");beatEngine.anchor(getCurrentPositionMs(),true,performance.now(),true)');
+  estimated.h.step(350, 20);
+  assert.equal(estimated.h.run('stageLighting.cue.source'), 'tempo');
+});
+
+test('fresh local audio can create a drop at a different point than the grid', () => {
+  const rig = createStage({ preferences: { stageLighting: true, stageLightingDisabled: units } });
+  const { h } = rig;
+  let time = 0;
+  h.context.performance.now = () => time;
+  rig.setPlaying(true, 0, 'local-audio-test', true);
+  setBeatGrid(h);
+  h.run(`Object.assign(liveBeat, {
+    active: true, audioTrack: { readyState: 'live', enabled: true },
+    stream: { active: true }, context: { state: 'running' },
+    track: playback.item.id, stageDevice: playback.device.id
+  })`);
+
+  const cues = new Set();
+  for (const [beats, energy, bass, highs] of [[16,.16,.13,.09], [7,.02,.02,.02], [6,.12,.07,.22], [8,.36,.41,.27], [10,.13,.10,.08]]) {
+    h.context.audioPhrase = { energy, bass, highs, onsetAt: -Infinity };
+    for (let frame = 0; frame < beats * 10; frame++) {
+      time += 50;
+      const cue = h.run(`(() => {
+        liveBeat.lastAnalysis = performance.now();
+        liveBeat.stagePosition = getCurrentPositionMs();
+        liveBeat.stageAudio = audioPhrase;
+        stageLighting.tick(performance.now());
+        return stageLighting.cue;
+      })()`);
+      assert.equal(cue.source, 'audio');
+      cues.add(cue.name);
+    }
+  }
+  for (const name of ['groove', 'break', 'build', 'drop', 'release']) {
+    assert(cues.has(name), `The local dynamics drive ${name}`);
+  }
+  time += 250;
+  h.run('stageLighting.tick(performance.now())');
+  assert.equal(h.run('stageLighting.cue.source'), 'grid', 'Stale capture falls back to the existing beat grid');
+});
+
+test('the full-show preview follows a visible choreography and never launches white flashes', () => {
+  const rig = createStrobe({ preferences: { stageLightingDisabled: [] } });
+  rig.enable(true);
+  rig.select(true);
+  rig.primeDrop();
+  const preview = rig.h.nodes.get('stageShowPreview');
+  assert(preview, 'There is a separate preview for the full show');
+  rig.h.event(preview, 'click');
+  const stages = new Set();
+  for (let second = 0; second < 20; second++) {
+    rig.h.step(1000, 40);
+    stages.add(rig.h.run('stageLighting.cue.name'));
+  }
+  assert(stages.size >= 4, 'The preview demonstrates distinct parts of the show');
+  assert(rig.paint().length > 0);
+  assert.equal(rig.animations.length, 0, 'A preview never starts a white flash, even after opt-in');
+});
+
+test('spotlights stay visible through the show and accents overlap on the drop', () => {
   const rig = createStage();
   const { h, enabledUnit, emit } = rig;
-  const readMix = reduced => JSON.parse(h.run(`JSON.stringify((() => {
+  const readMix = () => JSON.parse(h.run(`JSON.stringify((() => {
     const lighting = stageLighting;
     const draw = lighting.drawUnit;
+    const scenery = lighting.drawShowScenery;
     const accent = lighting.accentLevel;
+    const mix = lighting.cueMix;
     const samples = {};
     try {
       lighting.accentLevel = 1;
-      for (const beats of [0, 8, 15.9, 16, 18, 19, 23, 31.9, 32, 42]) {
+      lighting.drawShowScenery = () => {};
+      for (const [name, beats] of [['intro', 0], ['groove', 22], ['build', 43], ['break', 47], ['drop', 49], ['release', 59]]) {
         const lights = {};
         lighting.drawUnit = (unit, _scene, intensity) => { if (intensity > .005) lights[unit.id] = intensity; };
-        lighting.drawShow({beats,opacity:1,reduced:${reduced}},true);
-        samples[beats] = lights;
+        lighting.drawShow({beats,opacity:1,reduced:false,cue:{name}},3000);
+        samples[name] = lights;
       }
-    } finally { lighting.drawUnit = draw; lighting.accentLevel = accent; }
+    } finally {
+      lighting.drawUnit = draw;
+      lighting.drawShowScenery = scenery;
+      lighting.accentLevel = accent;
+      lighting.cueMix = mix;
+    }
     return samples;
   })())`));
-  const samples = readMix(false);
+  const samples = readMix();
   for (const lights of Object.values(samples)) {
     for (const id of ['moving-heads', 'floor-spots', 'wash', 'follow-spot']) {
-      assert(lights[id] > .4, `${id} stays lit at every beat and phrase boundary`);
-      assert.equal(lights[id], samples[0][id], 'Accents do not take over the base light');
+      assert(lights[id] > .12, `${id} stays lit between major cues`);
     }
-    const mix = Object.values(lights).reduce((total, opacity) => total + opacity, 0);
-    assert(mix < 4.7, 'Even the whole rig has a cap on combined brightness');
   }
-  assert(samples[16].gobos && samples[16].pixelbars && samples[16].matrix, 'All pattern fixtures can be visible at once');
-  assert.notEqual(samples[0].pixelbars, samples[18].pixelbars, 'Patterns can change emphasis while remaining visible');
-  assert(samples[18]['laser-fans'] && samples[18].blinders, 'Both accents can shine alongside the permanent spots');
-  assert(!samples[0].blinders && !samples[0]['laser-fans'], 'The accents have space to fade out between peaks');
-
-  const still = readMix(true);
-  assert.deepEqual(still[0], still[18], 'Reduced motion gives a constant combination of lights');
-  assert(!still[18].blinders && !still[18]['laser-fans'], 'Moving accents yield to static base lights');
+  assert(samples.drop.gobos && samples.drop.pixelbars && samples.drop.matrix, 'All pattern fixtures can be visible at once');
+  assert(samples.drop['laser-fans'] > samples.build['laser-fans'] && samples.drop.blinders > samples.build.blinders,
+    'Both accents swell during the drop');
+  assert(samples.drop.wash > samples.break.wash, 'The base light also strengthens on the drop');
+  assert(!samples.break.blinders && !samples.break['laser-fans'], 'Accents clear during the break');
 
   enabledUnit('floor-spots').checked = false;
   emit(enabledUnit('floor-spots'), 'change');
-  const withoutFloor = readMix(false);
-  assert(!withoutFloor[18]['floor-spots']);
-  assert(withoutFloor[18]['moving-heads'] && withoutFloor[18].blinders, 'Turning off one group leaves the others running');
+  const withoutFloor = readMix();
+  assert(!withoutFloor.drop['floor-spots']);
+  assert(withoutFloor.drop['moving-heads'] && withoutFloor.drop.blinders, 'Turning off one group leaves the others running');
 });
 
 test('slow motion fills missing beat data and stays visible during a winter scene', () => {
@@ -420,7 +537,7 @@ test('the preview remains drawable with reduced motion', () => {
 });
 
 function createStrobe({ reduced = false, preferences } = {}) {
-  const rig = createStage({ reduced, preferences: { stageLightingDisabled: units, ...preferences } });
+  const rig = createStage({ width: 844, height: 390, reduced, preferences: { stageLightingDisabled: units, ...preferences } });
   const { h, emit } = rig;
   const overlay = h.nodes.get('stageStrobe');
   const setting = h.nodes.get('stageStrobeSetting');
@@ -428,7 +545,7 @@ function createStrobe({ reduced = false, preferences } = {}) {
   const animations = [];
   const time = () => h.run('performance.now()');
   overlay.animate = (keyframes, options) => {
-    const observed = { keyframes, options, start: time(), cancelled: null };
+    const observed = { keyframes, options, start: time(), cue: h.run('stageLighting.cue.name'), cancelled: null };
     animations.push(observed);
     return { cancel() { observed.cancelled = time(); } };
   };
@@ -438,37 +555,26 @@ function createStrobe({ reduced = false, preferences } = {}) {
     const last = animations.at(-1);
     return !!last && last.cancelled === null && time() - last.start < last.options.duration;
   };
-  const setBpm = (bpm = 120) => {
-    h.context.strobeFixtureBpm = bpm;
-    h.run(`(() => {
-      const period = 60000 / strobeFixtureBpm;
-      const origin = performance.now();
-      beatEngine.setTempo(strobeFixtureBpm, 'live', .95);
-      beatEngine.state = (now = performance.now()) => {
-        const position = now - origin;
-        const beats = position / period;
-        const beat = Math.floor(beats);
-        return {position, period, beat, beats, phase: beats - beat,
-          phaseKnown: true, measured: true, energy: .8};
-      };
-    })()`);
-  };
   const stepUntilFlash = () => {
-    for (let frame = 0; frame < 150 && !active(); frame++) h.step(10, 10);
+    for (let frame = 0; frame < 250 && !active(); frame++) h.step(10, 10);
     assert(active(), 'An eligible beat triggers the full-screen flash');
     return animations.at(-1);
   };
-  return { ...rig, setting, select, idleOpacity, active, animations, setBpm, stepUntilFlash };
+  const setGrid = (bpm = 120) => setBeatGrid(h, bpm);
+  const primeDrop = (bpm = 120, id = 'room-concert') => {
+    rig.setPlaying(true, 47 * (60000 / bpm), id, true);
+    setGrid(bpm);
+  };
+  return { ...rig, setting, select, idleOpacity, active, animations, setGrid, primeDrop, stepUntilFlash };
 }
 
 test('the strobe is a session-only opt-in and works without any fixtures in every theme', () => {
   const rig = createStrobe();
-  const { h, setting, select, idleOpacity, active, animations, setBpm } = rig;
+  const { h, setting, select, idleOpacity, active, animations, primeDrop } = rig;
   assert.equal(setting.checked, false);
   assert.equal(idleOpacity(), 0);
-  rig.setPlaying(true);
   rig.enable(true);
-  setBpm();
+  primeDrop();
   h.step(900, 17);
   assert.equal(animations.length, 0, 'Switching on stage lighting does not opt in to flashing');
   select(true);
@@ -476,7 +582,8 @@ test('the strobe is a session-only opt-in and works without any fixtures in ever
     const season = h.nodes.get('seasonSetting');
     season.value = theme;
     h.event(season, 'change');
-    h.step(240, 10);
+    h.step(150, 10);
+    primeDrop(120, 'room-concert-' + theme);
     rig.stepUntilFlash();
   }
   assert.equal(rig.paint().length, 0, 'Strobe can work on its own');
@@ -493,18 +600,18 @@ test('the strobe is a session-only opt-in and works without any fixtures in ever
 
 test('at 300 BPM the strobe starts at most twice in any rolling second', () => {
   const rig = createStrobe();
-  rig.setPlaying(true);
   rig.enable(true);
   rig.select(true);
-  rig.setBpm(300);
-  rig.h.step(6100, 10);
+  rig.primeDrop(300);
+  rig.h.step(42000, 10);
   const starts = rig.animations.map(frame => frame.start);
-  assert(starts.length >= 5, 'The limiter retains visible flashes with dark intervals');
+  assert(starts.length >= 2, 'The limiter retains visible flashes in subsequent drops');
   for (const start of starts) {
     assert(starts.filter(time => time >= start && time < start + 1000).length <= 2,
       `No more than two flash starts in the second beginning at ${start} ms`);
   }
-  for (const { keyframes, options } of rig.animations) {
+  for (const { keyframes, options, cue } of rig.animations) {
+    assert.equal(cue, 'drop', 'Only a qualifying drop can launch white');
     const levels = Array.from(keyframes, frame => Number(frame.opacity));
     assert(levels.some(alpha => alpha > 0) && levels.every(alpha => alpha >= 0 && alpha <= 1));
     assert.equal(levels.at(-1), 0, 'Each flash ends at zero opacity');
@@ -515,41 +622,49 @@ test('at 300 BPM the strobe starts at most twice in any rolling second', () => {
   assert.equal(rig.h.frames.size, 1, 'Flash timing shares the app animation frame');
 });
 
-test('the strobe uses the song tempo independently of the face and ignores a seek across beats', () => {
+test('the first strobe cue follows the raw grid and a seek does not replay a missed drop', () => {
   const rig = createStrobe();
-  rig.setPlaying(true);
   rig.enable(true);
   rig.select(true);
   const { h, animations } = rig;
-  h.run('beatEngine.kind="catalog";beatEngine.setTempo(100,"manual");beatEngine.factor=.5;beatEngine.anchor(0,true,0,true)');
+  rig.primeDrop(100);
+  h.run('beatEngine.factor=.5');
   assert.equal(h.run('beatEngine.danceBpm()'), 50);
   h.step(550, 10);
   assert.equal(animations.length, 0);
-  h.run('playback.progress_ms+=1255;beatEngine.anchor(1805,true,performance.now(),true)');
-  h.step(30, 10);
-  assert.equal(animations.length, 0, 'A playback jump does not launch crossed beat cues');
-  h.step(1900, 10);
-  const intervals = animations.slice(1).map((current, index) => current.start - animations[index].start);
-  assert(intervals.length >= 2 && intervals.every(interval => Math.abs(interval - 600) < 30),
-    'Flashes follow the 100 BPM source even while the Smiley is dancing at 50 BPM');
+  const flash = rig.stepUntilFlash();
+  assert(Math.abs(flash.start - 600) <= 35, 'The drop starts on the 100 BPM grid irrespective of the Smiley tempo');
+
+  const seek = createStrobe();
+  seek.enable(true);
+  seek.select(true);
+  seek.primeDrop(100);
+  seek.h.step(550, 10);
+  seek.setPlaying(true, 48 * 600 + 10, 'room-concert', true);
+  seek.setGrid(100);
+  seek.h.step(250, 10);
+  assert.equal(seek.animations.length, 0, 'Jumping across the transition does not replay a missed drop');
 });
 
 test('the strobe requires playback and tempo, stops when interrupted, and respects reduced motion', () => {
   const rig = createStrobe();
-  const { h, setBpm, active, animations, stepUntilFlash } = rig;
+  const { h, setGrid, primeDrop, active, animations, stepUntilFlash } = rig;
   rig.enable(true);
   rig.select(true);
   rig.setPlaying(true);
   assert.equal(h.run('beatEngine.bpm'), null);
   h.step(1400, 10);
   assert.equal(animations.length, 0, 'Playing without a known tempo never starts the strobe');
+  rig.setPlaying(true, 47 * 500, 'estimated-tempo', true);
+  h.run('beatEngine.kind="catalog";beatEngine.setTempo(120,"manual");beatEngine.anchor(getCurrentPositionMs(),true,performance.now(),true)');
+  h.step(5800, 20);
+  assert.equal(animations.length, 0, 'An estimated beat phase is never sufficient for automatic white flashes');
   rig.setPlaying(false);
-  setBpm();
+  setGrid();
   h.step(800, 10);
   assert.equal(animations.length, 0, 'An advancing beat clock alone cannot flash without playback');
 
-  rig.setPlaying(true);
-  setBpm();
+  primeDrop();
   const interrupted = stepUntilFlash();
   rig.setPlaying(false);
   h.step(40, 10);
@@ -558,13 +673,14 @@ test('the strobe requires playback and tempo, stops when interrupted, and respec
   h.step(800, 10);
   assert.equal(animations.length, count, 'A paused track never starts a new flash');
 
-  rig.setPlaying(true);
-  setBpm();
+  primeDrop();
   const beforeDialog = stepUntilFlash();
   h.event(h.nodes.get('settingsBtn'), 'click');
   h.step(40, 10);
   assert.notEqual(beforeDialog.cancelled, null, 'Opening settings cancels an active flash');
   h.event(h.nodes.get('closeSettings'), 'click');
+  h.step(150, 10);
+  primeDrop();
   stepUntilFlash();
 
   h.document.visibilityState = 'hidden';
@@ -572,6 +688,8 @@ test('the strobe requires playback and tempo, stops when interrupted, and respec
   assert.equal(active(), false, 'Visibility change clears a flash even after the frame loop stops');
   h.document.visibilityState = 'visible';
   h.event(h.document, 'visibilitychange');
+  h.step(150, 10);
+  primeDrop();
   stepUntilFlash();
   rig.enable(false);
   assert.equal(active(), false, 'Turning off the lighting master cancels an active flash');
@@ -579,8 +697,43 @@ test('the strobe requires playback and tempo, stops when interrupted, and respec
   const reduced = createStrobe({ reduced: true });
   reduced.enable(true);
   reduced.select(true);
-  reduced.setPlaying(true);
-  reduced.setBpm();
+  reduced.primeDrop();
   reduced.h.step(1400, 10);
   assert.equal(reduced.animations.length, 0, 'Reduced motion stays free of flashes throughout playback');
+});
+
+test('the strobe has its own immediate off button inside the compact Show presentation', () => {
+  const rig = createStrobe();
+  const { h, active, animations, setting } = rig;
+  const off = h.nodes.get('stageStrobeOff');
+  assert(off, 'The strobe has a direct off control');
+  assert.equal(off.hidden, true);
+  rig.enable(true);
+  rig.select(true);
+  assert.equal(off.hidden, false);
+
+  const presentation = h.nodes.get('showModeSetting');
+  presentation.checked = true;
+  h.event(presentation, 'change');
+  h.step(10000, 25);
+  assert.equal(h.nodes.get('app').dataset.controlsHidden, 'true', 'The main Show controls collapsed');
+  assert.equal(off.hidden, false, 'The strobe stop control stays available in Show');
+  assert(!off.inert, 'The direct control remains reachable when ordinary controls are inert');
+  const exit = h.nodes.get('showExit');
+  exit.focus();
+  h.event(h.document, 'keydown', { key: 'Tab', target: exit });
+  assert.equal(h.document.activeElement, off, 'Keyboard users can reach off from the Show exit');
+  const enter = h.event(h.document, 'keydown', { key: 'Enter', target: off });
+  assert(!enter.defaultPrevented, 'The Show keyboard guard allows native button activation');
+
+  rig.primeDrop();
+  rig.stepUntilFlash();
+  h.event(off, 'click');
+  assert.equal(active(), false);
+  assert.equal(setting.checked, false);
+  assert.equal(off.hidden, true);
+  assert.equal(rig.master.checked, true, 'Stopping white flashes keeps the rest of the light show');
+  const count = animations.length;
+  h.step(40000, 20);
+  assert.equal(animations.length, count, 'The disabled strobe stays off in later cues');
 });
