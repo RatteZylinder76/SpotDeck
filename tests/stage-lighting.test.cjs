@@ -418,3 +418,169 @@ test('the preview remains drawable with reduced motion', () => {
   assert.equal(rig.stage.depth, 0);
   assert.equal(rig.h.frames.size, 1);
 });
+
+function createStrobe({ reduced = false, preferences } = {}) {
+  const rig = createStage({ reduced, preferences: { stageLightingDisabled: units, ...preferences } });
+  const { h, emit } = rig;
+  const overlay = h.nodes.get('stageStrobe');
+  const setting = h.nodes.get('stageStrobeSetting');
+  assert(overlay && setting, 'The strobe has its own overlay and setting');
+  const animations = [];
+  const time = () => h.run('performance.now()');
+  overlay.animate = (keyframes, options) => {
+    const observed = { keyframes, options, start: time(), cancelled: null };
+    animations.push(observed);
+    return { cancel() { observed.cancelled = time(); } };
+  };
+  const select = checked => { setting.checked = checked; emit(setting, 'change'); };
+  const idleOpacity = () => Number(overlay.style.opacity);
+  const active = () => {
+    const last = animations.at(-1);
+    return !!last && last.cancelled === null && time() - last.start < last.options.duration;
+  };
+  const setBpm = (bpm = 120) => {
+    h.context.strobeFixtureBpm = bpm;
+    h.run(`(() => {
+      const period = 60000 / strobeFixtureBpm;
+      const origin = performance.now();
+      beatEngine.setTempo(strobeFixtureBpm, 'live', .95);
+      beatEngine.state = (now = performance.now()) => {
+        const position = now - origin;
+        const beats = position / period;
+        const beat = Math.floor(beats);
+        return {position, period, beat, beats, phase: beats - beat,
+          phaseKnown: true, measured: true, energy: .8};
+      };
+    })()`);
+  };
+  const stepUntilFlash = () => {
+    for (let frame = 0; frame < 150 && !active(); frame++) h.step(10, 10);
+    assert(active(), 'An eligible beat triggers the full-screen flash');
+    return animations.at(-1);
+  };
+  return { ...rig, setting, select, idleOpacity, active, animations, setBpm, stepUntilFlash };
+}
+
+test('the strobe is a session-only opt-in and works without any fixtures in every theme', () => {
+  const rig = createStrobe();
+  const { h, setting, select, idleOpacity, active, animations, setBpm } = rig;
+  assert.equal(setting.checked, false);
+  assert.equal(idleOpacity(), 0);
+  rig.setPlaying(true);
+  rig.enable(true);
+  setBpm();
+  h.step(900, 17);
+  assert.equal(animations.length, 0, 'Switching on stage lighting does not opt in to flashing');
+  select(true);
+  for (const theme of themes) {
+    const season = h.nodes.get('seasonSetting');
+    season.value = theme;
+    h.event(season, 'change');
+    h.step(240, 10);
+    rig.stepUntilFlash();
+  }
+  assert.equal(rig.paint().length, 0, 'Strobe can work on its own');
+  const saved = JSON.parse(h.store.get('spotdeck.facePreferences'));
+  const restored = createStrobe({ preferences: saved });
+  assert.equal(restored.setting.checked, false, 'A new session requires a fresh strobe opt-in');
+  assert.equal(restored.master.checked, true);
+  assert.equal(restored.idleOpacity(), 0, 'Restoring saved settings alone never flashes');
+  select(false);
+  assert.equal(active(), false, 'Disabling only the strobe cancels an active flash');
+  assert.equal(idleOpacity(), 0);
+  assert.equal(rig.master.checked, true);
+});
+
+test('at 300 BPM the strobe starts at most twice in any rolling second', () => {
+  const rig = createStrobe();
+  rig.setPlaying(true);
+  rig.enable(true);
+  rig.select(true);
+  rig.setBpm(300);
+  rig.h.step(6100, 10);
+  const starts = rig.animations.map(frame => frame.start);
+  assert(starts.length >= 5, 'The limiter retains visible flashes with dark intervals');
+  for (const start of starts) {
+    assert(starts.filter(time => time >= start && time < start + 1000).length <= 2,
+      `No more than two flash starts in the second beginning at ${start} ms`);
+  }
+  for (const { keyframes, options } of rig.animations) {
+    const levels = Array.from(keyframes, frame => Number(frame.opacity));
+    assert(levels.some(alpha => alpha > 0) && levels.every(alpha => alpha >= 0 && alpha <= 1));
+    assert.equal(levels.at(-1), 0, 'Each flash ends at zero opacity');
+    assert(options.duration > 0 && options.duration <= 150, 'A flash has a short fixed lifetime');
+    assert.equal(options.fill, 'none', 'A delayed frame cannot leave an opacity value on screen');
+  }
+  assert.equal(rig.idleOpacity(), 0, 'Inline opacity never holds a flash');
+  assert.equal(rig.h.frames.size, 1, 'Flash timing shares the app animation frame');
+});
+
+test('the strobe uses the song tempo independently of the face and ignores a seek across beats', () => {
+  const rig = createStrobe();
+  rig.setPlaying(true);
+  rig.enable(true);
+  rig.select(true);
+  const { h, animations } = rig;
+  h.run('beatEngine.kind="catalog";beatEngine.setTempo(100,"manual");beatEngine.factor=.5;beatEngine.anchor(0,true,0,true)');
+  assert.equal(h.run('beatEngine.danceBpm()'), 50);
+  h.step(550, 10);
+  assert.equal(animations.length, 0);
+  h.run('playback.progress_ms+=1255;beatEngine.anchor(1805,true,performance.now(),true)');
+  h.step(30, 10);
+  assert.equal(animations.length, 0, 'A playback jump does not launch crossed beat cues');
+  h.step(1900, 10);
+  const intervals = animations.slice(1).map((current, index) => current.start - animations[index].start);
+  assert(intervals.length >= 2 && intervals.every(interval => Math.abs(interval - 600) < 30),
+    'Flashes follow the 100 BPM source even while the Smiley is dancing at 50 BPM');
+});
+
+test('the strobe requires playback and tempo, stops when interrupted, and respects reduced motion', () => {
+  const rig = createStrobe();
+  const { h, setBpm, active, animations, stepUntilFlash } = rig;
+  rig.enable(true);
+  rig.select(true);
+  rig.setPlaying(true);
+  assert.equal(h.run('beatEngine.bpm'), null);
+  h.step(1400, 10);
+  assert.equal(animations.length, 0, 'Playing without a known tempo never starts the strobe');
+  rig.setPlaying(false);
+  setBpm();
+  h.step(800, 10);
+  assert.equal(animations.length, 0, 'An advancing beat clock alone cannot flash without playback');
+
+  rig.setPlaying(true);
+  setBpm();
+  const interrupted = stepUntilFlash();
+  rig.setPlaying(false);
+  h.step(40, 10);
+  assert.notEqual(interrupted.cancelled, null, 'Pausing cancels the animation before it expires');
+  const count = animations.length;
+  h.step(800, 10);
+  assert.equal(animations.length, count, 'A paused track never starts a new flash');
+
+  rig.setPlaying(true);
+  setBpm();
+  const beforeDialog = stepUntilFlash();
+  h.event(h.nodes.get('settingsBtn'), 'click');
+  h.step(40, 10);
+  assert.notEqual(beforeDialog.cancelled, null, 'Opening settings cancels an active flash');
+  h.event(h.nodes.get('closeSettings'), 'click');
+  stepUntilFlash();
+
+  h.document.visibilityState = 'hidden';
+  h.event(h.document, 'visibilitychange');
+  assert.equal(active(), false, 'Visibility change clears a flash even after the frame loop stops');
+  h.document.visibilityState = 'visible';
+  h.event(h.document, 'visibilitychange');
+  stepUntilFlash();
+  rig.enable(false);
+  assert.equal(active(), false, 'Turning off the lighting master cancels an active flash');
+
+  const reduced = createStrobe({ reduced: true });
+  reduced.enable(true);
+  reduced.select(true);
+  reduced.setPlaying(true);
+  reduced.setBpm();
+  reduced.h.step(1400, 10);
+  assert.equal(reduced.animations.length, 0, 'Reduced motion stays free of flashes throughout playback');
+});
