@@ -2168,7 +2168,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.03.11","releasedAt":"2026-12-03","sourceId":"f899bac2c307ad8fe89ade49dde1127e3453b48f0ae68d54f0fd7e743cbadabf"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.03.11","releasedAt":"2026-12-03","sourceId":"46edda4dd365899d12c8e7bb0b1b5df0017e06ec53c503add701b024b909acdb"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -8670,7 +8670,7 @@ THE SOFTWARE.
       const geometryChanged=!this.bounds||this.width!==window.innerWidth||this.height!==window.innerHeight||
         this.dpr!==(window.devicePixelRatio||1)||this.tv!==(effectivePerformance()==="tv");
       if(geometryChanged)this.measure();
-      else if(this.compact&&!preview&&this.enabledUnits.length>4&&this.lastFrame!==null&&now-this.lastFrame<31)return;
+      else if(this.compact&&!preview?.unit&&this.enabledUnits.length>4&&this.lastFrame!==null&&now-this.lastFrame<31)return;
       this.canvas.hidden=false;
       const ctx=this.ctx;
       ctx.clearRect(0,0,this.width,this.height);
