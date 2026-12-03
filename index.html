@@ -1090,14 +1090,15 @@
   <canvas id="eveningBackdrop" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="eveningRain" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="workshopBackdrop" aria-hidden="true" hidden width="1" height="1"></canvas>
-  <canvas id="workshopStory" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="festiveAmbient" aria-hidden="true" hidden></canvas>
-  <canvas id="viceAmbient" aria-hidden="true" hidden></canvas><canvas id="viceStory" aria-hidden="true" hidden></canvas>
+  <canvas id="viceAmbient" aria-hidden="true" hidden></canvas>
   <div id="sceneSafeArea" aria-hidden="true"></div>
   <div class="halloween-ambient" aria-hidden="true"><span class="ambient-moon"></span><span class="ambient-pumpkin">🎃</span></div>
   <canvas id="stageLightingCanvas" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="winterSnow" aria-hidden="true" hidden></canvas>
   <canvas id="festiveStory" aria-hidden="true" hidden></canvas>
+  <canvas id="workshopStory" aria-hidden="true" hidden width="1" height="1"></canvas>
+  <canvas id="viceStory" aria-hidden="true" hidden></canvas>
   <button class="glass glass-clear" id="showExit" aria-label="Show-Modus beenden und Bedienung anzeigen" hidden>×</button>
   <button class="glass glass-clear" id="partyExit" aria-label="Party-Modus beenden" hidden>Party-Modus beenden</button>
 
@@ -1345,7 +1346,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.8" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.9" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1470,7 +1471,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.03.8</strong>
+        <strong id="appVersion">Version 2026.12.03.9</strong>
         <span id="appReleaseDate">Stand: 03.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2154,7 +2155,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.03.8","releasedAt":"2026-12-03","sourceId":"88cb0e38278490630c20d0897491cdcef4ba3b511272fcf8833df0759d1f23be"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.03.9","releasedAt":"2026-12-03","sourceId":"22b15b9811cf55cb56938be617b682dcc24a8065745b084dcdc1218139f806e4"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -2209,7 +2210,7 @@ THE SOFTWARE.
     {id:"matrix",label:"LED-Matrix",method:"drawMatrix",role:"texture",weight:.53,offset:5},
     {id:"blinders",label:"Publikumsblinder",method:"drawBlinders",role:"accent",weight:.54,offset:20}
   ];
-  const stageLightLevels={subtle:.48,stage:.76,concert:1};
+  const stageLightLevels={subtle:.44,stage:.86,concert:1};
   const stageLightCueBeats=16;
   const facePreferences=readFacePreferences();
   let frameLast=0, progressLast=0;
@@ -8152,8 +8153,8 @@ THE SOFTWARE.
   });
   const stageLightPalettes={
     off:{primary:"#59d9f4",secondary:"#9177ff",accent:"#86edbf",warm:"#ffd497"},
-    winter:{primary:"#8edcff",secondary:"#c3a7f1",accent:"#f0e2d0",warm:"#ffce82"},
-    winterMagic:{primary:"#b392ff",secondary:"#79d3ef",accent:"#af89ee",warm:"#ffd79b"},
+    winter:{primary:"#45c7ff",secondary:"#a884fd",accent:"#83e9e3",warm:"#ffcc81"},
+    winterMagic:{primary:"#a57dff",secondary:"#46cff5",accent:"#db9bff",warm:"#ffd79b"},
     halloween:{primary:"#e08447",secondary:"#a982f1",accent:"#77d7aa",warm:"#ffbb6d"},
     evening:{primary:"#dfa472",secondary:"#969bd6",accent:"#cba3a5",warm:"#ffd0a3"},
     workshop:{primary:"#6bd7f5",secondary:"#6fa5fa",accent:"#f6b97e",warm:"#ffca8c"},
@@ -8286,20 +8287,24 @@ THE SOFTWARE.
 
     cutOutForeground(face){
       const ctx=this.ctx;
-      if(!ctx.createRadialGradient)return;
       if(!this.foregroundMask){
-        const mask=ctx.createRadialGradient(0,0,0,0,0,1);
-        mask.addColorStop(0,"#000000ee");
-        mask.addColorStop(.38,"#000000d6");
-        mask.addColorStop(.67,"#0000008c");
-        mask.addColorStop(.86,"#00000027");
-        mask.addColorStop(1,"#00000000");
+        const mask=document.createElement("canvas");
+        mask.width=mask.height=96;
+        const brush=mask.getContext("2d");
+        if(!brush?.createRadialGradient)return;
+        const feather=brush.createRadialGradient(48,48,0,48,48,48);
+        feather.addColorStop(0,"#000000ee");
+        feather.addColorStop(.38,"#000000d6");
+        feather.addColorStop(.67,"#0000008c");
+        feather.addColorStop(.86,"#00000027");
+        feather.addColorStop(1,"#00000000");
+        brush.fillStyle=feather;
+        brush.fillRect(0,0,96,96);
         this.foregroundMask=mask;
       }
       ctx.save();
       ctx.globalCompositeOperation="destination-out";
       ctx.globalAlpha=1;
-      ctx.fillStyle=this.foregroundMask;
       const padding=this.compact?15:24;
       for(const rect of this.fixedMasks){
         this.fadeForegroundLight(rect,padding,.72);
@@ -8316,13 +8321,8 @@ THE SOFTWARE.
 
     fadeForegroundLight(rect,padding,spread,maxDepth=Infinity){
       const ctx=this.ctx;
-      ctx.save();
-      ctx.translate(rect.left+rect.width/2,rect.top+rect.height/2);
-      ctx.scale(rect.width*spread+padding,Math.min(rect.height*spread+padding,maxDepth));
-      ctx.beginPath();
-      ctx.ellipse(0,0,1,1,0,0,Math.PI*2);
-      ctx.fill();
-      ctx.restore();
+      const rx=rect.width*spread+padding,ry=Math.min(rect.height*spread+padding,maxDepth);
+      ctx.drawImage(this.foregroundMask,rect.left+rect.width/2-rx,rect.top+rect.height/2-ry,rx*2,ry*2);
     }
 
     drawUnit(unit,scene,opacity){
@@ -8353,7 +8353,7 @@ THE SOFTWARE.
         let level=1;
         if(unit.role==="texture"){
           const phase=(beats+unit.offset)/span*Math.PI*2;
-          level=reduced ? .55 : .72-.28*Math.cos(phase);
+          level=reduced ? .60 : .79-.20*Math.cos(phase);
         }
         this.drawUnit(unit,scene,strength*this.steadyMix*unit.weight*level);
       }
@@ -8407,10 +8407,11 @@ THE SOFTWARE.
       const phase=preview?beats%1:clock.phase;
       const beatGlow=Math.max(this.smooth(1-phase/.78),this.smooth((phase-.86)/.14));
       const pulse=playing&&!reduced&&(preview||synced) ? .26+beatGlow*(precise ? .74 : .39) : .26;
-      const targetLevel=preview||playing&&synced ? 1 : playing ? .62 : .35;
-      this.level=reduced?targetLevel:this.level+(targetLevel-this.level)*(1-Math.exp(-elapsed/240));
+      const targetLevel=preview||playing&&synced ? 1 : playing ? .85 : .35;
+      const nextLevel=targetLevel+(this.level-targetLevel)*Math.exp(-elapsed/240);
+      this.level=reduced||Math.abs(nextLevel-targetLevel)<.001?targetLevel:nextLevel;
       this.accentLevel=reduced ? 0 : this.accentLevel+(Number(playing)-this.accentLevel)*(1-Math.exp(-elapsed/320));
-      const sceneTarget=effects.active||now<vibeEggUntil ? .55 : 1;
+      const sceneTarget=effects.active||now<vibeEggUntil ? .74 : 1;
       this.sceneLevel=reduced?1:this.sceneLevel+(sceneTarget-this.sceneLevel)*(1-Math.exp(-elapsed/680));
       this.lastFrame=now;
       const intensity=stageLightLevels[facePreferences.stageLightingIntensity];
@@ -8434,31 +8435,28 @@ THE SOFTWARE.
     }
 
 
-    drawLightCone(ctx, x, y, targetX, targetY, aperture, spread, color, strength, lowPower) {
+    drawLightCone(ctx, x, y, targetX, targetY, aperture, spread, color, strength, lowPower, diffuse = false) {
       const length = Math.hypot(targetX - x, targetY - y);
+      if (length < 1) return;
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(Math.atan2(x - targetX, targetY - y));
-      const paint = ctx.createLinearGradient(0, 0, 0, Math.max(1, length));
-      paint.addColorStop(0, this.tint(color, .76 * strength));
-      paint.addColorStop(.24, this.tint(color, .42 * strength));
-      paint.addColorStop(.73, this.tint(color, .14 * strength));
+      const paint = ctx.createLinearGradient(0, 0, 0, length);
+      paint.addColorStop(0, this.tint(color, .95 * strength));
+      paint.addColorStop(.26, this.tint(color, .70 * strength));
+      paint.addColorStop(.62, this.tint(color, .43 * strength));
+      paint.addColorStop(.84, this.tint(color, .16 * strength));
       paint.addColorStop(1, this.tint(color, 0));
       ctx.fillStyle = paint;
-      ctx.beginPath();
-      ctx.moveTo(-aperture, 0);
-      ctx.lineTo(-spread, length);
-      ctx.lineTo(spread, length);
-      ctx.lineTo(aperture, 0);
-      ctx.closePath();
-      ctx.fill();
-      if (!lowPower) {
-        ctx.fillStyle = paint;
+      const opacity = ctx.globalAlpha;
+      const layers = lowPower || diffuse ? [[1.27, .33], [.68, .64]] : [[1.27, .30], [.81, .47], [.37, .39]];
+      for (const [width, level] of layers) {
+        ctx.globalAlpha = opacity * level;
         ctx.beginPath();
-        ctx.moveTo(-aperture * .55, 0);
-        ctx.lineTo(-spread * .35, length);
-        ctx.lineTo(spread * .35, length);
-        ctx.lineTo(aperture * .55, 0);
+        ctx.moveTo(-aperture * width, 0);
+        ctx.lineTo(-spread * width, length);
+        ctx.lineTo(spread * width, length);
+        ctx.lineTo(aperture * width, 0);
         ctx.closePath();
         ctx.fill();
       }
@@ -8468,27 +8466,32 @@ THE SOFTWARE.
     drawMovingHeads(ctx, scene) {
       const { viewport, face, palette, compact, lowPower, reduced, beats, pulse } = scene;
       const { left, top, width, height } = viewport;
-      const size = Math.min(compact ? 9 : 15, width * .037, height * .057);
-      const pivotY = top + Math.min(height * .079, 35);
+      const fixtureSize = Math.min(compact ? 12 : 17, width * .035, height * .056);
+      const ceiling = top + Math.min(height * .092, 42);
       const targetY = face
-        ? Math.max(top + height * .20, Math.min(top + height * .68, face.top - size * 1.8))
-        : top + height * (compact ? .37 : .49);
+        ? clamp(face.top + face.height * .18, top + height * .42, top + height * .62)
+        : top + height * .54;
       const sweep = reduced ? .54 : .5 - .5 * Math.cos(beats * Math.PI / 8);
       const arc = reduced ? 0 : Math.sin(beats * Math.PI / 8);
       for (const direction of [1, -1]) {
         const color = direction > 0 ? palette.primary : palette.secondary;
-        const x = left + width * (direction > 0 ? .095 : .905);
+        const anchor=this.fixturePosition("moving-head-"+direction,left+width*(direction>0 ? .095 : .905),
+          ceiling,fixtureSize*1.1,fixtureSize*1.5);
+        if(anchor.scale<.35)continue;
+        const {x,y:pivotY}=anchor,size=fixtureSize*anchor.scale;
         const aimX = left + width * (.5 + direction * (-.29 + sweep * .43) + arc * .042);
         const aimY = targetY + direction * height * arc * .035;
-        this.drawLightCone(ctx, x, pivotY, aimX, aimY, size * .29,
-          Math.min(width * .11, height * .18) * (1 - sweep * .18), color, .50 + .22 * pulse, lowPower);
+        this.drawLightCone(ctx, x, pivotY, aimX, aimY, size * .42,
+          Math.min(width * .13, height * .19) * (1 - sweep * .14), color, .79 + .17 * pulse, lowPower);
 
         // Ceiling mount and yoke sit on the side opposite the beam.
         ctx.save();
         ctx.translate(x, pivotY);
-        ctx.fillStyle = '#09111c';
-        ctx.fillRect(-size * .72, -size * 1.53, size * 1.44, size * .3);
-        ctx.strokeStyle = '#515e6b';
+        ctx.fillStyle = '#101b2a';
+        ctx.fillRect(-size * .77, -size * 1.46, size * 1.54, size * .35);
+        ctx.fillStyle = '#758ba3';
+        ctx.fillRect(-size * .61, -size * 1.18, size * 1.22, size * .08);
+        ctx.strokeStyle = '#70859c';
         ctx.lineWidth = Math.max(.9, size * .12);
         ctx.beginPath();
         ctx.moveTo(-size * .58, -size * 1.22);
@@ -8498,52 +8501,57 @@ THE SOFTWARE.
         ctx.lineTo(size * .58, -size * 1.22);
         ctx.stroke();
         ctx.rotate(Math.atan2(x - aimX, aimY - pivotY));
-        ctx.fillStyle = '#172535';
-        ctx.strokeStyle = '#6f7a87';
+        const casePaint = ctx.createLinearGradient(-size * .49, 0, size * .49, 0);
+        casePaint.addColorStop(0, '#14243a');
+        casePaint.addColorStop(.38, '#43566c');
+        casePaint.addColorStop(1, '#101e32');
+        ctx.fillStyle = casePaint;
+        ctx.strokeStyle = '#849ab2';
         ctx.lineWidth = Math.max(.7, size * .075);
-        ctx.fillRect(-size * .44, -size * .86, size * .88, size * .9);
-        ctx.strokeRect(-size * .44, -size * .86, size * .88, size * .9);
+        ctx.fillRect(-size * .48, -size * .91, size * .96, size * .88);
+        ctx.strokeRect(-size * .48, -size * .91, size * .96, size * .88);
         ctx.fillStyle = color;
-        ctx.fillRect(-size * .32, -size * .02, size * .64, Math.max(1, size * .15));
-        ctx.fillStyle = this.tint('#ffffff', .60 + .25 * pulse);
-        ctx.fillRect(-size * .22, -size * .02, size * .44, Math.max(.6, size * .07));
+        ctx.beginPath();
+        ctx.ellipse(0, .03 * size, .49 * size, .21 * size, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = this.tint('#ffffff', .65 + .22 * pulse);
+        ctx.beginPath();
+        ctx.ellipse(0, .04 * size, .31 * size, .09 * size, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
     }
 
     drawWash(ctx, scene) {
-      const { viewport, palette, pulse, beats, compact, reduced } = scene;
+      const { viewport, palette, pulse, beats, compact, lowPower, reduced } = scene;
       const { left, top, right, width, height } = viewport;
-      const box = Math.min(compact ? 8 : 13, width * .035, height * .075);
-      const y = top + height * (compact ? .25 : .33);
+      const box = Math.min(compact ? 10 : 15, width * .037, height * .065);
+      const y = top + height * (compact ? .23 : .34);
       const drift = reduced ? .5 : .5 - .5 * Math.cos(beats * Math.PI / 16);
       for (const direction of [1, -1]) {
-        const x = direction > 0 ? left + box * 1.2 : right - box * 1.2;
+        const x = direction > 0 ? left + box * 1.36 : right - box * 1.36;
         const color = direction > 0 ? palette.primary : palette.secondary;
         const crossColor = direction > 0 ? palette.secondary : palette.primary;
-        const strength = (.22 + .11 * pulse) * (direction > 0 ? 1 - drift * .28 : .72 + drift * .28);
-        ctx.save();
-        ctx.translate(x + direction * width * .04, y + height * .09);
-        ctx.scale(Math.max(1, width * .59), Math.max(1, height * .66));
-        const wash = ctx.createRadialGradient?.(0, 0, 0, 0, 0, 1)
-          || ctx.createLinearGradient(0, 0, direction, 0);
-        wash.addColorStop(0, this.tint(color, strength));
-        wash.addColorStop(.53, this.tint(crossColor, strength * .43));
-        wash.addColorStop(1, this.tint(crossColor, 0));
-        ctx.fillStyle = wash;
-        ctx.fillRect(-1, -1, 2, 2);
-        ctx.restore();
+        const strength = (.63 + .16 * pulse) * (direction > 0 ? 1 - drift * .21 : .79 + drift * .21);
+        const aimX = x + direction * width * (.52 + .08 * drift);
+        const aimY = y + height * (.20 + .095 * (1 - drift));
+        this.drawLightCone(ctx, x, y, aimX, aimY, box * .85, Math.min(width * .38, height * .34),
+          color, strength, lowPower, true);
 
         ctx.save();
-        ctx.fillStyle = '#101a25';
-        ctx.strokeStyle = this.tint(color, .53);
-        ctx.lineWidth = .85;
-        ctx.fillRect(x - box * .60, y - box, box * 1.2, box * 2);
-        ctx.strokeRect(x - box * .60, y - box, box * 1.2, box * 2);
-        for (let row = 0; row < 3; row++) {
-          ctx.fillStyle = this.tint(color, .65 + .22 * pulse);
-          ctx.fillRect(x - box * .31, y + (row - 1.3) * box * .48, box * .62, box * .22);
+        ctx.translate(x, y);
+        ctx.rotate(Math.atan2(x - aimX, aimY - y) + direction * Math.PI * .5);
+        ctx.fillStyle = '#102033';
+        ctx.strokeStyle = '#647b93';
+        ctx.lineWidth = Math.max(.8, box * .085);
+        ctx.fillRect(-box * .71, -box, box * 1.42, box * 2);
+        ctx.strokeRect(-box * .71, -box, box * 1.42, box * 2);
+        for (let row = 0; row < 3; row++) for (let col = 0; col < 2; col++) {
+          ctx.fillStyle = this.tint(col === 0 ? color : crossColor, .73 + .20 * pulse);
+          ctx.fillRect((col - .9) * box * .57, (row - 1.25) * box * .50, box * .42, box * .31);
         }
+        ctx.fillStyle = this.tint(color, .76);
+        ctx.fillRect(direction * box * .69 - box * .08, -box * .78, box * .16, box * 1.56);
         ctx.restore();
       }
     }
@@ -8556,31 +8564,47 @@ THE SOFTWARE.
       const y = top + Math.min(height * .025, 13);
       const count = compact ? 12 : lowPower ? 18 : 24;
       const pitch = span / count;
-      const lensWidth = pitch * .59;
-      const lensHeight = Math.min(compact ? 4 : 7, height * .022);
+      const lensWidth = pitch * .66;
+      const lensHeight = Math.min(compact ? 5 : 8, height * .024);
       const cycle = reduced ? 4 : beats % 16;
       const head = (1 - Math.abs(1 - cycle / 8)) * (count - 1);
       ctx.save();
-      ctx.fillStyle = '#101925';
-      ctx.fillRect(x, y, span, lensHeight * 2.45);
-      ctx.fillStyle = this.tint(palette.accent, .36);
-      ctx.fillRect(x, y, span, Math.max(.55, lensHeight * .11));
+      const opacity = ctx.globalAlpha;
+      const lensY = y + lensHeight * .62;
+      const spillY = lensY + lensHeight;
+      const reach = Math.min(compact ? 36 : 76, height * .112);
+      const colors = [palette.primary, palette.secondary];
+      const spill = colors.map(color => {
+        const paint = ctx.createLinearGradient(0, spillY, 0, spillY + reach);
+        paint.addColorStop(0, this.tint(color, .48));
+        paint.addColorStop(.36, this.tint(color, .18));
+        paint.addColorStop(1, this.tint(color, 0));
+        return paint;
+      });
+      ctx.fillStyle = this.tint('#101925', .94);
+      ctx.fillRect(x, y, span, lensHeight * 2.12);
+      ctx.fillStyle = this.tint(palette.accent, .52);
+      ctx.fillRect(x, y, span, Math.max(.7, lensHeight * .14));
       for (let cell = 0; cell < count; cell++) {
         const cellX = x + cell * pitch + (pitch - lensWidth) / 2;
         const distance = (cell - head) / (compact ? 1.25 : 2);
         const reflected = (cell - (count - 1 - head)) / (compact ? 1.9 : 2.8);
         const wave = Math.max(Math.exp(-distance * distance), Math.exp(-reflected * reflected) * .44);
-        const color = cell < count / 2 ? palette.primary : palette.secondary;
-        if (wave > .18 && !lowPower) {
-          ctx.fillStyle = this.tint(color, wave * (.20 + .19 * pulse));
-          ctx.fillRect(cellX - pitch * .15, y - lensHeight * .35, lensWidth + pitch * .3, lensHeight * 2.8);
-        }
-        ctx.fillStyle = this.tint(color, .25 + wave * (.54 + .19 * pulse));
-        ctx.fillRect(cellX, y + lensHeight * .69, lensWidth, lensHeight);
-        if (wave > .45) {
-          ctx.fillStyle = this.tint('#ffffff', wave * .6);
-          ctx.fillRect(cellX, y + lensHeight * .69, lensWidth, Math.max(.5, lensHeight * .18));
-        }
+        const channel = Number(cell >= count / 2);
+        ctx.globalAlpha = opacity * (.23 + wave * (.51 + .19 * pulse));
+        ctx.fillStyle = spill[channel];
+        ctx.beginPath();
+        ctx.moveTo(cellX, spillY);
+        ctx.lineTo(cellX - pitch * .19, spillY + reach);
+        ctx.lineTo(cellX + lensWidth + pitch * .19, spillY + reach);
+        ctx.lineTo(cellX + lensWidth, spillY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = opacity;
+        ctx.fillStyle = this.tint(colors[channel], .49 + wave * (.36 + .15 * pulse));
+        ctx.fillRect(cellX, lensY, lensWidth, lensHeight);
+        ctx.fillStyle = this.tint('#ffffff', .24 + wave * .56);
+        ctx.fillRect(cellX + lensWidth * .12, lensY + lensHeight * .18, lensWidth * .76, Math.max(.65, lensHeight * .28));
       }
       ctx.restore();
     }
@@ -8588,30 +8612,49 @@ THE SOFTWARE.
     drawFloorSpots(ctx, scene) {
       const { viewport, palette, beats, pulse, compact, lowPower, reduced } = scene;
       const { left, top, bottom, width, height } = viewport;
-      const size = Math.min(compact ? 9 : 15, width * .039, height * .053);
+      const size = Math.min(compact ? 12 : 17, width * .039, height * .053);
       const alternating = reduced ? .5 : .5 + .5 * Math.cos(beats * Math.PI / 3);
-      const y = bottom - Math.max(4, size * 1.31);
+      const y = bottom - Math.max(4, size * 1.48);
       for (const direction of [1, -1]) {
-        const color = direction > 0 ? palette.accent : palette.secondary;
+        const color = direction > 0 ? palette.warm : palette.secondary;
         const level = direction > 0 ? alternating : 1 - alternating;
         const x = left + width * (direction > 0 ? .065 : .935);
-        const targetX = x + direction * width * ((compact ? .053 : .12) + .022 * level);
-        const targetY = top + height * ((compact ? .45 : .31) - .07 * level);
-        this.drawLightCone(ctx, x, y - size * .24, targetX, targetY, size * .37,
-          Math.min(width * .085, height * .13), color, .32 + .35 * level * (.55 + .45 * pulse), lowPower);
+        const targetX = x + direction * width * ((compact ? .092 : .13) + .052 * level);
+        const targetY = top + height * (.32 - .11 * level);
+        const lensY = y - size * .30;
+        this.drawLightCone(ctx, x, lensY, targetX, targetY, size * .43,
+          Math.min(width * .107, height * .17), color, .63 + .27 * level * (.61 + .39 * pulse), lowPower);
 
         ctx.save();
-        ctx.fillStyle = this.tint(color, .18 + .16 * level);
+        ctx.fillStyle = this.tint(color, .32 + .18 * level);
         ctx.beginPath();
-        ctx.ellipse(x, y + size * .72, size * 1.4, size * .29, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y + size * .88, size * 1.42, size * .22, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = '#162233';
-        ctx.strokeStyle = '#617282';
-        ctx.lineWidth = Math.max(.7, size * .09);
-        ctx.fillRect(x - size * .61, y - size * .35, size * 1.22, size * .95);
-        ctx.strokeRect(x - size * .61, y - size * .35, size * 1.22, size * .95);
-        ctx.fillStyle = this.tint(color, .63 + .28 * level);
-        ctx.fillRect(x - size * .43, y - size * .34, size * .86, size * .22);
+        ctx.fillStyle = '#112237';
+        ctx.fillRect(x - size * .79, y + size * .50, size * 1.58, size * .28);
+        ctx.fillStyle = '#7890a9';
+        ctx.fillRect(x - size * .73, y + size * .46, size * 1.46, size * .08);
+        ctx.translate(x, lensY);
+        ctx.rotate(Math.atan2(targetX - x, lensY - targetY));
+        ctx.fillStyle = '#1f3249';
+        ctx.strokeStyle = '#7790a7';
+        ctx.lineWidth = Math.max(.75, size * .095);
+        ctx.beginPath();
+        ctx.moveTo(-size * .56, 0);
+        ctx.lineTo(-size * .42, size * .84);
+        ctx.lineTo(size * .42, size * .84);
+        ctx.lineTo(size * .56, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.ellipse(0, -size * .03, size * .53, size * .24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = this.tint('#ffffff', .66 + .21 * level);
+        ctx.beginPath();
+        ctx.ellipse(0, -size * .065, size * .32, size * .095, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
     }
@@ -8624,7 +8667,14 @@ THE SOFTWARE.
       const swell = 1 + .055 * pulse;
       const radiusX = (face.width * .71 + Math.min(20, viewport.width * .05)) * swell;
       const radiusY = (face.height * .69 + Math.min(18, viewport.height * .073)) * swell;
-      const color = compact ? palette.accent : palette.warm;
+      const color = palette.warm;
+      const {left, top, width, height} = viewport;
+      const size = Math.min(compact ? 9 : 15, width * .037, height * .057);
+      const source = this.fixturePosition('follow-spot-source',
+        left + width * (x < left + width * .5 ? .66 : .55), top + height * .14, size * 1.2, size * 1.2);
+      const targetY = y + radiusY * .48;
+      this.drawLightCone(ctx, source.x, source.y, x, targetY, size * .44, radiusX * .70,
+        color, .62 + .14 * pulse, lowPower);
       ctx.save();
       ctx.translate(x, y);
       ctx.scale(Math.max(1, radiusX), Math.max(1, radiusY));
@@ -8634,9 +8684,9 @@ THE SOFTWARE.
       const spot = ctx.createRadialGradient?.(0, 0, 0, 0, 0, 1);
       if (spot) {
         spot.addColorStop(0, this.tint(color, 0));
-        spot.addColorStop(.48, this.tint(color, .07));
-        spot.addColorStop(.69, this.tint(color, .31 + .10 * pulse));
-        spot.addColorStop(.82, this.tint(palette.accent, .17 + .06 * pulse));
+        spot.addColorStop(.48, this.tint(color, .11));
+        spot.addColorStop(.69, this.tint(color, .42 + .12 * pulse));
+        spot.addColorStop(.82, this.tint(palette.accent, .24 + .07 * pulse));
         spot.addColorStop(1, this.tint(palette.accent, 0));
         ctx.fillStyle = spot;
         ctx.fillRect(-1, -1, 2, 2);
@@ -8646,13 +8696,29 @@ THE SOFTWARE.
         ctx.arc(0, 0, .87, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (!lowPower) {
-        ctx.strokeStyle = this.tint(color, .20 + .06 * pulse);
-        ctx.lineWidth = 1.25 / Math.max(1, radiusY);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, .78, .78, 0, Math.PI * .07, Math.PI * .94);
-        ctx.stroke();
-      }
+      ctx.strokeStyle = this.tint(color, .29 + .06 * pulse);
+      ctx.lineWidth = 1.35 / Math.max(1, radiusY);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, .78, .78, 0, Math.PI * .07, Math.PI * .94);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(source.x, source.y);
+      ctx.rotate(Math.atan2(source.x - x, targetY - source.y));
+      ctx.fillStyle = '#15263a';
+      ctx.strokeStyle = '#7d91a7';
+      ctx.lineWidth = Math.max(.8, size * .07);
+      ctx.fillRect(-size * .50, -size * 1.18, size, size * 1.22);
+      ctx.strokeRect(-size * .50, -size * 1.18, size, size * 1.22);
+      ctx.fillStyle = palette.warm;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, size * .51, size * .22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = this.tint('#ffffff', .67 + .18 * pulse);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, size * .30, size * .10, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
@@ -8673,35 +8739,43 @@ THE SOFTWARE.
         const targetY = position.y;
         const x = left + width * lampX;
         const light = ctx.createLinearGradient(x, lampY, targetX, targetY);
-        light.addColorStop(0, this.tint(color, .26));
+        light.addColorStop(0, this.tint(color, .42 + .10 * pulse));
+        light.addColorStop(.55, this.tint(color, .12));
         light.addColorStop(1, this.tint(color, 0));
         ctx.fillStyle = light;
         ctx.beginPath();
-        ctx.moveTo(x, lampY);
+        ctx.moveTo(x - 2, lampY);
         ctx.lineTo(targetX - radius, targetY + radius * .22);
         ctx.lineTo(targetX + radius, targetY + radius * .22);
+        ctx.lineTo(x + 2, lampY);
         ctx.closePath();
         ctx.fill();
 
-        if (!lowPower && ctx.createRadialGradient) {
-          const halo = ctx.createRadialGradient(targetX, targetY, 0, targetX, targetY, radius * 1.15);
-          halo.addColorStop(0, this.tint(color, .065));
-          halo.addColorStop(.79, this.tint(color, .12 + .04 * pulse));
+        if (ctx.createRadialGradient) {
+          const halo = ctx.createRadialGradient(targetX, targetY, 0, targetX, targetY, radius * 1.18);
+          halo.addColorStop(0, this.tint(color, .12));
+          halo.addColorStop(.73, this.tint(color, .19 + .06 * pulse));
           halo.addColorStop(1, this.tint(color, 0));
           ctx.fillStyle = halo;
-          ctx.fillRect(targetX - radius * 1.15, targetY - radius * 1.15, radius * 2.3, radius * 2.3);
+          ctx.fillRect(targetX - radius * 1.18, targetY - radius * 1.18, radius * 2.36, radius * 2.36);
         }
 
         ctx.save();
         ctx.translate(targetX, targetY);
         ctx.rotate(angle * (index ? -1 : 1));
-        ctx.strokeStyle = this.tint(color, .56 + .22 * pulse);
-        ctx.lineWidth = Math.max(1.05, radius * .025);
+        ctx.strokeStyle = this.tint(color, .58 + .17 * pulse);
+        ctx.lineWidth = Math.max(2.4, radius * .065);
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         this.traceGoboPattern(ctx, radius, season, index, lowPower);
+        ctx.strokeStyle = this.tint('#fffaf2', .67 + .20 * pulse);
+        ctx.lineWidth = Math.max(1.15, radius * .026);
+        ctx.stroke();
         ctx.restore();
-        this.drawPatternProjector(ctx, x, lampY, Math.max(3, Math.min(7, radius * .1)), color);
+        const lens = Math.max(4, Math.min(8, radius * .13));
+        this.drawPatternProjector(ctx, x, lampY, lens, color);
+        ctx.fillStyle = this.tint('#ffffff', .78);
+        ctx.fillRect(x - lens * .42, lampY - lens * .12, lens * .84, Math.max(.8, lens * .15));
       }
     }
 
@@ -8788,7 +8862,8 @@ THE SOFTWARE.
         const first = center - width * spread;
         const last = center + width * spread;
         const wash = ctx.createLinearGradient(source, originY, center, landingY);
-        wash.addColorStop(0, this.tint(color, .17));
+        wash.addColorStop(0, this.tint(color, .28));
+        wash.addColorStop(.55, this.tint(color, .11));
         wash.addColorStop(1, this.tint(color, 0));
         ctx.fillStyle = wash;
         ctx.beginPath();
@@ -8799,18 +8874,29 @@ THE SOFTWARE.
         ctx.fill();
 
         const laser = ctx.createLinearGradient(source, originY, center, landingY);
-        laser.addColorStop(0, this.tint(color, .92));
-        laser.addColorStop(.5, this.tint(color, .63));
+        laser.addColorStop(0, this.tint(color, .88));
+        laser.addColorStop(.55, this.tint(color, .48));
         laser.addColorStop(1, this.tint(color, 0));
+        const core = ctx.createLinearGradient(source, originY, center, landingY);
+        core.addColorStop(0, this.tint('#f6faff', .92));
+        core.addColorStop(.49, this.tint('#f6faff', .56 + .18 * pulse));
+        core.addColorStop(1, this.tint(color, 0));
         ctx.beginPath();
         for (let i = 0; i < rayCount; i++) {
           ctx.moveTo(source, originY);
           ctx.lineTo(first + (last - first) * i / (rayCount - 1), landingY);
         }
+        ctx.lineCap = "round";
         ctx.strokeStyle = laser;
-        ctx.lineWidth = compact ? .9 : 1.35;
+        ctx.lineWidth = compact ? 2.4 : 4.1;
         ctx.stroke();
-        this.drawPatternProjector(ctx, source, originY, compact ? 4 : 6, color);
+        ctx.strokeStyle = core;
+        ctx.lineWidth = compact ? 1 : 1.65;
+        ctx.stroke();
+        const emitter = compact ? 5 : 8;
+        this.drawPatternProjector(ctx, source, originY, emitter, color);
+        ctx.fillStyle = this.tint('#ffffff', .86);
+        ctx.fillRect(source - emitter * .44, originY - .6, emitter * .88, Math.max(1.2, emitter * .19));
       }
     }
 
@@ -8830,9 +8916,9 @@ THE SOFTWARE.
       const y = position.y - panelHeight / 2;
       const colorA = palette.primary;
       const colorB = palette.secondary;
-      ctx.fillStyle = this.tint("#080f1c", .66);
+      ctx.fillStyle = this.tint("#080f1c", .78);
       ctx.fillRect(x - step * .26, y - step * .26, panelWidth + step * .52, panelHeight + step * .52);
-      ctx.strokeStyle = this.tint(colorA, .36);
+      ctx.strokeStyle = this.tint(colorA, .49);
       ctx.lineWidth = 1.15;
       ctx.strokeRect(x - step * .26, y - step * .26, panelWidth + step * .52, panelHeight + step * .52);
 
@@ -8840,7 +8926,7 @@ THE SOFTWARE.
       const progress = (time % 4) / 4;
       const ringStrength = Math.sin(progress * Math.PI) ** 2;
       // Use a few brightness steps and batch pixels by color and brightness.
-      const intensities = [.16, .29, .45, .68, .87];
+      const intensities = [.27, .42, .62, .82, 1];
       const groups = intensities.map(() => [[], []]);
       for (let row = 0; row < rows; row++) {
         const v = (row + .5) / rows - .5;
@@ -8853,7 +8939,7 @@ THE SOFTWARE.
           groups[level][channel].push([x + (col + .5) * step, y + (row + .5) * step]);
         }
       }
-      const dot = Math.max(.54, step * .19);
+      const dot = Math.max(.68, step * .25);
       for (const [level, group] of groups.entries()) {
         for (const [channel, points] of group.entries()) {
           if (!points.length) continue;
@@ -8866,25 +8952,42 @@ THE SOFTWARE.
           ctx.fill();
         }
       }
+      // Narrow white cores pick out the lit pixels without brightening the whole panel.
+      const core = dot * .44;
+      if (core >= .5) {
+        for (const level of [2, 3, 4]) {
+          ctx.fillStyle = this.tint('#f1fbff', [.30, .58, .86][level - 2]);
+          ctx.beginPath();
+          for (const points of groups[level]) for (const [centerX, centerY] of points) {
+            ctx.moveTo(centerX + core, centerY);
+            ctx.arc(centerX, centerY, core, 0, Math.PI * 2);
+          }
+          ctx.fill();
+        }
+      }
     }
 
     drawBlinders(ctx, scene) {
       const {viewport, palette, compact, lowPower, reduced, pulse} = scene;
       const {left, top, right, width, height} = viewport;
       const bulbs = lowPower ? 3 : 4;
-      const size = Math.max(3, Math.min(width * .022, height * .027, 15));
+      const size = Math.max(3, Math.min(width * .026, height * .029, 16));
       const centerY = top + height * (compact ? .45 : .48);
-      const glowRadius = size * (compact ? 4.1 : 6.4);
       const halfHeight = (bulbs * 2.55 + .3) * size / 2;
-      const light = reduced ? .68 : .69 + .16 * pulse;
-      for (const x of [left + 2.65 * size, right - 2.65 * size]) {
+      const light = reduced ? .76 : .74 + .15 * pulse;
+      for (const direction of [1, -1]) {
+        const x = direction > 0 ? left + 2.65 * size : right - 2.65 * size;
         if (ctx.createRadialGradient) {
-          const glow = ctx.createRadialGradient(x, centerY, 0, x, centerY, glowRadius);
-          glow.addColorStop(0, this.tint(palette.warm, light * .38));
-          glow.addColorStop(.48, this.tint(palette.warm, light * .16));
+          ctx.save();
+          ctx.translate(x + direction * size * 2.6, centerY);
+          ctx.scale(size * (compact ? 7 : 10.4), size * (compact ? 6.8 : 9));
+          const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+          glow.addColorStop(0, this.tint(palette.warm, light * .52));
+          glow.addColorStop(.41, this.tint(palette.warm, light * .24));
           glow.addColorStop(1, this.tint(palette.warm, 0));
           ctx.fillStyle = glow;
-          ctx.fillRect(x - glowRadius, centerY - glowRadius, glowRadius * 2, glowRadius * 2);
+          ctx.fillRect(-1, -1, 2, 2);
+          ctx.restore();
         }
         ctx.fillStyle = this.tint("#17151e", .92);
         ctx.fillRect(x - size * 1.53, centerY - halfHeight, size * 3.06, halfHeight * 2);
@@ -8893,13 +8996,17 @@ THE SOFTWARE.
         ctx.strokeRect(x - size * 1.53, centerY - halfHeight, size * 3.06, halfHeight * 2);
         for (let i = 0; i < bulbs; i++) {
           const y = centerY + (i - (bulbs - 1) / 2) * size * 2.55;
-          ctx.fillStyle = this.tint(palette.warm, light * .46);
+          ctx.fillStyle = this.tint(palette.warm, light * .75);
           ctx.beginPath();
-          ctx.arc(x, y, size * 1.06, 0, Math.PI * 2);
+          ctx.arc(x, y, size * 1.11, 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = this.tint("#fff0cc", light);
           ctx.beginPath();
-          ctx.arc(x, y, size * .71, 0, Math.PI * 2);
+          ctx.arc(x, y, size * .80, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = this.tint("#fffaf0", light * .93);
+          ctx.beginPath();
+          ctx.arc(x - size * .13, y - size * .13, size * .43, 0, Math.PI * 2);
           ctx.fill();
         }
       }
