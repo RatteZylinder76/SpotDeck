@@ -984,7 +984,7 @@
     .festive-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 16px;margin-top:8px}
     .festive-list .setting-row{min-width:0}
     .festive-list span{overflow-wrap:anywhere}
-    /* Put snow over scenery and lights, behind the actual text glyphs and player. */
+    /* Canvas order puts snow over ambient scenery and under winter stories and the player. */
     #winterSnow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
     .app[data-season="winter"]{--bg:#101d32;--glass:#1a2c44a8;--glass-clear:#d1e4ff16;--glass2:#111f33f7;--glass-edge:#d5e5ff54;--accent:#f5d29a}
     .app[data-season="winter"] .tint{background:radial-gradient(ellipse at 18% 12%,#647fa435,transparent 60%),linear-gradient(150deg,#0d172edc,#192e45bf)}
@@ -1092,11 +1092,12 @@
   <canvas id="workshopBackdrop" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="workshopStory" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="festiveAmbient" aria-hidden="true" hidden></canvas>
-  <canvas id="festiveStory" aria-hidden="true" hidden></canvas><canvas id="viceAmbient" aria-hidden="true" hidden></canvas><canvas id="viceStory" aria-hidden="true" hidden></canvas>
+  <canvas id="viceAmbient" aria-hidden="true" hidden></canvas><canvas id="viceStory" aria-hidden="true" hidden></canvas>
   <div id="sceneSafeArea" aria-hidden="true"></div>
   <div class="halloween-ambient" aria-hidden="true"><span class="ambient-moon"></span><span class="ambient-pumpkin">🎃</span></div>
   <canvas id="stageLightingCanvas" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="winterSnow" aria-hidden="true" hidden></canvas>
+  <canvas id="festiveStory" aria-hidden="true" hidden></canvas>
   <button class="glass glass-clear" id="showExit" aria-label="Show-Modus beenden und Bedienung anzeigen" hidden>×</button>
   <button class="glass glass-clear" id="partyExit" aria-label="Party-Modus beenden" hidden>Party-Modus beenden</button>
 
@@ -1344,7 +1345,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.7" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.8" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1469,7 +1470,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.03.7</strong>
+        <strong id="appVersion">Version 2026.12.03.8</strong>
         <span id="appReleaseDate">Stand: 03.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2153,7 +2154,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.03.7","releasedAt":"2026-12-03","sourceId":"99346cdb1b8e4228029b815fdd35cfee621779db803b5f8ca9578039867013a5"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.03.8","releasedAt":"2026-12-03","sourceId":"81e62b026af53f82c3f2d37065968ffd50209b1bac8e48b777d6f28243cc8c6d"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -4564,7 +4565,6 @@ THE SOFTWARE.
       this.villageGround=new Float64Array(villageSnowColumns*villageSnowRows);
       this.villageRoad=new Float64Array(villageRoadColumns*villageSnowRows);
       this.villageRoof=new Float64Array(villageRoofSlots*villageRoofColumns);
-      this.terrainSnowRow=new Float32Array(villageSnowColumns);
       this.terrainGroundVisual=new Float32Array(this.villageGround.length);
       this.terrainRoadVisual=new Float32Array(this.villageRoad.length);
       this.terrainSnowLayer=null;this.terrainSnowDirty=true;this.terrainSnowSettling=false;
@@ -5133,78 +5133,69 @@ THE SOFTWARE.
       }
       ctx.fill();
     }
-    snowCoverPoint(field,road,depth,across){
-      const position=clamp(depth,.007,.993);
-      const surface=road?field.roadAt(position):field;
-      const x=surface.left+across*(surface.right-surface.left);
-      return {x,y:field.groundAt(x,position)};
-    }
-    drawSnowCoverRibbon(ctx,field,road,depth,columns,start,end,weights){
-      const left=this.snowCoverPoint(field,road,depth,(start+.025)/columns);
-      const right=this.snowCoverPoint(field,road,depth,(end+.975)/columns);
-      let minimum=Math.min(left.y,right.y),maximum=Math.max(left.y,right.y),mass=0;
-      const top=[],bottom=[];
-      const edgeReach=road ? .066 : .084;
-      for(let column=start;column<=end;column++){
-        const weight=weights[column];
-        const reach=edgeReach*(.54+weight*.79);
-        const across=(column+.5)/columns;
-        const bend=(villageDepthJitter(column,Math.floor(depth*villageSnowRows))-.5)*.032;
-        const far=this.snowCoverPoint(field,road,depth-reach+bend,across);
-        const near=this.snowCoverPoint(field,road,depth+reach*.77+bend,across);
-        top.push(far);bottom.push(near);
-        minimum=Math.min(minimum,far.y);maximum=Math.max(maximum,near.y);
-        mass=Math.max(weight,mass);
-      }
-      ctx.save();
-      field.clipActor?.(ctx,depth,Math.min(left.x,top[0].x,bottom[0].x)-1,minimum-1,
-        Math.max(right.x,top.at(-1).x,bottom.at(-1).x)+1,maximum+1);
-      const shade=ctx.createLinearGradient(0,minimum,0,Math.max(minimum+1,maximum));
-      shade.addColorStop(0,road?"#a9c1d5":"#c4d6e7");
-      shade.addColorStop(.57,road?"#a3bbd1":"#bdd0e2");
-      shade.addColorStop(1,road?"#8fa9c1":"#a0b9cf");
-      const coverage=clamp((mass-.03)/.43,0,1);
-      ctx.fillStyle=shade;ctx.globalAlpha=(road ? .54 : .91)*coverage;
-      ctx.beginPath();ctx.moveTo(left.x,left.y);
-      for(const path of [top,bottom.reverse()]){
-        const finish=path===top?right:left;
-        for(let i=0;i<path.length;i++){
-          const point=path[i],next=path[i+1];
-          ctx.quadraticCurveTo(point.x,point.y,next?(point.x+next.x)*.5:finish.x,next?(point.y+next.y)*.5:finish.y);
+    traceSnowContour(ctx,threshold,corners){
+      let previous=corners.at(-1),started=false;
+      if(corners.every(point=>point.cover<threshold))return;
+      const add=(x,y)=>{
+        if(started)ctx.lineTo(x,y);
+        else{ctx.moveTo(x,y);started=true}
+      };
+      for(const current of corners){
+        const inside=current.cover>=threshold,wasInside=previous.cover>=threshold;
+        if(inside!==wasInside){
+          const mix=(threshold-previous.cover)/(current.cover-previous.cover);
+          add(previous.x+(current.x-previous.x)*mix,previous.y+(current.y-previous.y)*mix);
         }
+        if(inside)add(current.x,current.y);
+        previous=current;
       }
-      ctx.closePath();ctx.fill();
-      // The shallow shaded lip defines the surface without a glow around it.
-      ctx.globalAlpha=coverage*(road ? .23 : .47);ctx.strokeStyle="#7896b3";
-      ctx.lineWidth=(.65+depth*.55)*(road ? .58 : 1);ctx.lineCap="round";
-      ctx.beginPath();ctx.moveTo(right.x,right.y);
-      for(let i=0;i<bottom.length;i++){
-        const point=bottom[i],next=bottom[i+1];
-        ctx.quadraticCurveTo(point.x,point.y,next?(point.x+next.x)*.5:left.x,next?(point.y+next.y)*.5:left.y);
-      }
-      ctx.stroke();ctx.restore();
+      ctx.closePath();
     }
     drawSnowOnTerrain(ctx,field,road,deposits=road?this.villageRoad:this.villageGround){
+      if((road&&!field.roadAt(.5))||!deposits.some(mass=>mass>1.5))return;
       const columns=road?villageRoadColumns:villageSnowColumns;
-      const weights=this.terrainSnowRow;
-      if(road&&!field.roadAt(.5))return;
-      for(let row=0;row<villageSnowRows;row++){
-        const offset=row*columns,depth=(row+.50)/villageSnowRows;
-        for(let column=0;column<columns;column++){
-          const index=offset+column;
-          const side=(column>0?deposits[index-1]:0)+(column+1<columns?deposits[index+1]:0);
-          const adjacent=(deposits[index-columns]||0)+(deposits[index+columns]||0);
-          weights[column]=clamp((deposits[index]+side*.43+adjacent*.18)/32,0,1);
-        }
-        let start=0;
-        while(start<columns){
-          if(weights[start]<.065){start++;continue}
-          let end=start;
-          while(end+1<columns&&weights[end+1]>=.065)end++;
-          this.drawSnowCoverRibbon(ctx,field,road,depth,columns,start,end,weights);
-          start=end+1;
-        }
+      // Neighboring depths share edges, so a continuous snowfall makes one coat across the slope.
+      const rows=Array.from({length:villageSnowRows+2},(_,row)=>Array.from({length:columns+2},(_,column)=>{
+        const d=clamp(row-1,0,villageSnowRows-1),c=clamp(column-1,0,columns-1);
+        const index=d*columns+c;
+        const side=(c>0?deposits[index-1]:0)+(c+1<columns?deposits[index+1]:0);
+        const adjacent=(deposits[index-columns]||0)+(deposits[index+columns]||0);
+        const margin=row===0||row===villageSnowRows+1||!road&&(column===0||column===columns+1);
+        const cover=margin?0:clamp((deposits[index]+.20*side+.22*adjacent)/32,0,1);
+        const depth=clamp((row-.5+.13*Math.sin(c*1.9+d*.7))/villageSnowRows,0,1);
+        const surface=road?field.roadAt(depth):field;
+        const across=clamp((column-.5)/columns,0,1),x=surface.left+across*(surface.right-surface.left);
+        return {x,y:field.groundAt(x,depth),cover,depth};
+      }));
+      ctx.save();
+      if(!road&&field.street?.length){
+        ctx.beginPath();ctx.moveTo(-2,-2);ctx.lineTo(this.width+2,-2);
+        ctx.lineTo(this.width+2,this.height+2);ctx.lineTo(-2,this.height+2);ctx.closePath();
+        const first=field.street[0];
+        ctx.moveTo(first.left,first.y);
+        for(const lane of field.street)ctx.lineTo(lane.left,lane.y);
+        for(let i=field.street.length-1;i>=0;i--)ctx.lineTo(field.street[i].right,field.street[i].y);
+        ctx.closePath();ctx.clip("evenodd");
       }
+      ctx.fillStyle=road?"#c3d4e4":"#cfdfeb";
+      for(let row=0;row<rows.length-1;row++){
+        const far=rows[row],near=rows[row+1],depth=(far[0].depth+near[0].depth)*.5;
+        if(!far.some(point=>point.cover>=.055)&&!near.some(point=>point.cover>=.055))continue;
+        ctx.save();
+        field.clipActor?.(ctx,depth,Math.min(far[0].x,near[0].x)-1,Math.min(...far.map(point=>point.y))-1,
+          Math.max(far.at(-1).x,near.at(-1).x)+1,Math.max(...near.map(point=>point.y))+1);
+        for(const [threshold,opacity] of [[.055,.10],[.24,.11],[.58,.12]]){
+          ctx.globalAlpha=opacity*(road ? .67 : 1);
+          ctx.beginPath();
+          for(let column=0;column<far.length-1;column++){
+            this.traceSnowContour(ctx,threshold,[far[column],far[column+1],near[column+1]]);
+            this.traceSnowContour(ctx,threshold,[far[column],near[column+1],near[column]]);
+          }
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
     }
     easeTerrainSnow(elapsed){
       // Deposits and scoops are discrete. Ease their visible edges on the cached layer.
@@ -5282,7 +5273,6 @@ THE SOFTWARE.
         const strength=this.storm?this.weather.strength:0;
         this.drawFlakeLayer(ctx,0,field,strength);
         this.drawFlakeLayer(ctx,1,field,strength);
-        ctx.globalAlpha=1;this.drawShoveler(ctx);
         this.drawFlakeLayer(ctx,2,field,strength);
         if(this.storm&&strength>.18){
           const stretch=(strength-.18)*.14;
@@ -5308,9 +5298,10 @@ THE SOFTWARE.
           }
           ctx.stroke();
         }
-      }else{ctx.globalAlpha=1;this.drawShoveler(ctx)}
+      }
       ctx.fillStyle="#e4f1fb";ctx.globalAlpha=.86;
       for(const c of this.chunks){const r=clamp(Math.sqrt(c.mass)*.45,2,8);ctx.beginPath();ctx.arc(c.x,c.y,r,0,Math.PI*2);ctx.fill()}
+      ctx.globalAlpha=1;this.drawShoveler(ctx);
       ctx.restore();
     }
     tick(now){
@@ -5452,7 +5443,6 @@ THE SOFTWARE.
           const shade=this.glow(ctx,x,y,radius,magic?'#11183350':'#101d3250','#101d3200');
           if(shade){ctx.fillStyle=shade;ctx.fillRect(x-radius,y-radius,radius*2,radius*2)}
         }
-        this.drawValleyMist(ctx,width,layout);
         this.drawGround(ctx,width,height,layout);
         for(const tree of layout.distantTrees)this.drawFir(ctx,tree.x,tree.y,tree.size,tree.seed,tree.distance);
       }
@@ -5728,17 +5718,12 @@ THE SOFTWARE.
       figures.sort((a,b)=>a.y-b.y);
       for(const figure of figures){
         const {x,y,width,height}=figure;
-        const stretch=Math.max(1.7,Math.min(height*.092,layout.plaza*.24));
-        this.shadow(ctx,x+width*.29,y+stretch*.40,width,stretch,'#101f3773',tv);
-        this.shadow(ctx,x,y,width*.68,stretch*.49,'#1020386a',tv);
+        const run=Math.min(width*.80,height*.42),rise=Math.max(1,height*.11);
+        const shade=this.gradient(ctx,x,y,x+run,y+rise,[[0,'#2d486353'],[1,'#4768872a']]);
+        this.polygon(ctx,[[x-width*.57,y-1],[x+width*.45,y-1],[x+width*.42+run,y+rise],
+          [x+run-width*.05,y+rise*1.14],[x-width*.54,y+rise*.29]],shade);
       }
       for(const figure of figures)figure.draw();
-    }
-
-    shadow(ctx,x,y,rx,ry,color,tv){
-      ctx.save();ctx.translate(x,y);ctx.scale(1,ry/rx);
-      this.disk(ctx,0,0,rx,!tv&&this.glow(ctx,0,0,rx,color,color.slice(0,7)+'00')||color);
-      ctx.restore();
     }
 
     random(seed){
@@ -5843,12 +5828,6 @@ THE SOFTWARE.
       });
     }
 
-    drawValleyMist(ctx,width,{plaza,snowfield}){
-      const top=snowfield.horizon-plaza*.47,bottom=snowfield.horizon+plaza*.06;
-      ctx.fillStyle=this.gradient(ctx,0,top,0,bottom,[[0,'#91b0c600'],[.61,'#91b0c626'],[1,'#91b0c600']]);
-      ctx.fillRect(0,top,width,bottom-top);
-    }
-
     traceTrack(ctx,street,from,to){
       ctx.beginPath();
       for(let i=0;i<street.length;i++){
@@ -5862,55 +5841,38 @@ THE SOFTWARE.
     }
 
     drawGround(ctx,w,h,{ground,plaza,houses,lanterns,snowfield}){
-      const {horizon,rim,street,groundAt,roadAt,depthAt}=snowfield;
+      const {horizon,rim,street,roadAt,depthAt}=snowfield;
       ctx.save();
       ctx.beginPath();ctx.moveTo(rim[0][0],rim[0][1]);
       for(let i=1;i<rim.length;i++)ctx.lineTo(rim[i][0],rim[i][1]);
       ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.clip();
       const groundEnd=Math.max(h,ground+plaza*.15);
-      ctx.fillStyle=this.gradient(ctx,0,horizon-plaza*.27,0,groundEnd,[[0,'#718ca7'],[.36,'#8ca7c1'],[.76,'#a2b9cf'],[1,'#91abc5']]);
-      ctx.fillRect(0,horizon-plaza, w,h-horizon+plaza);
-      // The bank face ends at the crest's shadow and the next plane starts at that same contour.
-      const banks=[[-1,.18,.37,.14], [1,.24,.63,.10], [-1,.62,.34,.15], [1,.71,.64,.12]];
-      for(const [side,depth,meet,falloff] of banks){
-        const edge=side===1?w:0,join=meet*w;
-        const high=groundAt(edge,depth),low=groundAt(join,Math.min(1,depth+falloff));
-        const first=edge-side*w*.17,second=join+side*w*.11;
-        const y1=high-plaza*.072,y2=low+plaza*.018;
-        const crest=side===1?'#a1b9cf':'#afc7dc',shade=side===1?'#829db8':'#8ba6c1';
-        ctx.beginPath();ctx.moveTo(edge,high);
-        ctx.bezierCurveTo(first,y1,second,y2,join,low);
-        ctx.quadraticCurveTo(join+side*w*.18,low+plaza*.23,edge,h);
-        ctx.closePath();ctx.fillStyle=this.gradient(ctx,0,high,0,groundEnd,[[0,crest],[.41,side===1?'#92abc5':'#9eb7ce'],[1,shade]]);ctx.fill();
-        const lip=Math.min(5,Math.max(1.45,plaza*.035));
-        ctx.beginPath();ctx.moveTo(edge,high);
-        ctx.bezierCurveTo(first,y1,second,y2,join,low);
-        ctx.bezierCurveTo(second,y2+lip*.48,first,y1+lip,edge,high+lip);
-        ctx.closePath();ctx.fillStyle='#64829f47';ctx.fill();
-      }
+      const top=horizon-plaza*.32;
+      // Continuous packed snow extends from the forest edge to the bottom of the view.
+      ctx.fillStyle=this.gradient(ctx,0,top,0,groundEnd,[[0,'#748ca5'],[.28,'#89a2ba'],[.67,'#a1b7ce'],[1,'#b6cadd']]);
+      ctx.fillRect(0,top,w,h-top);
       if(street.length){
-        // The road is still snow-covered. Recessed tracks and piled shoulders give it a profile.
         this.traceTrack(ctx,street,0,1);
-        ctx.fillStyle=this.gradient(ctx,0,horizon,0,groundEnd,[[0,'#748fa9'],[.42,'#879fb8'],[.81,'#9eb6cc'],[1,'#8ca8c1']]);ctx.fill();
-        this.dustStreet(ctx,snowfield);
+        ctx.fillStyle=this.gradient(ctx,0,horizon,0,groundEnd,[[0,'#6f879f'],[.58,'#97adc3'],[1,'#a7bfd2']]);ctx.fill();
         for(const house of houses){
           const x=house.x+house.w*(house.kind===2?.22:-.07),y=house.y-1;
           const lane=roadAt(Math.min(.97,depthAt(x,y)+.095));
           const side=x<lane.x?-1:1,edge=side===1?lane.right:lane.left;
-          const width=Math.max(1.7,house.w*.082);
+          const width=Math.max(1.2,house.w*.068),direction=Math.sign(edge-x);
           ctx.beginPath();ctx.moveTo(x-width,y);
-          ctx.quadraticCurveTo(x+Math.sign(edge-x)*width*2.7,y+plaza*.14,edge,lane.y+width*.69);
+          ctx.quadraticCurveTo(x+direction*width*2.7,y+plaza*.12,edge,lane.y+width*.69);
           ctx.lineTo(edge,lane.y-width*.69);
-          ctx.quadraticCurveTo(x+Math.sign(edge-x)*width*3.1,y+plaza*.073,x+width,y);
+          ctx.quadraticCurveTo(x+direction*width*3.1,y+plaza*.075,x+width,y);
           ctx.closePath();
-          ctx.fillStyle=this.gradient(ctx,x,y,edge,lane.y,[[0,'#acb8bb'],[.34,'#a7bacb'],[1,'#91abc2']]);ctx.fill();
+          ctx.fillStyle=this.gradient(ctx,x,y,edge,lane.y,[[0,'#6e859e6e'],[1,'#6e859e40']]);ctx.fill();
         }
+        this.dustStreet(ctx,snowfield,plaza);
       }
       this.drawSnowGrain(ctx,w,snowfield);
       for(const lamp of lanterns){
-        const y=lamp.y+lamp.pole*.77,r=Math.max(7,lamp.pole*.68);
+        const y=lamp.y+lamp.pole*.77,r=Math.max(4,lamp.pole*.51);
         ctx.save();ctx.translate(lamp.x,y);ctx.scale(1,.29);
-        const light=this.glow(ctx,0,0,r,'#ffce8450','#ffd19300');
+        const light=this.glow(ctx,0,0,r,'#ffcb812c','#ffd19300');
         if(light)this.disk(ctx,0,0,r,light);
         ctx.restore();
       }
@@ -5918,33 +5880,37 @@ THE SOFTWARE.
     }
 
     drawSnowGrain(ctx,width,field){
-      const count=Math.min(260,Math.max(85,Math.round(width*.21)));
-      for(const [turn,color] of [[0,'#d7e6f02f'],[1,'#526e9034']]){
+      const count=Math.min(780,Math.max(140,Math.round(width*.38)));
+      for(const [turn,color] of [[0,'#e1edf53b'],[1,'#536e8838']]){
         ctx.beginPath();
         for(let i=0;i<count;i++){
-          const seed=i*2+turn,x=width*this.random(seed+409),depth=.14+.85*this.random(seed+529);
-          const y=field.groundAt(x,depth),length=(.4+1.3*this.random(seed+603))*(.4+depth*.75);
-          ctx.moveTo(x,y);ctx.lineTo(x+length,y-length*.31);
+          const seed=i*2+turn,x=width*this.random(seed*3+409),depth=.10+.90*this.random(seed*3+410);
+          const y=field.groundAt(x,depth),length=(.4+2.2*this.random(seed*3+411))*(.28+depth*.76);
+          ctx.moveTo(x,y);ctx.lineTo(x+length,y-length*.17);
         }
         ctx.lineWidth=.67;ctx.strokeStyle=color;ctx.stroke();
       }
     }
 
-    dustStreet(ctx,field){
+    dustStreet(ctx,field,plaza){
       const bottom=field.street.at(-1).y;
-      const shoulder=this.gradient(ctx,0,field.horizon,0,bottom,[[0,'#819bb4'],[.47,'#9fb8d0'],[1,'#acc3d8']]);
-      const rut=this.gradient(ctx,0,field.horizon,0,bottom,[[0,'#69839e'],[.48,'#7894b0'],[1,'#809db7']]);
-      for(const [from,to] of [[.015,.15],[.86,.985]]){
-        this.traceTrack(ctx,field.street,from,to);ctx.fillStyle=shoulder;ctx.fill();
-      }
+      const rut=this.gradient(ctx,0,field.horizon,0,bottom,[[0,'#657c948c'],[1,'#65809975']]);
       for(const [from,to] of [[.27,.39],[.62,.73]]){
         this.traceTrack(ctx,field.street,from,to);ctx.fillStyle=rut;ctx.fill();
       }
-      const rutLip=this.gradient(ctx,0,field.horizon,0,bottom,[[0,'#7d96ae'],[.62,'#9db6cc'],[1,'#a5bed4']]);
-      for(const from of [.373,.715]){
-        this.traceTrack(ctx,field.street,from,from+.019);ctx.fillStyle=rutLip;ctx.fill();
+      this.traceTrack(ctx,field.street,.963,1);
+      ctx.fillStyle='#536e8852';ctx.fill();
+      // Small ploughed ridges taper back into the snow along the edge of the road.
+      for(const [side,start,end] of [[-1,.24,.43],[1,.42,.59],[-1,.67,.91],[1,.77,.94]]){
+        const a=field.roadAt(start),b=field.roadAt(end);
+        const c=field.roadAt(start+(end-start)*.40),d=field.roadAt(start+(end-start)*.76);
+        const edge=row=>side===1?row.right:row.left;
+        const extent=Math.max(1,Math.min(plaza*.055,(b.right-b.left)*.13));
+        ctx.beginPath();ctx.moveTo(edge(a),a.y);
+        ctx.bezierCurveTo(edge(c)+side*extent,c.y-extent*.28,edge(d)+side*extent*.48,d.y-extent*.38,edge(b),b.y);
+        ctx.bezierCurveTo(edge(d)-side*extent*.19,d.y+extent*.29,edge(c)-side*extent*.23,c.y,edge(a),a.y);
+        ctx.closePath();ctx.fillStyle=side===1?'#879fb7a8':'#d7e4f085';ctx.fill();
       }
-      // A single short trail on the shoulder, set into the snow instead of drawn on top.
       for(let i=0;i<8;i++){
         const depth=.44+i*.037,row=field.roadAt(depth),width=row.right-row.left;
         const x=row.x+width*(i%2===0?.34:.38),y=field.groundAt(x,depth),foot=Math.min(2.4,width*.030);

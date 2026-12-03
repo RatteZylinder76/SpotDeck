@@ -55,14 +55,14 @@ function groundPaint(h, paint = 'winterSnow.floorGeometry=null;winterSnow.draw(f
   return (x, y) => fills.reduce((painted, fill) => {
     if (fill.clip && !inside(fill.clip, x, y) || !fill.paths.some(path => inside(path, x, y))) return painted;
     const {style} = fill;
-    if (typeof style === 'string') return Math.max(painted, fill.alpha * colorAlpha(style));
+    if (typeof style === 'string') return painted + (1-painted) * fill.alpha * colorAlpha(style);
     const t = (y - style.top) / (style.bottom - style.top);
     const hi = style.stops.findIndex(stop => stop.offset >= t);
     const a = style.stops[Math.max(0, hi - 1)];
     const b = style.stops[hi];
     const alpha = hi < 0 ? colorAlpha(style.stops.at(-1).color) : a === b ? colorAlpha(a.color) :
       colorAlpha(a.color) + (colorAlpha(b.color) - colorAlpha(a.color)) * (t - a.offset) / (b.offset - a.offset);
-    return Math.max(painted, fill.alpha * alpha);
+    return painted + (1-painted) * fill.alpha * alpha;
   }, 0);
 }
 
@@ -394,18 +394,23 @@ function neighbouringDepositsJoinAcrossTheSlope() {
   const worldX = column=>field.left + column/columns*(field.right-field.left);
   const along = Array.from({length: 25}, (_,i) => worldX(first+.65+i/24*1.7));
   const inRow = Array.from({length: 21}, (_,i) => (row+.18+i/20*.64)/rows);
-  assert(inRow.some(depth=>along.every(x=>terrainPaint(x,field.groundAt(x,depth))>.72)),
+  assert(inRow.some(depth=>along.every(x=>terrainPaint(x,field.groundAt(x,depth))>.24)),
     'Adjacent settled patches render one continuous layer along the sloping terrain');
   const x = worldX(first+1.5);
   const edgeProfile = Array.from({length: 140}, (_,i) => {
     const depth = .24+i*.0048;
     return terrainPaint(x,field.groundAt(x,depth));
   });
-  const core = edgeProfile.filter(alpha=>alpha>.76).length;
-  const visible = edgeProfile.filter(alpha=>alpha>.035).length;
-  const faint = edgeProfile.filter(alpha=>alpha>.035&&alpha<.2).length;
-  assert(visible>0 && core>visible*.42 && faint<visible*.1,
-    'The deposit has a broad solid core and a defined edge with little translucent haze');
+  const core = edgeProfile.filter(alpha=>alpha>.24).length;
+  assert(core>8 && Math.max(...edgeProfile)<.35 && edgeProfile[0]===0 && edgeProfile.at(-1)===0,
+    'The coat stays attached to the terrain and retains surface shadows and texture');
+  h.run(`winterSnow.villageGround.fill(28,${(row+1)*columns+first},${(row+1)*columns+first+3});`);
+  const joined = groundPaint(h,'winterSnow.drawSnowOnTerrain(winterSnow.ctx,snowSampleSlope,false)');
+  for(let i=0;i<31;i++){
+    const depth=(row+.52+i/30*.95)/rows;
+    assert(joined(x,field.groundAt(x,depth))>.24,'Snow at adjoining depths has no seams between bands');
+  }
+  h.run(`winterSnow.villageGround.fill(0,${(row+1)*columns},${(row+2)*columns});`);
   close(h.run('winterSnow.totalMass()'), mass, 'Smoothing the drawn snow does not create physical snow');
 
   const roadColumns = h.run('villageRoadColumns');
@@ -415,7 +420,7 @@ function neighbouringDepositsJoinAcrossTheSlope() {
     const lane=field.roadAt(depth);
     return roadPaint(lane.x,field.groundAt(lane.x,depth));
   });
-  assert(Math.max(...roadOpacity)>.32 && Math.max(...roadOpacity)<.7,
+  assert(Math.max(...roadOpacity)>.16 && Math.max(...roadOpacity)<.25,
     'Snow settles continuously on the road while its underlying track remains visible');
   assert(inRow.every(depth=>{
     const lane=field.roadAt(depth),left=lane.left-10,right=lane.right+10;
