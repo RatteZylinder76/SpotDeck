@@ -281,6 +281,96 @@ function stormFrontsAndSnowCollection() {
   close(moved.tracked, moved.picked, 'The snowman uses a scalar tally instead of storing particles');
 }
 
+function villageSnowAtMultipleDepths() {
+  const h = harness({width: 844, height: 390, preferences: winter});
+  h.run('festiveWorld.drawVillage(performance.now(),false);winterSnow.clear()');
+  const layout = h.run('festiveWorld.villageLayout');
+  const field = layout.snowfield;
+  const cottage = layout.houses.find(house => house.kind !== 2);
+  assert(cottage, 'The compact landscape fixture must include a recognizable house');
+  const x = cottage.x, y = cottage.y - cottage.h * .30;
+  const flake = (x, y, depth, perspective, r) => ({x, y, depth, perspective, r, v: 50, vx: 0, phase: 0});
+  const openX = Array.from({length: 50}, (_, i) => field.left + (field.right - field.left) * (.02 + i / 52))
+    .find(point => Math.abs(point - x) > 20 && !field.occluded(point, y, .5));
+  assert(Number.isFinite(openX), 'The scene includes an open gap between the houses');
+  h.context.probeFlakes = [flake(x, y, 0, .04, 1.18), flake(x, y, 2, 1, 2.45), flake(openX, y, 1, .5, 1.52)];
+  const painted = h.run(`(() => {
+    const old = winterSnow.flakes, ctx = winterSnow.ctx, arc = ctx.arc, points = [];
+    ctx.arc = (x, y) => points.push([x, y]);
+    try { return probeFlakes.map(flake => {
+      points.length = 0;
+      winterSnow.flakes = [flake];
+      winterSnow.draw();
+      return points.some(([x, y]) => x === flake.x && y === flake.y);
+    }); }
+    finally { ctx.arc = arc; winterSnow.flakes = old; }
+  })()`);
+  assert.equal(painted[0], false, 'A far flake is hidden behind the facade');
+  assert.equal(painted[1], true, 'A near flake is visible at the same facade pixel');
+  assert.equal(painted[2], true, 'Snow remains visible through the gaps between scenery at an intermediate depth');
+
+  const road = [.36, .44, .54, .62, .68, .74].map(depth => ({depth, lane: field.roadAt(depth)}))
+    .find(({depth, lane}) => lane && !field.roofAt(lane.x, depth) && !field.occluded(lane.x, lane.y, depth));
+  assert(road, 'There is a clear segment of actual road on which flakes can settle');
+  const roof = field.roofs.find(candidate => field.roofAt((candidate.left + candidate.right) * .5, candidate.depth) === candidate);
+  assert(roof, 'A stable house roof participates in the collision map');
+  const roofX = (roof.left + roof.right) * .5;
+  function land(sample) {
+    h.context.landingFlake = sample;
+    h.run(`winterSnow.flakes=[landingFlake];winterSnow.step(.05,1000);winterSnow.flakes=[]`);
+    assert(sample.y < 0, 'A flake is recycled only after a physical landing');
+  }
+  function settledMarks() {
+    return h.run(`(() => {
+      const ctx = winterSnow.ctx, ellipse = ctx.ellipse, marks = [];
+      ctx.ellipse = (x,y) => marks.push({x,y});
+      try { winterSnow.draw(false); }
+      finally { ctx.ellipse = ellipse; }
+      return marks;
+    })()`);
+  }
+  const streetY = field.groundAt(road.lane.x, road.depth);
+  land(flake(road.lane.x, streetY - .15, 1, road.depth, 2));
+  const afterRoad = h.run('winterSnow.villageDepositMass()');
+  assert(afterRoad > 0, 'A flake crossing the perspective road leaves snow on it');
+  close(h.run('winterSnow.villageRoad.reduce((a,b)=>a+b,0)'), afterRoad, 'The same contact deposits directly in the road grid');
+  assert.equal(h.run('winterSnow.floor.reduce((a,b)=>a+b,0)'), 0, 'A road landing does not teleport snow to the front ledge');
+  assert(settledMarks().some(point => {
+    const lane = field.roadAt(field.depthAt(point.x, point.y));
+    return lane && point.x >= lane.left && point.x <= lane.right;
+  }), 'Road snow is visibly painted over the curved lane after landing');
+  land(flake(roofX, roof.yAt(roofX) - .15, 1, roof.depth, 2));
+  assert(h.run('winterSnow.villageDepositMass()') > afterRoad, 'Snow also remains at roof height after a real roof collision');
+  assert.equal(h.run('winterSnow.floor.reduce((a,b)=>a+b,0)'), 0, 'Roof snow and the interactive ledge remain separate');
+  assert(settledMarks().some(point => point.x >= roof.left && point.x <= roof.right && Math.abs(roof.yAt(point.x) - point.y) < 1), 'Roof snow follows the actual roof slope when painted');
+
+  const sideX = Array.from({length: 50}, (_, i) => field.left + (field.right - field.left) * (.02 + i / 52)).find(point =>
+    (point < road.lane.left - 10 || point > road.lane.right + 10) && !field.roofAt(point, road.depth) &&
+    !field.occluded(point, field.groundAt(point, road.depth), road.depth));
+  assert(Number.isFinite(sideX), 'The scene includes unblocked terrain beside the lane');
+  land(flake(sideX, field.groundAt(sideX, road.depth) - .15, 1, road.depth, 2));
+  assert(h.run('winterSnow.villageGround.reduce((a,b)=>a+b,0)') > 0, 'Snow also settles on open ground beside the road');
+  close(h.run('winterSnow.villageRoad.reduce((a,b)=>a+b,0)'), afterRoad, 'Snow beside the road stays where it landed');
+
+  const buffers = h.run('[winterSnow.villageGround,winterSnow.villageRoad,winterSnow.villageRoof]');
+  const before = h.run('winterSnow.totalMass()');
+  for (let i = 0; i < 80; i++) land(flake(road.lane.x, streetY - .15, 1, road.depth, 2));
+  assert.equal(h.run('winterSnow.villageGround'), buffers[0], 'The ground buffer is reused across repeated landings');
+  assert.equal(h.run('winterSnow.villageRoad'), buffers[1], 'The road buffer is reused across repeated landings');
+  assert.equal(h.run('winterSnow.villageRoof'), buffers[2], 'The roof buffer is reused across repeated landings');
+  close(h.run('winterSnow.totalMass()') - before, 80 * 12, 'A saturated patch still accounts for every flake');
+  assert(h.run('winterSnow.meltedMass') > 0, 'Street patches cap buildup during sustained snowfall');
+  const paintedDeposits = h.run('winterSnow.villageDepositMass()');
+  h.run('winterSnow.draw(false);winterSnow.draw(false)');
+  close(h.run('winterSnow.villageDepositMass()'), paintedDeposits, 'Settled village snow remains when airborne snow stops moving');
+  const edgeY = h.run('winterSnow.floorBase()');
+  land(flake(road.lane.x, edgeY - .15, 2, 1, 2));
+  assert(h.run('winterSnow.floor.reduce((a,b)=>a+b,0)') > 0, 'Foreground flakes still feed the bottom snow ledge');
+  close(h.run('winterSnow.villageDepositMass()'), paintedDeposits, 'A foreground flake never gets stuck on the distant road surface');
+  h.event(h.nodes.get('clearSnow'), 'click');
+  assert.equal(h.run('winterSnow.villageDepositMass()'), 0, 'The existing snow reset also clears the street and roofs');
+}
+
 function childFinishesAndAdapts() {
   const h = harness({width: 844, height: 390, preferences: {...winter, surprises: true}});
   h.run('winterSnow.clear();winterSnow.flakes=[];winterSnow.floor.fill(winterSnow.floorCapacity());effects.active=null;winterSnow.shovelNext=0');
@@ -340,5 +430,6 @@ stormPreference();
 visibleGroundAndRotation();
 snowfallBudget();
 stormFrontsAndSnowCollection();
+villageSnowAtMultipleDepths();
 childFinishesAndAdapts();
-console.log('PASS opt-in storm settings and limits, responsive snow placement, rotation, and complete adaptive shoveling.');
+console.log('PASS storm and responsive snow budgets, village occlusion and surface landings, rotation, and complete adaptive shoveling.');
