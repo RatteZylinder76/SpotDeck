@@ -20,6 +20,10 @@ for(const {width,height,dpr,cover,meta,face} of formats){
   assert.equal(canvas.hidden,false);
   assert(canvas.width*canvas.height<=8400000,"Static 4K canvas stays within its pixel budget");
   assert(layout.houses.length>=2,"Portrait, short landscape, desktop and 4K each retain a recognizable market");
+  assert(new Set(layout.distantTrees.map(tree=>tree.distance)).size>=2,"The landscape has two layers of distant forest");
+  const yValues=layout.houses.map(house=>house.y);
+  assert(Math.max(...yValues)-Math.min(...yValues)>=layout.plaza*.1,"Buildings sit at distinct depths on the sloping street");
+  assert(Math.max(...layout.distantTrees.map(tree=>tree.y))<Math.min(...yValues),"The distant tree line sits beyond the village");
   for(const house of layout.houses){
     const left=house.x-house.w/2,right=house.x+house.w/2,top=house.y-house.h;
     assert(left>=layout.bounds.left&&right<=layout.bounds.right&&top>=layout.bounds.top);
@@ -33,6 +37,20 @@ for(const {width,height,dpr,cover,meta,face} of formats){
   assert.equal(canvas.width,1,"Disabled ambient scenery releases the large backing buffer");
   assert.equal(h.frames.size,1);
 }
+
+const smoke=harness();
+const smokePositions=wind=>smoke.run(`(() => {
+  const ctx=festiveWorld.bg,positions=[],ellipse=ctx.ellipse;
+  ctx.ellipse=(x,y)=>positions.push(x);
+  try{
+    ChristmasMarketMotion.draw(ctx,{bounds:{left:0,top:0,right:900,bottom:600},ground:550,
+      chimneys:[{x:450,y:355,size:12}]},{now:4370,wind:${wind}});
+  }finally{ctx.ellipse=ellipse}
+  return positions;
+})()`);
+const west=smokePositions(-110),east=smokePositions(110);
+assert(west.length>0&&west.length===east.length,"Wind keeps the same bounded number of smoke accents");
+assert(east.every((x,i)=>x>west[i]),"Chimney smoke bends along with the storm rather than drifting in an unrelated direction");
 
 const player=harness({preferences:{party:true,season:"off",tempoLookup:false}});
 const progress=player.nodes.get("partyProgress"),fill=player.nodes.get("partyProgressFill");
@@ -51,4 +69,4 @@ assert.equal(progress.getAttribute("aria-valuenow"),"75","Paused playback freeze
 player.run("showPartyControls();renderPlayback(null)");
 assert.equal(player.nodes.get("app").dataset.controlsHidden,"false");
 assert.equal(progress.hidden,true,"A track with no duration has no progress bar");
-console.log("PASS responsive Christmas layout, protected player areas, static render budget, and Party playback progress.");
+console.log("PASS layered Christmas village on four formats, protected player areas, static render budget, and Party playback progress.");
