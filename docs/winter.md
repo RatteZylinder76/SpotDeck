@@ -14,17 +14,17 @@ The existing animation loop drives a bounded snow simulation. Snow falls at seve
 
 With the player visible, snow collects above the timeline and dock. When Party or Show mode hides the controls, the same snowbank moves to the lower visible screen edge. Showing the controls brings the accumulated snow back to the ledge. Moving a pointer or finger across the piles redistributes the snow. Piles reset on reload.
 
-The snowbank stays shallow around the village, with lower piles on short screens. When snow builds up, the child visits sooner and carries more loads. Each load leaves the scene when the child clears the visible edge. The clear action and disabling ambient snow reset accumulated snow.
+The snowbank stays shallow around the village, with lower piles on short screens. When snow builds up, the child visits sooner and carries more loads. The child can also follow the road into the village, shrink in perspective and clear projected snow from the road or a nearby bank. Each load leaves the scene when the child clears the visible edge. The clear action and disabling ambient snow reset accumulated snow.
 
 The **Schneesturm** setting alternates between quiet snowfall and fronts that build and ease over several seconds. There are occasional reversals in wind direction. Nearby flakes move faster and draw longer trails in a gust, while distant flakes remain smaller and drift more slowly. Chimney smoke follows the same wind. The setting is off by default and requires the ambient background. Short landscape screens and TV mode use fewer flakes. Hidden tabs pause the weather clock, while reduced motion keeps existing snow still.
 
 ## Christmas village depth
 
-The mountain ridges soften into rows of pines and a village on the same snow-covered terrain. A winding path, smaller buildings in the distance and larger buildings in the foreground establish perspective. The road and snowfall share the same ground projection, including the narrowing road toward the horizon. Warm pools of lamplight, contact shadows, roof snow and siding details follow the scale of each building. The static village canvas and its snow contact geometry are rebuilt only when the layout or scenery changes.
+The mountain ridges and woods fade into a snowy valley. The road winds across that surface and connects to the house entrances. Buildings, footprints, snow deposits and walking figures share the same ground projection. As the figures recede, they get smaller and can pass behind nearer scenery. The static village canvas and contact geometry are rebuilt only when the layout or scenery changes.
 
 ## Scenes and controls
 
-The original winter scenes share the existing one-scene queue. The sleigh, Santa hat, scarf, ice and face-side snowman have shaded details. In **Kinder bauen einen Schneemann**, two children collect snow from nearby ground, roll and stack the balls, then decorate the result. The automatic scene needs enough settled snow and a clear spot. A manual preview is available in **Winterszene auswählen**. Snow used for the scene is removed from the local piles. The existing snow-shovelling child completes any trip in progress before yielding the area to the builders.
+The original winter scenes share the existing one-scene queue. In **Kinder bauen einen Schneemann**, two children visit different accessible places in the village. They collect snow from the nearby ground, roll and stack the balls, then decorate the result. The automatic scene needs enough settled snow and a clear spot. In **Schneeballschlacht im Dorf**, children gather snow, take turns throwing, dodge and leave small powder puffs. Both scenes can be selected in **Winterszene auswählen**. The snow-shovelling child finishes its current trip while the other children play or build.
 
 Existing tap reactions retain gaze priority. Scene frequency and automatic surprises use the existing controls. Christmas and snow words can request seasonal scenes. Ordinary lyric-driven reactions use the existing mouth and emoji system. Easter-egg confetti uses winter decorations in winter mode. Halloween remains explicitly selectable.
 
