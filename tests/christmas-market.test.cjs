@@ -113,6 +113,43 @@ for(const [i,near] of depthOrdered.entries()){
   }
 }
 
+const tv=harness({width:1280,height:720,preferences:{season:"winter",performance:"tv",ambient:true,surprises:false,tempoLookup:false}});
+const stableFace={
+  offsetParent:{...box([0,0,1280,720]),clientLeft:0,clientTop:0,scrollLeft:0,scrollTop:0},
+  offsetLeft:840,offsetTop:138,offsetWidth:260,offsetHeight:260,
+  ...box([840,138,1100,398])
+};
+let tvMetadata=box([360,250,650,410]);
+tv.document.querySelector=selector=>selector===".vibe-face"?stableFace:selector===".meta"?tvMetadata:null;
+tv.run(`festiveWorld.measureCover();festiveWorld.drawAmbient(0);festiveWorld.lastAmbient=0;
+  let snowfieldAtPaint;
+  const paintSnow=winterSnow.draw.bind(winterSnow);
+  winterSnow.draw=moving=>{snowfieldAtPaint=winterSnow.sceneSnowfield();paintSnow(moving)};`);
+const tvCanvas=tv.nodes.get("christmasVillage"),tvPaintCount=tvCanvas.getContext().calls;
+const originalField=tv.run("winterSnow.sceneSnowfield()");
+assert(originalField);
+stableFace.getBoundingClientRect=box([813,141,1091,419]).getBoundingClientRect;
+tv.run("festiveWorld.measureCover()");
+assert.equal(tv.run("winterSnow.sceneSnowfield()"),originalField,"Measuring the UI leaves the displayed terrain available to the snow renderer");
+tv.step(34);
+assert.equal(tv.run("snowfieldAtPaint"),originalField,"The beat movement of the face does not replace the field");
+assert.equal(tvCanvas.getContext().calls,tvPaintCount,"No static paint is needed when the geometry is unchanged");
+tvMetadata=box([360,250,710,440]);
+tv.run("festiveWorld.measureCover()");
+assert.equal(tv.run("winterSnow.sceneSnowfield()"),originalField,"The old projection stays available until its replacement has been drawn");
+tv.step(34);
+const replacementField=tv.run("winterSnow.sceneSnowfield()");
+assert.notEqual(replacementField,originalField,"A real obstacle change replaces the projection");
+assert.equal(tv.run("snowfieldAtPaint"),replacementField,"Scenery and snow draw with the same projection in the same frame");
+assert.equal(tv.run("festiveWorld.lastAmbient"),0,"Geometry updates do not wait for the throttled TV ambient pass");
+tv.window.innerWidth=1024;
+tv.event(tv.window,"resize");
+assert.equal(tv.run("winterSnow.sceneSnowfield()"),null,"Snow physics never uses a field from a differently sized canvas during resize");
+tv.step(34);
+assert.equal(tv.run("snowfieldAtPaint===festiveWorld.villageLayout.snowfield"),true,"The next resize frame contains a matching field");
+tv.run("facePreferences.ambient=false;festiveWorld.drawAmbient(111)");
+assert.equal(tv.run("winterSnow.sceneSnowfield()"),null,"The field is removed when the village is explicitly hidden");
+
 const smoke=harness();
 const smokePositions=wind=>smoke.run(`(() => {
   const ctx=festiveWorld.bg,positions=[],ellipse=ctx.ellipse;

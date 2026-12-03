@@ -1344,7 +1344,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.6" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.7" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1469,7 +1469,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.03.6</strong>
+        <strong id="appVersion">Version 2026.12.03.7</strong>
         <span id="appReleaseDate">Stand: 03.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2153,7 +2153,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.03.6","releasedAt":"2026-12-03","sourceId":"6a0b72d4135ebb2ff27d20d0b6d9c2c7d3f628cfca546daf6f2bb854626f9dbd"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.03.7","releasedAt":"2026-12-03","sourceId":"99346cdb1b8e4228029b815fdd35cfee621779db803b5f8ca9578039867013a5"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -3095,8 +3095,8 @@ THE SOFTWARE.
       }
       timedSection("body-mouth",()=>updateVibeMotion(pos));
       timedSection("party",()=>tickParty(now));
-      timedSection("winter-snow",()=>winterSnow.tick(now));
       timedSection("christmas-world",()=>festiveWorld.tick(now));
+      timedSection("winter-snow",()=>winterSnow.tick(now));
       timedSection("vice-world",()=>viceWorld.tick(now));
       if(eveningBackdrop.canvas.hidden===false)timedSection("evening",()=>tickEvening(now));
       if(activeSeason()==="workshop")timedSection("workshop",()=>tickWorkshop(now));
@@ -4565,7 +4565,9 @@ THE SOFTWARE.
       this.villageRoad=new Float64Array(villageRoadColumns*villageSnowRows);
       this.villageRoof=new Float64Array(villageRoofSlots*villageRoofColumns);
       this.terrainSnowRow=new Float32Array(villageSnowColumns);
-      this.terrainSnowLayer=null;this.terrainSnowDirty=true;
+      this.terrainGroundVisual=new Float32Array(this.villageGround.length);
+      this.terrainRoadVisual=new Float32Array(this.villageRoad.length);
+      this.terrainSnowLayer=null;this.terrainSnowDirty=true;this.terrainSnowSettling=false;
       this.flakes=[];this.chunks=[];this.last=0;this.capAt=0;this.geometryDirty=true;this.enabled=false;this.face=null;this.brush=null;
       this.protected=[];this.allowedFloor=new Uint8Array(this.floor.length);this.driftDepth=new Float32Array(this.floor.length);this.floorGeometry=null;
       this.shoveler=null;this.shovelNext=0;this.shovelFinished=-Infinity;this.meltedMass=0;this.clearedMass=0;this.sculptedMass=0;
@@ -4578,8 +4580,10 @@ THE SOFTWARE.
       const previousScale=this.flakeScale;
       this.flakeScale=clamp(Math.sqrt(this.height/680),.95,1.75);
       const ratio=Math.min(window.devicePixelRatio||1,effectivePerformance()==="tv"?1:1.5,Math.sqrt(2100000/(this.width*this.height)));
-      this.canvas.width=Math.round(this.width*ratio);this.canvas.height=Math.round(this.height*ratio);
-      this.ctx?.setTransform(ratio,0,0,ratio,0,0);
+      const pixelsWide=Math.max(1,Math.round(this.width*ratio)),pixelsHigh=Math.max(1,Math.round(this.height*ratio));
+      if(this.canvas.width!==pixelsWide)this.canvas.width=pixelsWide;
+      if(this.canvas.height!==pixelsHigh)this.canvas.height=pixelsHigh;
+      this.ctx?.setTransform(pixelsWide/this.width,0,0,pixelsHigh/this.height,0,0);
       for(const flake of this.flakes){
         flake.x*=this.width/previousWidth;flake.y*=this.height/previousHeight;
         flake.r*=this.flakeScale/previousScale;flake.v*=this.flakeScale/previousScale;
@@ -4627,7 +4631,8 @@ THE SOFTWARE.
     }
     sceneSnowfield(){
       const world=runtime.festiveWorld;
-      return world?.villageStamp?world.villageLayout?.snowfield:null;
+      if(world?.villageCanvas?.hidden!==false||world.villageWidth!==this.width||world.villageHeight!==this.height)return null;
+      return world.villageLayout?.snowfield??null;
     }
     flake(initial=false,index=0,field=null){
       const depth=index%3,near=depth*.5;
@@ -4673,7 +4678,7 @@ THE SOFTWARE.
       }
       this.floorGeometry={ground,cover,left,right,hidden};
       this.driftGradient=this.ctx?.createLinearGradient(0,top,0,ground)||null;
-      this.driftGradient?.addColorStop(0,"#eff8ff");this.driftGradient?.addColorStop(.52,"#c5dae8");this.driftGradient?.addColorStop(1,"#9ab6cdac");
+      this.driftGradient?.addColorStop(0,"#d3e2ef");this.driftGradient?.addColorStop(.52,"#b9cfe0");this.driftGradient?.addColorStop(1,"#8daac4d8");
       return this.allowedFloor;
     }
     deposit(x,mass,allowed=this.floorMask()){
@@ -5139,7 +5144,7 @@ THE SOFTWARE.
       const right=this.snowCoverPoint(field,road,depth,(end+.975)/columns);
       let minimum=Math.min(left.y,right.y),maximum=Math.max(left.y,right.y),mass=0;
       const top=[],bottom=[];
-      const edgeReach=road ? .088 : .107;
+      const edgeReach=road ? .066 : .084;
       for(let column=start;column<=end;column++){
         const weight=weights[column];
         const reach=edgeReach*(.54+weight*.79);
@@ -5155,12 +5160,11 @@ THE SOFTWARE.
       field.clipActor?.(ctx,depth,Math.min(left.x,top[0].x,bottom[0].x)-1,minimum-1,
         Math.max(right.x,top.at(-1).x,bottom.at(-1).x)+1,maximum+1);
       const shade=ctx.createLinearGradient(0,minimum,0,Math.max(minimum+1,maximum));
-      shade.addColorStop(0,"#eef7ff00");
-      shade.addColorStop(.24,"#eef7ff80");
-      shade.addColorStop(.53,"#f6fbfff2");
-      shade.addColorStop(.77,"#deecf69a");
-      shade.addColorStop(1,"#d1e6f100");
-      ctx.fillStyle=shade;ctx.globalAlpha=(road ? .28 : .36)+mass*(road ? .30 : .43);
+      shade.addColorStop(0,road?"#a9c1d5":"#c4d6e7");
+      shade.addColorStop(.57,road?"#a3bbd1":"#bdd0e2");
+      shade.addColorStop(1,road?"#8fa9c1":"#a0b9cf");
+      const coverage=clamp((mass-.03)/.43,0,1);
+      ctx.fillStyle=shade;ctx.globalAlpha=(road ? .54 : .91)*coverage;
       ctx.beginPath();ctx.moveTo(left.x,left.y);
       for(const path of [top,bottom.reverse()]){
         const finish=path===top?right:left;
@@ -5169,11 +5173,20 @@ THE SOFTWARE.
           ctx.quadraticCurveTo(point.x,point.y,next?(point.x+next.x)*.5:finish.x,next?(point.y+next.y)*.5:finish.y);
         }
       }
-      ctx.closePath();ctx.fill();ctx.restore();
+      ctx.closePath();ctx.fill();
+      // The shallow shaded lip defines the surface without a glow around it.
+      ctx.globalAlpha=coverage*(road ? .23 : .47);ctx.strokeStyle="#7896b3";
+      ctx.lineWidth=(.65+depth*.55)*(road ? .58 : 1);ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(right.x,right.y);
+      for(let i=0;i<bottom.length;i++){
+        const point=bottom[i],next=bottom[i+1];
+        ctx.quadraticCurveTo(point.x,point.y,next?(point.x+next.x)*.5:left.x,next?(point.y+next.y)*.5:left.y);
+      }
+      ctx.stroke();ctx.restore();
     }
-    drawSnowOnTerrain(ctx,field,road){
+    drawSnowOnTerrain(ctx,field,road,deposits=road?this.villageRoad:this.villageGround){
       const columns=road?villageRoadColumns:villageSnowColumns;
-      const deposits=road?this.villageRoad:this.villageGround,weights=this.terrainSnowRow;
+      const weights=this.terrainSnowRow;
       if(road&&!field.roadAt(.5))return;
       for(let row=0;row<villageSnowRows;row++){
         const offset=row*columns,depth=(row+.50)/villageSnowRows;
@@ -5181,7 +5194,7 @@ THE SOFTWARE.
           const index=offset+column;
           const side=(column>0?deposits[index-1]:0)+(column+1<columns?deposits[index+1]:0);
           const adjacent=(deposits[index-columns]||0)+(deposits[index+columns]||0);
-          weights[column]=clamp((deposits[index]+side*.43+adjacent*.26)/32,0,1);
+          weights[column]=clamp((deposits[index]+side*.43+adjacent*.18)/32,0,1);
         }
         let start=0;
         while(start<columns){
@@ -5192,6 +5205,19 @@ THE SOFTWARE.
           start=end+1;
         }
       }
+    }
+    easeTerrainSnow(elapsed){
+      // Deposits and scoops are discrete. Ease their visible edges on the cached layer.
+      const blend=1-Math.exp(-clamp(elapsed,1,160)/250);
+      let settling=false;
+      for(const [visual,deposits] of [[this.terrainGroundVisual,this.villageGround],[this.terrainRoadVisual,this.villageRoad]]){
+        for(let i=0;i<visual.length;i++){
+          const delta=deposits[i]-visual[i];
+          if(Math.abs(delta)<.08)visual[i]=deposits[i];
+          else{visual[i]+=delta*blend;settling=true}
+        }
+      }
+      this.terrainSnowSettling=settling;
     }
     drawSnowCover(ctx,field){
       const layer=this.terrainSnowLayer??(this.terrainSnowLayer={canvas:document.createElement("canvas"),key:"",field:null,last:-Infinity});
@@ -5204,11 +5230,12 @@ THE SOFTWARE.
       }
       if(!layer.ctx)return;
       const now=performance.now();
-      if(changed||this.terrainSnowDirty&&now-layer.last>=(lowPower?200:125)){
+      if(changed||(this.terrainSnowDirty||this.terrainSnowSettling)&&now-layer.last>=(lowPower?150:85)){
+        this.easeTerrainSnow(Number.isFinite(layer.last)?now-layer.last:100);
         layer.last=now;layer.field=field;this.terrainSnowDirty=false;
         layer.ctx.clearRect(0,0,this.width,this.height);
-        this.drawSnowOnTerrain(layer.ctx,field,false);
-        this.drawSnowOnTerrain(layer.ctx,field,true);
+        this.drawSnowOnTerrain(layer.ctx,field,false,this.terrainGroundVisual);
+        this.drawSnowOnTerrain(layer.ctx,field,true,this.terrainRoadVisual);
       }
       ctx.globalAlpha=1;
       ctx.drawImage(layer.canvas,0,0,this.width,this.height);
@@ -5216,7 +5243,7 @@ THE SOFTWARE.
     drawVillageSnow(ctx,field){
       if(!field)return;
       this.drawSnowCover(ctx,field);
-      ctx.globalAlpha=.66;ctx.beginPath();
+      ctx.fillStyle="#c6d9eb";ctx.globalAlpha=.76;ctx.beginPath();
       for(const roof of field.roofs){
         const width=roof.right-roof.left;
         for(let i=0;i<villageRoofColumns;i++){
@@ -5295,8 +5322,9 @@ THE SOFTWARE.
     }
     clear(){
       this.floor.fill(0);this.head.fill(0);this.villageGround.fill(0);this.villageRoad.fill(0);this.villageRoof.fill(0);
-      if(this.terrainSnowLayer){releaseCanvasLayer(this.terrainSnowLayer);this.terrainSnowLayer.field=null}
-      this.terrainSnowDirty=true;
+      this.terrainGroundVisual.fill(0);this.terrainRoadVisual.fill(0);
+      if(this.terrainSnowLayer){releaseCanvasLayer(this.terrainSnowLayer);this.terrainSnowLayer.field=null;this.terrainSnowLayer.last=-Infinity}
+      this.terrainSnowDirty=true;this.terrainSnowSettling=false;
       this.chunks=[];this.shoveler=null;this.shovelNext=0;this.shovelFinished=-Infinity;
       this.lastShovelWasVillage=false;this.nextVillageSurvey=0;this.previewVillageShovel=false;this.previewVillageSite=null;
       this.meltedMass=0;this.clearedMass=0;this.sculptedMass=0;this.last=0;this.capAt=performance.now();
@@ -5424,9 +5452,9 @@ THE SOFTWARE.
           const shade=this.glow(ctx,x,y,radius,magic?'#11183350':'#101d3250','#101d3200');
           if(shade){ctx.fillStyle=shade;ctx.fillRect(x-radius,y-radius,radius*2,radius*2)}
         }
+        this.drawValleyMist(ctx,width,layout);
         this.drawGround(ctx,width,height,layout);
         for(const tree of layout.distantTrees)this.drawFir(ctx,tree.x,tree.y,tree.size,tree.seed,tree.distance);
-        this.drawValleyMist(ctx,width,height,layout);
       }
       this.drawStreet(ctx,layout,tv);
       ctx.restore();
@@ -5815,15 +5843,10 @@ THE SOFTWARE.
       });
     }
 
-    drawValleyMist(ctx,width,height,{plaza,snowfield}){
-      const lane=snowfield.roadAt(.12);
-      const x=lane?.x??width*.56,y=lane?.y??snowfield.horizon;
-      for(const [offset,heightOffset,spread,color] of [[-.20,-.27,.33,'#acc4d327'],[.02,-.04,.37,'#aacada37'],[.22,.07,.29,'#7fa7bb26']]){
-        ctx.save();ctx.translate(x+width*offset,y+plaza*heightOffset);ctx.scale(1,.19);
-        const mist=this.glow(ctx,0,0,Math.min(width*spread,Math.max(height,width)*.4),color,'#9ac0d300');
-        if(mist)this.disk(ctx,0,0,width*spread,mist);
-        ctx.restore();
-      }
+    drawValleyMist(ctx,width,{plaza,snowfield}){
+      const top=snowfield.horizon-plaza*.47,bottom=snowfield.horizon+plaza*.06;
+      ctx.fillStyle=this.gradient(ctx,0,top,0,bottom,[[0,'#91b0c600'],[.61,'#91b0c626'],[1,'#91b0c600']]);
+      ctx.fillRect(0,top,width,bottom-top);
     }
 
     traceTrack(ctx,street,from,to){
@@ -5844,29 +5867,31 @@ THE SOFTWARE.
       ctx.beginPath();ctx.moveTo(rim[0][0],rim[0][1]);
       for(let i=1;i<rim.length;i++)ctx.lineTo(rim[i][0],rim[i][1]);
       ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.clip();
-      ctx.fillStyle=this.gradient(ctx,0,horizon-plaza*.35,0,Math.max(h,ground+plaza*.19),[
-        [0,'#81a6bf00'],[.16,'#8eacc832'],[.37,'#a6bfd3c7'],[.56,'#b4cde1'],[.78,'#a2bdd4'],[1,'#739ab8']
-      ]);
+      const groundEnd=Math.max(h,ground+plaza*.15);
+      ctx.fillStyle=this.gradient(ctx,0,horizon-plaza*.27,0,groundEnd,[[0,'#718ca7'],[.36,'#8ca7c1'],[.76,'#a2b9cf'],[1,'#91abc5']]);
       ctx.fillRect(0,horizon-plaza, w,h-horizon+plaza);
-      // These large connected folds model the light and shadow of the snowpack.
-      const banks=[[-1,.14,.40,.22], [1,.23,.61,.12], [-1,.48,.43,.14], [1,.57,.63,.24], [-1,.82,.39,.07], [1,.91,.59,.045]];
+      // The bank face ends at the crest's shadow and the next plane starts at that same contour.
+      const banks=[[-1,.18,.37,.14], [1,.24,.63,.10], [-1,.62,.34,.15], [1,.71,.64,.12]];
       for(const [side,depth,meet,falloff] of banks){
         const edge=side===1?w:0,join=meet*w;
         const high=groundAt(edge,depth),low=groundAt(join,Math.min(1,depth+falloff));
+        const first=edge-side*w*.17,second=join+side*w*.11;
+        const y1=high-plaza*.072,y2=low+plaza*.018;
+        const crest=side===1?'#a1b9cf':'#afc7dc',shade=side===1?'#829db8':'#8ba6c1';
         ctx.beginPath();ctx.moveTo(edge,high);
-        ctx.bezierCurveTo(edge-side*w*.19,high-plaza*.15,join+side*w*.11,low+plaza*.065,join,low);
-        ctx.quadraticCurveTo(join+side*w*.16,low+plaza*.34,edge,h);
-        ctx.closePath();
-        ctx.fillStyle=this.gradient(ctx,edge,high-plaza*.17,join,low+plaza*.45,[
-          [0,'#c7e0f200'],[.20,'#e1eff8ab'],[.43,'#c6def05d'],[.74,'#597b9f30'],[1,'#597b9f00']
-        ]);ctx.fill();
+        ctx.bezierCurveTo(first,y1,second,y2,join,low);
+        ctx.quadraticCurveTo(join+side*w*.18,low+plaza*.23,edge,h);
+        ctx.closePath();ctx.fillStyle=this.gradient(ctx,0,high,0,groundEnd,[[0,crest],[.41,side===1?'#92abc5':'#9eb7ce'],[1,shade]]);ctx.fill();
+        const lip=Math.min(5,Math.max(1.45,plaza*.035));
+        ctx.beginPath();ctx.moveTo(edge,high);
+        ctx.bezierCurveTo(first,y1,second,y2,join,low);
+        ctx.bezierCurveTo(second,y2+lip*.48,first,y1+lip,edge,high+lip);
+        ctx.closePath();ctx.fillStyle='#64829f47';ctx.fill();
       }
       if(street.length){
         // The road is still snow-covered. Recessed tracks and piled shoulders give it a profile.
         this.traceTrack(ctx,street,0,1);
-        ctx.fillStyle=this.gradient(ctx,0,horizon,0,Math.max(h,ground+1),[
-          [0,'#8ea7b900'],[.29,'#c1d3df2f'],[.56,'#bed2e650'],[.83,'#b0c9df57'],[1,'#8facc82e']
-        ]);ctx.fill();
+        ctx.fillStyle=this.gradient(ctx,0,horizon,0,groundEnd,[[0,'#748fa9'],[.42,'#879fb8'],[.81,'#9eb6cc'],[1,'#8ca8c1']]);ctx.fill();
         this.dustStreet(ctx,snowfield);
         for(const house of houses){
           const x=house.x+house.w*(house.kind===2?.22:-.07),y=house.y-1;
@@ -5878,28 +5903,46 @@ THE SOFTWARE.
           ctx.lineTo(edge,lane.y-width*.69);
           ctx.quadraticCurveTo(x+Math.sign(edge-x)*width*3.1,y+plaza*.073,x+width,y);
           ctx.closePath();
-          ctx.fillStyle=this.gradient(ctx,x,y,edge,lane.y,[[0,'#efd1a35c'],[.28,'#bdcfde7a'],[.70,'#a3bdd567'],[1,'#a1c0d832']]);ctx.fill();
+          ctx.fillStyle=this.gradient(ctx,x,y,edge,lane.y,[[0,'#acb8bb'],[.34,'#a7bacb'],[1,'#91abc2']]);ctx.fill();
         }
       }
+      this.drawSnowGrain(ctx,w,snowfield);
       for(const lamp of lanterns){
-        const y=lamp.y+lamp.pole*.77,r=Math.max(7,lamp.pole*.82);
+        const y=lamp.y+lamp.pole*.77,r=Math.max(7,lamp.pole*.68);
         ctx.save();ctx.translate(lamp.x,y);ctx.scale(1,.29);
-        const light=this.glow(ctx,0,0,r,'#ffce845e','#ffd19300');
+        const light=this.glow(ctx,0,0,r,'#ffce8450','#ffd19300');
         if(light)this.disk(ctx,0,0,r,light);
         ctx.restore();
       }
       ctx.restore();
     }
 
+    drawSnowGrain(ctx,width,field){
+      const count=Math.min(260,Math.max(85,Math.round(width*.21)));
+      for(const [turn,color] of [[0,'#d7e6f02f'],[1,'#526e9034']]){
+        ctx.beginPath();
+        for(let i=0;i<count;i++){
+          const seed=i*2+turn,x=width*this.random(seed+409),depth=.14+.85*this.random(seed+529);
+          const y=field.groundAt(x,depth),length=(.4+1.3*this.random(seed+603))*(.4+depth*.75);
+          ctx.moveTo(x,y);ctx.lineTo(x+length,y-length*.31);
+        }
+        ctx.lineWidth=.67;ctx.strokeStyle=color;ctx.stroke();
+      }
+    }
+
     dustStreet(ctx,field){
       const bottom=field.street.at(-1).y;
-      const shoulder=this.gradient(ctx,0,field.horizon,0,bottom,[[0,'#d0e7f700'],[.42,'#e2eef838'],[.76,'#e1f0fa6b'],[1,'#c7e0f24c']]);
-      const rut=this.gradient(ctx,0,field.horizon,0,bottom,[[0,'#5e7d9d00'],[.30,'#577a9627'],[.70,'#4d74984d'],[1,'#49698840']]);
+      const shoulder=this.gradient(ctx,0,field.horizon,0,bottom,[[0,'#819bb4'],[.47,'#9fb8d0'],[1,'#acc3d8']]);
+      const rut=this.gradient(ctx,0,field.horizon,0,bottom,[[0,'#69839e'],[.48,'#7894b0'],[1,'#809db7']]);
       for(const [from,to] of [[.015,.15],[.86,.985]]){
         this.traceTrack(ctx,field.street,from,to);ctx.fillStyle=shoulder;ctx.fill();
       }
       for(const [from,to] of [[.27,.39],[.62,.73]]){
         this.traceTrack(ctx,field.street,from,to);ctx.fillStyle=rut;ctx.fill();
+      }
+      const rutLip=this.gradient(ctx,0,field.horizon,0,bottom,[[0,'#7d96ae'],[.62,'#9db6cc'],[1,'#a5bed4']]);
+      for(const from of [.373,.715]){
+        this.traceTrack(ctx,field.street,from,from+.019);ctx.fillStyle=rutLip;ctx.fill();
       }
       // A single short trail on the shoulder, set into the snow instead of drawn on top.
       for(let i=0;i<8;i++){
@@ -6723,13 +6766,14 @@ THE SOFTWARE.
       this.villageContext=villageCanvas?.getContext?.("2d")||null;
       this.village=villageCanvas?new ChristmasVillage():null;
       this.villageMotion=villageCanvas?ChristmasMarketMotion:null;
-      this.villageLayout=null;this.villageStamp="";
+      this.villageLayout=null;this.villageStamp="";this.villageDirty=true;
       this.width=0;this.height=0;this.last=0;this.lastAmbient=-Infinity;this.enabled=false;this.props=[];this.wipes=[];this.bag=[];this.previewFeature=null;this.brokenLight=-1;this.waveAt=-Infinity;this.story=null;this.lastPlow=0;this.previewUntil=0;
       this.baubles=Array.from({length:4},(_,i)=>({a:Math.sin(i)*.12,v:0}));this.elfNextAt=performance.now()+90000;this.snowmanNextAt=performance.now()+28000;
     }
     configure(){
       const enabled=activeSeason()==="winter";
       if(this.enabled&&!enabled)this.clear();this.enabled=enabled;
+      this.villageDirty=true;
       const profile=effectivePerformance(),signature=String(winterMagicOn())+'|'+(facePreferences.festiveDisabled||[]).join('|');
       if(this.profile!==profile||!this.width){this.profile=profile;this.resize()}
       if(this.signature!==signature){this.signature=signature;this.bag=[];this.previewFeature=null}
@@ -6747,12 +6791,26 @@ THE SOFTWARE.
       this.measureCover();this.lastAmbient=-Infinity;
     }
     measureCover(){
-      const box=selector=>{const r=document.querySelector(selector)?.getBoundingClientRect();return r?.width>0&&r?.height>0?{left:r.left,top:r.top,right:r.left+r.width,bottom:r.top+r.height}:null};
+      const box=(selector,useLayoutPosition=false)=>{
+        const node=document.querySelector(selector),parent=useLayoutPosition?node?.offsetParent:null;
+        let left,top,width,height;
+        if(parent){
+          const origin=parent.getBoundingClientRect();
+          left=origin.left+parent.clientLeft+node.offsetLeft-parent.scrollLeft;
+          top=origin.top+parent.clientTop+node.offsetTop-parent.scrollTop;
+          width=node.offsetWidth;height=node.offsetHeight;
+        }else{
+          const rect=node?.getBoundingClientRect();if(!rect)return null;
+          ({left,top,width,height}=rect);
+        }
+        return width>0&&height>0?{left,top,right:left+width,bottom:top+height}:null;
+      };
       this.cover=box(".art-wrap");this.metaBounds=box(".meta");this.toolbarBounds=box(".mini-actions");this.captionBounds=facePreferences.homeLyrics?box(".home-lyrics"):null;
-      if(this.villageCanvas)this.backdropFace=box(".vibe-face");
+      // The face's own beat transform must not move the village's layout or shade.
+      if(this.villageCanvas)this.backdropFace=box(".vibe-face",true);
       const dock=document.querySelector(".controls")?.getBoundingClientRect();this.dockTop=dock?.top>this.height*.5?dock.top-8:null;
       const timeline=document.querySelector(".timeline")?.getBoundingClientRect();this.timelineTop=timeline?.top>this.height*.5?timeline.top-8:null;
-      this.villageStamp="";
+      this.villageDirty=true;
     }
     sceneObstacles(includeLyrics=true){return [this.cover,this.metaBounds,includeLyrics?this.captionBounds:null,app.dataset.controlsHidden!=="true"?this.toolbarBounds:null].filter(Boolean)}
     safePoint(x,y,rx=30,ry=rx,layout={}){
@@ -6855,7 +6913,7 @@ THE SOFTWARE.
     snowmanPreference(area){return {id:area.id,u:area.x/area.width,depth:area.depth}}
     snowmanWorkArea(needsSnow,preference=null){
       if(needsSnow&&(!winterSnow.enabled||!motionLevel()))return null;
-      if(!this.villageStamp&&this.enabled)this.drawVillage(performance.now(),effectivePerformance()==="tv");
+      if((this.villageDirty||!this.villageStamp)&&this.enabled)this.drawVillage(performance.now(),effectivePerformance()==="tv");
       const field=winterSnow.sceneSnowfield();
       const {left,right,top}=sceneViewport,ground=this.groundY()-1;
       const margin=6;
@@ -7066,6 +7124,7 @@ THE SOFTWARE.
       this.villageStamp="";this.villageLayout=null;
     }
     drawVillage(now,tv){
+      this.villageDirty=false;
       const village=this.ambientOn("village",now),forest=this.ambientOn("forest",now);
       const canvas=this.villageCanvas,ctx=this.villageContext;
       if(!canvas||!ctx)return;
@@ -7074,13 +7133,15 @@ THE SOFTWARE.
       const magic=winterMagicOn();
       const ratio=Math.min(window.devicePixelRatio||1,2.25,Math.sqrt((tv?2500000:8400000)/(width*height)));
       const backingWidth=Math.max(1,Math.floor(width*ratio)),backingHeight=Math.max(1,Math.floor(height*ratio));
-      const stamp=[backingWidth,backingHeight,viewport.left,viewport.top,viewport.right,viewport.bottom,ground,village,forest,magic].join(":");
+      const obstacles=[...this.sceneObstacles(),this.backdropFace].filter(Boolean);
+      const protectedBounds=obstacles.flatMap(({left,top,right,bottom})=>[left,top,right,bottom].map(Math.round));
+      const stamp=[width,height,backingWidth,backingHeight,viewport.left,viewport.top,viewport.right,viewport.bottom,ground,village,forest,magic,tv,...protectedBounds].join(":");
       if(this.villageStamp===stamp)return;
       if(canvas.width!==backingWidth||canvas.height!==backingHeight){canvas.width=backingWidth;canvas.height=backingHeight}
       ctx.setTransform(backingWidth/width,0,0,backingHeight/height,0,0);
       ctx.clearRect(0,0,width,height);
-      const obstacles=[...this.sceneObstacles(),this.backdropFace].filter(Boolean);
       this.villageLayout=this.village.draw(ctx,{width,height,viewport,ground,obstacles,forest,village,tv,magic,focus:this.backdropFace});
+      this.villageWidth=width;this.villageHeight=height;
       canvas.hidden=false;this.villageStamp=stamp;
     }
     drawAmbient(now){
@@ -7201,9 +7262,12 @@ THE SOFTWARE.
     }
     tick(now){
       if(!this.enabled||document.visibilityState!=='visible'){this.last=0;return}
+      const tv=effectivePerformance()==="tv";
+      // Commit the scenery and its snow projection together before the snow frame uses either.
+      if(this.villageDirty)this.drawVillage(now,tv);
       const dt=this.last?clamp((now-this.last)/1000,0,.05):0;this.last=now;
       if(motionLevel())this.step(dt,now);else this.props=this.props.filter(prop=>prop.until>now);
-      if(now-this.lastAmbient>=(effectivePerformance()==='tv'?100:34)){this.lastAmbient=now;this.drawAmbient(now)}
+      if(now-this.lastAmbient>=(tv?100:34)){this.lastAmbient=now;this.drawAmbient(now)}
       if(this.ctx){
         this.ctx.clearRect(0,0,this.width,this.height);
         if(this.props.length||this.story){

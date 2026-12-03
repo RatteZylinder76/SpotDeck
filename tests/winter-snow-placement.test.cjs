@@ -394,16 +394,18 @@ function neighbouringDepositsJoinAcrossTheSlope() {
   const worldX = column=>field.left + column/columns*(field.right-field.left);
   const along = Array.from({length: 25}, (_,i) => worldX(first+.65+i/24*1.7));
   const inRow = Array.from({length: 21}, (_,i) => (row+.18+i/20*.64)/rows);
-  assert(inRow.some(depth=>along.every(x=>terrainPaint(x,field.groundAt(x,depth))>.035)),
+  assert(inRow.some(depth=>along.every(x=>terrainPaint(x,field.groundAt(x,depth))>.72)),
     'Adjacent settled patches render one continuous layer along the sloping terrain');
   const x = worldX(first+1.5);
   const edgeProfile = Array.from({length: 140}, (_,i) => {
     const depth = .24+i*.0048;
     return terrainPaint(x,field.groundAt(x,depth));
   });
-  const peak = Math.max(...edgeProfile);
-  assert(peak>.08 && edgeProfile.some(alpha=>alpha>peak*.1&&alpha<peak*.8),
-    'The snow layer fades at its margins instead of ending in a hard outline');
+  const core = edgeProfile.filter(alpha=>alpha>.76).length;
+  const visible = edgeProfile.filter(alpha=>alpha>.035).length;
+  const faint = edgeProfile.filter(alpha=>alpha>.035&&alpha<.2).length;
+  assert(visible>0 && core>visible*.42 && faint<visible*.1,
+    'The deposit has a broad solid core and a defined edge with little translucent haze');
   close(h.run('winterSnow.totalMass()'), mass, 'Smoothing the drawn snow does not create physical snow');
 
   const roadColumns = h.run('villageRoadColumns');
@@ -413,7 +415,7 @@ function neighbouringDepositsJoinAcrossTheSlope() {
     const lane=field.roadAt(depth);
     return roadPaint(lane.x,field.groundAt(lane.x,depth));
   });
-  assert(Math.max(...roadOpacity)>.035 && Math.max(...roadOpacity)<.7,
+  assert(Math.max(...roadOpacity)>.32 && Math.max(...roadOpacity)<.7,
     'Snow settles continuously on the road while its underlying track remains visible');
   assert(inRow.every(depth=>{
     const lane=field.roadAt(depth),left=lane.left-10,right=lane.right+10;
@@ -430,6 +432,53 @@ function neighbouringDepositsJoinAcrossTheSlope() {
   assert(cached.pixels > 1 && cached.pixels <= 560000, 'The terrain coating uses a bounded canvas');
   assert.equal(cached.repeat, 0, 'Unchanged snow uses the cached coating between animation frames');
   assert.equal(cached.released, 1, 'Clearing the snow releases the coating buffer');
+}
+
+function terrainSnowEasesBetweenCacheUpdates() {
+  const h = harness({width: 844, height: 390, preferences: winter});
+  let time = 0;
+  h.context.performance.now = () => time;
+  h.run('festiveWorld.drawVillage(performance.now(),false);winterSnow.clear()');
+  const paint = () => h.run('winterSnow.drawSnowCover(winterSnow.ctx,winterSnow.sceneSnowfield())');
+  const visible = () => h.run('winterSnow.terrainRoadVisual.reduce((total,mass)=>total+mass,0)');
+  const advance = (frames=1) => {
+    for (let frame=0;frame<frames;frame++) {
+      time += 100;
+      paint();
+    }
+  };
+  paint();
+  const canvas = h.run('winterSnow.terrainSnowLayer.canvas');
+  h.run(`(() => {
+    const depth=.56,field=winterSnow.sceneSnowfield();
+    winterSnow.depositVillageSnow(field.roadAt(depth).x,depth,28,field);
+  })()`);
+  const physical = h.run('winterSnow.villageDepositMass()');
+  assert(physical > 0);
+
+  advance();
+  const firstFrame = visible();
+  assert(firstFrame > 0 && firstFrame < physical, 'A full new deposit builds visually over multiple cached paints');
+  advance();
+  const secondFrame = visible();
+  assert(secondFrame > firstFrame && secondFrame <= physical, 'Settled cover increases smoothly without overshooting');
+  advance(24);
+  assert(Math.abs(visible()-physical)<.1, 'The displayed cover settles on the measured amount of snow');
+  close(h.run('winterSnow.villageDepositMass()'), physical, 'Easing the snow cover leaves the stored deposits intact');
+  const calls = h.run('winterSnow.terrainSnowLayer.ctx.calls');
+  advance(5);
+  assert.equal(h.run('winterSnow.terrainSnowLayer.ctx.calls'), calls, 'Stable snow retains the cached coating as time advances');
+
+  const taken = h.run(`(() => {
+    const depth=.56,field=winterSnow.sceneSnowfield();
+    return winterSnow.takeVillageSnow(field.roadAt(depth).x,depth,25,100);
+  })()`);
+  close(taken, physical, 'The stored deposit is removed with a single scoop');
+  advance();
+  assert(visible()>0 && visible()<physical, 'The visible coating recedes without vanishing in the scoop frame');
+  advance(24);
+  close(visible(), 0, 'The visible coating finishes receding after a scoop');
+  assert.equal(h.run('winterSnow.terrainSnowLayer.canvas'), canvas, 'Snow growth and removal reuse the same terrain canvas');
 }
 
 function childClearsTheVillageRoad() {
@@ -527,6 +576,7 @@ snowfallBudget();
 stormFrontsAndSnowCollection();
 villageSnowAtMultipleDepths();
 neighbouringDepositsJoinAcrossTheSlope();
+terrainSnowEasesBetweenCacheUpdates();
 childFinishesAndAdapts();
 childClearsTheVillageRoad();
 console.log('PASS storm and responsive snow budgets, continuous ground cover, village surface landings, rotation, and complete adaptive shoveling.');
