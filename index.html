@@ -1072,8 +1072,8 @@
     #showExit{position:fixed;left:calc(var(--safe-l) + 10px);top:calc(var(--safe-t) + 10px);z-index:75;width:44px;height:44px;border-radius:50%;font-size:27px;line-height:1;color:#f6f8f5;background:#13201d9c;cursor:pointer;pointer-events:auto}
     .home-lyrics{position:relative;--line-size:clamp(12px,min(2.2vw,2.8vh),25px);width:min(96%,740px);height:var(--home-lyrics-space);flex:0 0 auto;text-align:center;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:4px;color:#f0f7f2;pointer-events:none;line-height:1.2;font-size:var(--line-size);padding:2px 8px}
     .home-lyrics-lines{position:absolute;inset:2px 8px;display:grid;grid-template-rows:repeat(3,minmax(0,1fr))}.home-lyrics-lines>div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:0;align-self:center}.home-lyrics-outgoing{height:calc((100% - 4px) * 4 / 3);bottom:auto;grid-template-rows:repeat(4,minmax(0,1fr));pointer-events:none}.home-lyrics[data-scrolling="true"] #homeLyricsLines{opacity:0}
-    .home-lyric-context{opacity:.45;font-size:.78em}
-    .home-lyric-current{font-weight:750;text-shadow:0 2px 12px #0009}
+    .home-lyric-context{opacity:.60;font-size:.78em;text-shadow:0 1px 3px #07111cee,0 2px 7px #07111cbd}
+    .home-lyric-current{font-weight:750;text-shadow:0 1px 3px #07111cf5,0 2px 10px #07111cdb}
     .app[data-home-lyrics="true"] .face-panel{flex-direction:column;gap:clamp(2px,1vh,10px);--home-lyrics-space:clamp(58px,12vh,108px)}
     .app[data-home-lyrics="true"] .vibe-face{width:min(calc(100cqw / 1.44),max(36px,calc((100cqh - var(--home-lyrics-space) - 12px) / 1.46)),var(--face-cap))}
     @media(max-height:430px){.home-lyrics{--line-size:clamp(11px,3vh,15px);gap:2px}.app[data-home-lyrics="true"] .face-panel{--home-lyrics-space:54px}.vice-radio{letter-spacing:.12em}}
@@ -1344,7 +1344,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.5" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.6" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1469,7 +1469,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.03.5</strong>
+        <strong id="appVersion">Version 2026.12.03.6</strong>
         <span id="appReleaseDate">Stand: 03.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2153,7 +2153,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.03.5","releasedAt":"2026-12-03","sourceId":"fc066a68c703a9d576d931f1fd6ac5a3fa63b1237324c64fa975db9a18a7d423"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.03.6","releasedAt":"2026-12-03","sourceId":"6a0b72d4135ebb2ff27d20d0b6d9c2c7d3f628cfca546daf6f2bb854626f9dbd"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -6754,7 +6754,7 @@ THE SOFTWARE.
       const timeline=document.querySelector(".timeline")?.getBoundingClientRect();this.timelineTop=timeline?.top>this.height*.5?timeline.top-8:null;
       this.villageStamp="";
     }
-    sceneObstacles(){return [this.cover,this.metaBounds,this.captionBounds,app.dataset.controlsHidden!=="true"?this.toolbarBounds:null].filter(Boolean)}
+    sceneObstacles(includeLyrics=true){return [this.cover,this.metaBounds,includeLyrics?this.captionBounds:null,app.dataset.controlsHidden!=="true"?this.toolbarBounds:null].filter(Boolean)}
     safePoint(x,y,rx=30,ry=rx,layout={}){
       const v=sceneViewport,bottom=(layout.bottom??this.groundY())-4;
       let regions=[{left:v.left+4,right:v.right-4,top:v.top+4,bottom}];
@@ -7218,7 +7218,8 @@ THE SOFTWARE.
       const rectangle=(left,top,right,bottom)=>{
         ctx.moveTo(left,top);ctx.lineTo(right,top);ctx.lineTo(right,bottom);ctx.lineTo(left,bottom);ctx.closePath();
       };
-      for(const box of this.sceneObstacles()){
+      // Lyrics reserve room for important poses, but moving scenery passes behind their glyphs.
+      for(const box of this.sceneObstacles(false)){
         ctx.beginPath();rectangle(-16,-16,this.width+16,this.height+16);
         rectangle(Math.max(-15,box.left-6),Math.max(-15,box.top-6),Math.min(this.width+15,box.right+6),Math.min(this.height+15,box.bottom+6));
         ctx.clip("evenodd");
@@ -7456,7 +7457,7 @@ THE SOFTWARE.
   // END QUIET EVENING
   const eveningBackdrop={canvas:$("eveningBackdrop"),key:""};
   const eveningRain={canvas:$("eveningRain"),key:"",ctx:null,last:-Infinity,obstacles:[]};
-  const eveningObstacles=[vibeFace,$("homeLyrics"),...[".art-wrap",".meta",".timeline",".controls",".mini-actions"].map(selector=>document.querySelector(selector))].filter(Boolean);
+  const eveningObstacles=[vibeFace,...[".art-wrap",".meta",".timeline",".controls",".mini-actions"].map(selector=>document.querySelector(selector))].filter(Boolean);
   function releaseCanvasLayer(layer){
     layer.canvas.hidden=true;
     if(!layer.key)return;
@@ -8135,11 +8136,12 @@ THE SOFTWARE.
       this.showBeats=0;
       this.playbackKey=null;
       this.enabledUnits=[];
+      this.caption=$("homeLyrics");
       this.elements=[
         document.querySelector(".art-wrap")||art,
         document.querySelector(".meta")||title,
         document.querySelector(".meta")?null:artists,
-        $("homeLyrics"),partyProgress,partyExit,$("showExit"),connect
+        partyProgress,partyExit,$("showExit"),connect
       ].filter(Boolean);
       this.controls=[
         $("progress"),document.querySelector(".controls"),
@@ -8212,6 +8214,8 @@ THE SOFTWARE.
         .filter(element=>!element.hidden)
         .map(element=>element.getBoundingClientRect())
         .filter(rect=>rect.width>0&&rect.height>0);
+      const caption=this.caption.hidden?null:this.caption.getBoundingClientRect();
+      this.captionBounds=caption?.width>0&&caption.height>0?caption:null;
       const face=vibeFace.getBoundingClientRect();
       this.face=face.width&&face.height?{
         left:face.left-vibeMotion.x,top:face.top-vibeMotion.y,width:face.width,height:face.height
@@ -8229,7 +8233,7 @@ THE SOFTWARE.
     fixturePosition(id,x,y,halfWidth,halfHeight){
       if(!this.fixturePositions.has(id)){
         const face=partyPresentation.faceBounds||this.currentFace();
-        const obstacles=[...this.fixedMasks,...(face?[face]:[])].map(rect=>({
+        const obstacles=[...this.fixedMasks,this.captionBounds,face].filter(Boolean).map(rect=>({
           left:rect.left,top:rect.top,right:rect.left+rect.width,bottom:rect.top+rect.height
         }));
         const layout={width:this.width,bottom:this.bounds.bottom,obstacles};
@@ -8260,15 +8264,20 @@ THE SOFTWARE.
         this.fadeForegroundLight(rect,padding,.72);
       }
       const movingFace=partyPresentation.faceBounds||face;
-      if(movingFace)this.fadeForegroundLight(movingFace,padding,.62);
+      if(movingFace){
+        const caption=this.captionBounds,centre=movingFace.top+movingFace.height*.5;
+        const captionBelow=caption&&caption.top>centre&&caption.left<movingFace.right&&caption.right>movingFace.left;
+        const depth=captionBelow?Math.max(movingFace.height*.32,caption.top-centre+4):Infinity;
+        this.fadeForegroundLight(movingFace,padding,.62,depth);
+      }
       ctx.restore();
     }
 
-    fadeForegroundLight(rect,padding,spread){
+    fadeForegroundLight(rect,padding,spread,maxDepth=Infinity){
       const ctx=this.ctx;
       ctx.save();
       ctx.translate(rect.left+rect.width/2,rect.top+rect.height/2);
-      ctx.scale(rect.width*spread+padding,rect.height*spread+padding);
+      ctx.scale(rect.width*spread+padding,Math.min(rect.height*spread+padding,maxDepth));
       ctx.beginPath();
       ctx.ellipse(0,0,1,1,0,0,Math.PI*2);
       ctx.fill();
@@ -8325,7 +8334,7 @@ THE SOFTWARE.
         this.hide();
         return;
       }
-      const visibleButtons=partyHidden+":"+String($("showExit").hidden)+":"+String(partyProgress.hidden);
+      const visibleButtons=[partyHidden,$("showExit").hidden,partyProgress.hidden,this.caption.hidden].join(":");
       if(visibleButtons!==this.visibleButtons){
         this.visibleButtons=visibleButtons;
         this.bounds=null;
@@ -8935,7 +8944,7 @@ THE SOFTWARE.
   }
   if(typeof ResizeObserver!=="undefined"){
     const sceneObserver=new ResizeObserver(invalidateSceneGeometry);
-    const layoutSelectors=[".now",".art-wrap",".meta",".mini-actions",".timeline",".controls"];
+    const layoutSelectors=[".now",".art-wrap",".meta",".home-lyrics",".mini-actions",".timeline",".controls"];
     for(const node of [$("sceneSafeArea"),vibeFace,...layoutSelectors.map(selector=>document.querySelector(selector))])if(node)sceneObserver.observe(node);
   }
   window.addEventListener('resize',()=>festiveWorld.resize());

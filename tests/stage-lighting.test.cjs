@@ -268,12 +268,26 @@ test('landscape lighting protects the player while a preview can be started from
 
   const frame = rig.paint().at(-1);
   assert(frame, 'Preview creates a painted frame');
-  for (const key of ['cover', 'metadata', 'face', 'lyrics', 'timeline', 'controls', 'toolbar']) {
+  function isMasked(x, y) {
+    return frame.erased.some(rect => rect.left <= x && rect.right >= x && rect.top <= y && rect.bottom >= y);
+  }
+  for (const key of ['cover', 'metadata', 'face', 'timeline', 'controls', 'toolbar']) {
     const target = geometry[key];
     const x = target.left + target.width / 2;
     const y = target.top + target.height / 2;
-    assert(frame.erased.some(rect => rect.left <= x && rect.right >= x && rect.top <= y && rect.bottom >= y), `${key} is masked out in landscape`);
+    assert(isMasked(x, y), `${key} is masked out in landscape`);
   }
+  const lyrics = geometry.lyrics;
+  const x = lyrics.right - 5;
+  const y = lyrics.bottom - 3;
+  assert.equal(isMasked(x, y), false, 'Lighting remains visible behind the Lyrics row, away from other foreground masks');
+  assert.equal(isMasked(lyrics.left + lyrics.width * .5, lyrics.top + lyrics.height * .5), false,
+    'The face protection tapers before the centre of the adjacent Lyrics row');
+  const radius = 7;
+  const anchor = h.run(`stageLighting.fixturePosition('lyrics-test',${x},${y},${radius},${radius})`);
+  const halfSize = radius * anchor.scale;
+  assert(anchor.x + halfSize <= lyrics.left || anchor.x - halfSize >= lyrics.right || anchor.y + halfSize <= lyrics.top || anchor.y - halfSize >= lyrics.bottom,
+    'Fixtures still use the Lyrics bounds when choosing their placement');
 });
 
 test('a known beat grid varies the lights during playback, and pausing settles the display', () => {
