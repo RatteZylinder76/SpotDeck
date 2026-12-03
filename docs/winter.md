@@ -16,11 +16,17 @@ With the player visible, snow collects above the timeline and dock. When Party o
 
 The snowbank stays shallow around the village, with lower piles on short screens. When snow builds up, the child visits sooner and carries more loads. Each load leaves the scene when the child clears the visible edge. The clear action and disabling ambient snow reset accumulated snow.
 
-The **Schneesturm** setting adds denser snowfall and wind gusts when the ambient background is active. It is off by default and is saved with the winter settings. Short landscape screens and TV mode use fewer flakes. Hidden tabs pause snow simulation, while reduced motion keeps existing snow still. Canvas memory and falling snow portions stay bounded in both weather modes.
+The **Schneesturm** setting alternates between quiet snowfall and fronts that build and ease over several seconds. There are occasional reversals in wind direction. Nearby flakes move faster and draw longer trails in a gust, while distant flakes remain smaller and drift more slowly. Chimney smoke follows the same wind. The setting is off by default and requires the ambient background. Short landscape screens and TV mode use fewer flakes. Hidden tabs pause the weather clock, while reduced motion keeps existing snow still.
+
+## Christmas village depth
+
+The mountain ridges soften into rows of pines and a village on the same snow-covered terrain. A winding path, smaller buildings in the distance and larger buildings in the foreground establish perspective. Warm pools of lamplight, contact shadows, roof snow and siding details follow the scale of each building. The static village canvas is rebuilt only when the layout or scenery changes.
 
 ## Scenes and controls
 
-Six bounded major scenes share the existing one-scene queue: sleigh (with following gaze), Santa hat, scarf, ice/shivering/breath, snowman and shaking off snow. Existing tap reactions retain gaze priority. Scene frequency and automatic surprises reuse the existing controls. Christmas/snow words can request seasonal scenes; ordinary lyric-driven reactions still use the existing mouth and emoji system. Easter-egg confetti uses winter decorations in winter mode. Halloween remains explicitly selectable.
+The original winter scenes share the existing one-scene queue. The sleigh, Santa hat, scarf, ice and face-side snowman have shaded details. In **Kinder bauen einen Schneemann**, two children collect snow from nearby ground, roll and stack the balls, then decorate the result. The automatic scene needs enough settled snow and a clear spot. A manual preview is available in **Winterszene auswählen**. Snow used for the scene is removed from the local piles. The existing snow-shovelling child completes any trip in progress before yielding the area to the builders.
+
+Existing tap reactions retain gaze priority. Scene frequency and automatic surprises use the existing controls. Christmas and snow words can request seasonal scenes. Ordinary lyric-driven reactions use the existing mouth and emoji system. Easter-egg confetti uses winter decorations in winter mode. Halloween remains explicitly selectable.
 
 Settings offers a scene preview action and Snow clear. The default frequency remains spaced apart rather than constantly replacing the face. Scene preview is explicit and works even with automatic surprises disabled.
 
@@ -38,6 +44,6 @@ node tests/mobile-scenes.test.cjs
 node tests/stage-lighting.test.cjs
 ```
 
-Winter tests cover migration, preserved preferences, six scene lifecycles, gaze/shivering, head collision, autonomous shaking, mass transfer through falling portions to the floor, pointer/resize mass conservation, TV/mobile/retina limits, hidden tabs, reduced motion, clearing and persistence. Bounded simulations exercise minute-long operation. Original face CSS blocks and mouth markup were compared to the previous working source and are unchanged. The interactive in-chat preview uses the existing white face appearance and seasonal graphics; it is a focused development preview, not a logged-in Spotify session.
+Winter tests cover migration, preserved preferences, scene lifecycles, gaze, shivering, head collision, autonomous shaking, mass transfer to the floor and to the snowman, pointer and resize conservation, TV, mobile and retina limits, hidden tabs, reduced motion, clearing and persistence. Bounded simulations exercise minute-long operation and measure gust strength, direction and transitions. The interactive in-chat preview uses the existing white face appearance and seasonal graphics with simulated playback.
 
 Physical phone/TV performance, hour-long rendering and audio playback still depend on the user's device. The model uses an approximate head surface and lightweight snow mass transfer, not full rigid-body simulation.

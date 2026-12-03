@@ -215,15 +215,17 @@ function snowfallBudget() {
     const normal = flakeCount();
     assert(normal > 0 && normal <= normalCap);
     const sampleDrift = () => h.run(`(() => {
-      const flakes = winterSnow.flakes;
+      const flakes = winterSnow.flakes, age = winterSnow.stormAge;
       let total = 0;
+      winterSnow.stormAge = 11;
       for (const now of [200, 980, 1620, 2110, 3870]) {
-        const seed = {...flakes[0],x:330,y:32,r:1.75,v:35,phase:.42};
+        const seed = {...flakes[0],x:330,y:32,r:1.75,v:35,vx:0,depth:2,phase:.42};
         winterSnow.flakes = [seed];
         winterSnow.step(.05, now);
         total += Math.abs(seed.x - 330);
       }
       winterSnow.flakes = flakes;
+      winterSnow.stormAge = age;
       return total;
     })()`);
     const sampleWind = width === 844;
@@ -242,6 +244,41 @@ function snowfallBudget() {
   const before = quiet.run('winterSnow.totalMass()');
   quiet.step(7000);
   close(quiet.run('winterSnow.totalMass()'), before, 'Reduced motion takes priority over storm motion');
+}
+
+function stormFrontsAndSnowCollection() {
+  const h = harness({width: 844, height: 390, preferences: {...winter, winterStorm: true}});
+  const weather = h.run(`(() => {
+    const samples = Array.from({length: 1200}, (_,i) => winterWeatherAt(i * .05));
+    return {
+      slow: samples.filter(sample => sample.strength < .2).length,
+      strong: samples.filter(sample => sample.strength > .65).length,
+      forward: samples.some(sample => sample.wind > 80),
+      reverse: samples.some(sample => sample.wind < -40),
+      smooth: samples.slice(1).every((sample, i) => Math.abs(sample.wind - samples[i].wind) < 6),
+      depthCount: new Set(winterSnow.flakes.map(flake => flake.depth)).size
+    };
+  })()`);
+  assert(weather.slow > 160 && weather.strong > 50, 'Quiet stretches and sustained gusts last long enough to see');
+  assert(weather.forward && weather.reverse && weather.smooth, 'Wind changes strength and direction continuously');
+  assert.equal(weather.depthCount, 3, 'Weather stays detailed with three fixed particle depths');
+
+  const moved = h.run(`(() => {
+    const x = 420, outside = 660, radius = 30;
+    winterSnow.floor.fill(0);
+    winterSnow.deposit(x,42);
+    winterSnow.deposit(x+14,58);
+    winterSnow.deposit(outside,70);
+    const mass = winterSnow.totalMass(), local = winterSnow.groundSnowMass(x,radius);
+    const picked = winterSnow.takeGroundSnow(x,radius,56);
+    return {picked, local, after:winterSnow.groundSnowMass(x,radius), far:winterSnow.groundSnowMass(outside,18),
+      totalBefore:mass, totalAfter:winterSnow.totalMass(), tracked:winterSnow.sculptedMass};
+  })()`);
+  assert.equal(moved.picked, 56, 'A snowman takes only the amount it needs from nearby ground');
+  close(moved.after, moved.local - moved.picked, 'The same snow disappears from the ground');
+  close(moved.far, 70, 'Collecting snow leaves other banks undisturbed');
+  close(moved.totalBefore, moved.totalAfter, 'Snow transferred to a prop is accounted for');
+  close(moved.tracked, moved.picked, 'The snowman uses a scalar tally instead of storing particles');
 }
 
 function childFinishesAndAdapts() {
@@ -302,5 +339,6 @@ function childFinishesAndAdapts() {
 stormPreference();
 visibleGroundAndRotation();
 snowfallBudget();
+stormFrontsAndSnowCollection();
 childFinishesAndAdapts();
 console.log('PASS opt-in storm settings and limits, responsive snow placement, rotation, and complete adaptive shoveling.');

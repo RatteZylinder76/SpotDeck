@@ -293,6 +293,67 @@ test('a known beat grid varies the lights during playback, and pausing settles t
   assert.deepEqual(levels(rig.paint().at(-1)), levels(paused), 'Lighting dims and stops pulsing when playback pauses');
 });
 
+test('four-bar cues overlap through changes and accents leave the main lights on', () => {
+  const rig = createStage();
+  const samples = JSON.parse(rig.h.run(`JSON.stringify((() => {
+    const lighting = stageLighting;
+    const draw = lighting.drawUnit;
+    const samples = {};
+    try {
+      for (const beats of [0, 15.9, 16, 17.5, 19, 23, 31.9, 32, 42]) {
+        const lights = {};
+        lighting.drawUnit = (unit, _scene, intensity) => { if (intensity > .005) lights[unit.id] = intensity; };
+        lighting.drawShow({beats,opacity:1,reduced:false},true);
+        samples[beats] = lights;
+      }
+    } finally { lighting.drawUnit = draw; }
+    return samples;
+  })())`));
+  assert.equal(samples[15.9]['moving-heads'], 1, 'The same main cue is held through four musical bars');
+  assert.equal(samples[16]['moving-heads'], 1, 'The previous cue still lights the stage at the next downbeat');
+  assert.equal(samples[17.5]['moving-heads'], .5);
+  assert.equal(samples[17.5].pixelbars, .5, 'The incoming and outgoing cues overlap');
+  assert.equal(samples[19].pixelbars, 1);
+  assert(samples[23].pixelbars && samples[23]['laser-fans'], 'A held accent complements the main cue');
+  assert(samples[31.9].pixelbars && samples[32].pixelbars, 'The stage retains light as the accent fades');
+  assert(samples[42].wash && samples[42]['follow-spot'], 'Ambience also crossfades on an offset schedule');
+});
+
+test('slow motion fills missing beat data and stays visible during a winter scene', () => {
+  const rig = createStage({ preferences: { stageLighting: true, stageLightingDisabled: units.filter(id => id !== 'moving-heads') } });
+  rig.setPlaying(true);
+  assert.equal(rig.h.run('beatEngine.bpm'), null);
+  rig.h.step(900, 17);
+  const first = rig.paint().at(-1);
+  rig.h.step(1400, 17);
+  assert.notDeepEqual(rig.paint().at(-1).marks, first.marks, 'The fallback is gentle choreography rather than a static wash');
+  rig.h.run('beginWinter("scarf",performance.now(),true)');
+  const priorPaints = rig.paint().length;
+  rig.h.step(1800, 17);
+  assert(rig.h.run('stageLighting.sceneLevel') < .72, 'The light smoothly dims during the winter scene');
+  assert(rig.paint().length > priorPaints, 'The cue remains visible while the winter scene is active');
+});
+
+test('accent-only setups keep a glow between peaks and the preview fades after eighteen seconds', () => {
+  const rig = createStage({ preferences: { stageLighting: true, stageLightingDisabled: units.filter(id => id !== 'blinders') } });
+  rig.setPlaying(true);
+  rig.h.run('beatEngine.setTempo(120,"manual")');
+  rig.h.step(23000, 67);
+  assert(rig.stage.frames.length > 200 && rig.stage.frames.every(frame => frame.painted), 'An accent-only rig has no blackout between cues');
+
+  rig.enable(false);
+  rig.preview('blinders');
+  rig.h.step(9500, 67);
+  assert.equal(rig.canvas.hidden, false);
+  assert(rig.stage.frames.at(-1).painted, 'The accent remains visible after the old preview cutoff');
+  const peak = rig.stage.frames.at(-1).marks.find(([method]) => method === 'fill')[1];
+  rig.h.step(8000, 67);
+  const ending = rig.stage.frames.at(-1).marks.find(([method]) => method === 'fill')[1];
+  assert(ending < peak, 'The preview eases out before ending');
+  rig.h.step(700, 67);
+  assert.equal(rig.canvas.hidden, true);
+});
+
 test('the preview remains drawable with reduced motion', () => {
   const rig = createStage({ reduced: true });
   rig.preview('follow-spot');
