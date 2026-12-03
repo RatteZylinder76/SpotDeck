@@ -75,6 +75,24 @@ function checkedCanvas(ctx){
   const angle=quiet.run('festiveWorld.baubles[0].a');quiet.run('festiveWorld.interact(60,65,100)');quiet.step(1000);assert.equal(quiet.run('festiveWorld.baubles[0].a'),angle);
   quiet.nodes.get('seasonSetting').value='off';quiet.event(quiet.nodes.get('seasonSetting'),'change');assert.equal(quiet.nodes.get('festiveStory').hidden,true);assert.equal(quiet.run('festiveWorld.props.length'),0);
   assert.match(html,/#festiveAmbient,#festiveStory\{[^}]*pointer-events:none/);
+  const winterLayers=Array.from(html.matchAll(/<canvas id="(festiveAmbient|stageLightingCanvas|winterSnow|festiveStory)"/g),match=>match[1]);
+  assert.deepEqual(winterLayers,['festiveAmbient','stageLightingCanvas','winterSnow','festiveStory'],'Winter stories are composited over the snow, with ambience and stage lights farther back');
+  assert.match(html,/#festiveAmbient,#festiveStory\{[^}]*z-index:0/);
+  assert.match(html,/\.shell\{[^}]*z-index:1/,'Winter stories stay behind playback, cover and lyrics');
+  const paintOrder=dock.run(`(() => {
+    const calls=[];
+    winterSnow.drawVillageSnow=()=>calls.push('terrain');
+    winterSnow.drawGround=()=>calls.push('bank');
+    winterSnow.drawFlakeLayer=(_,layer)=>calls.push('flakes '+layer);
+    winterSnow.ctx.stroke=()=>calls.push('storm trails');
+    winterSnow.ctx.arc=()=>calls.push('loose snow');
+    winterSnow.drawShoveler=ctx=>calls.push('shoveler '+ctx.globalAlpha);
+    winterSnow.storm=true;winterSnow.weather=winterWeatherAt(0);winterSnow.weather.strength=.6;
+    winterSnow.chunks=[{x:350,y:550,mass:6}];
+    winterSnow.draw();
+    return calls;
+  })()`);
+  assert.deepEqual(Array.from(paintOrder),['terrain','bank','flakes 0','flakes 1','flakes 2','storm trails','loose snow','shoveler 1'],'The shoveler stays visible against both the bank and the heaviest falling snow');
   assert(html.includes('<path id="faceMouthPath" d="M 8 8 C 18 42 82 42 92 8 C 82 42 18 42 8 8 Z"></path>'));
   console.log('PASS high-density/TV budgets, snow-preserving plowing, hidden-tab pause, reduced-motion variants, off cleanup and original mouth.');
 
