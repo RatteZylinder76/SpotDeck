@@ -1344,7 +1344,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.3" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.4" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1469,7 +1469,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.03.3</strong>
+        <strong id="appVersion">Version 2026.12.03.4</strong>
         <span id="appReleaseDate">Stand: 03.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2153,7 +2153,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.03.3","releasedAt":"2026-12-03","sourceId":"166bdf23cf42821ba6b17362f173a8563f1c862628d7cea67cb41b8d98ea2443"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.03.4","releasedAt":"2026-12-03","sourceId":"646555cb9e94bc98c853598563d727848731509bfdf821c3c725bacf21e7677d"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -5399,14 +5399,13 @@ THE SOFTWARE.
       }
       const preferredHeight=Math.max(34,Math.min(Math.max(100,span*.112),depth*.203,span*.22,(base-top)*.29));
       const occupied=[];
-      const fits=(x,y,w,h)=>x-w/2>=left+2&&x+w/2<=right-2&&y-h>=top+4&&y<=base&&!conflicts(x,y,w,h)&&!occupied.some(item=>{
+      const fits=(x,y,w,h,nearby=occupied)=>x-w/2>=left+2&&x+w/2<=right-2&&y-h>=top+4&&y<=base&&!conflicts(x,y,w,h)&&!nearby.some(item=>{
         if(y-h>item.y+2||item.y-item.h>y+2)return false;
         const sameRow=Math.abs(y-item.y)<layout.plaza*.3;
         return Math.abs(x-item.x)<(w+item.w)*(sameRow?.5:.43)+3;
       });
       const place=(desired,size,aspect,y)=>{
-        // A low landscape viewport can still show a small, recognizable
-        // cottage in the strip between the artwork and playback timeline.
+        // Fit trees and lanterns into the gaps left by the buildings and player.
         for(const scale of [1,.88,.71,.58,.44,.35,.28,.24]){
           const h=size*scale,w=h*aspect;
           if(h<16)break;
@@ -5421,20 +5420,14 @@ THE SOFTWARE.
         return null;
       };
       if(village){
-        // Prioritize a pair of scenic clusters. The player has a quiet center
-        // and houses can shift or drop out when the artwork/lyrics take space.
-        const plots=span<540?[[.12,.89,0],[.85,1,1],[.61,.72,2]]:span<1050?[[.08,1,0],[.92,.96,1],[.25,.79,2],[.76,.83,0],[.48,.74,2]]:[[.065,.84,0],[.93,.94,1],[.20,1,2],[.80,.94,0],[.325,.82,1],[.66,.90,2],[.48,.72,0]];
-        plots.forEach(([position,factor,kind],seed)=>{
-          const setback=[.26,.14,.53,.42,.71,.64,.83][seed];
-          const y=base-layout.plaza*setback;
-          const house=place(position,preferredHeight*factor*(1-setback*.30),kind===2?.82:kind===1?1.17:1.03,y);
-          if(!house)return;
-          house.kind=kind;house.seed=seed;house.setback=setback;layout.houses.push(house);
-          const {x,w,h}=house;
+        layout.houses=this.planCottages(bounds,terrain,preferredHeight,fits);
+        occupied.push(...layout.houses);
+        for(const house of layout.houses){
+          const {x,w,h,kind}=house;
           if(kind!==2)layout.chimneys.push({x:x+w*(kind===1?-.24:.25),y:house.y-h*.88,size:w*.098});
           const panes=kind===2?[[-.31,.27,.13,.16],[-.08,.27,.13,.16],[.215,.605,.17,.19]]:[[-.23,.36,.16,.17],[.23,.36,.16,.17],[-.08,.62,.12,.12]];
           for(const [offset,elevation,span,depth] of panes)layout.windows.push({x:x+w*offset,y:house.y-h*elevation,w:w*span,h:h*depth});
-        });
+        }
         const tree=place(.63,preferredHeight,.64,base-layout.plaza*.43);
         if(tree){layout.festivalTree={x:tree.x,y:tree.y,size:tree.h*.92};layout.beacon={x:tree.x,y:tree.y-tree.h*.92*.99,size:Math.max(2,tree.h*.072)}}
         for(const desired of [.35,.69,.13,.86]){
@@ -5452,6 +5445,54 @@ THE SOFTWARE.
       layout.houses.sort((a,b)=>a.x-b.x);
       if(terrain)layout.snowfield=this.planSnowfield(width,layout,terrain);
       return layout;
+    }
+
+    planCottages({left,right,top,bottom},terrain,preferredHeight,fits){
+      const span=right-left,narrow=span<500,compact=span<1100;
+      const shortLandscape=compact&&!narrow&&bottom-top<480&&span>(bottom-top)*1.55;
+      // Build two groups around the same road, with a single clock tower farther in.
+      const front=shortLandscape ? .20 : narrow ? .19 : .14;
+      const market=narrow ? .31 : .28;
+      const plots=[
+        {side:-1,position:front,depth:.91,kind:0},
+        {side:1,position:shortLandscape ? .77 : 1-front,depth:.94,kind:1},
+        {side:-1,position:market,depth:.69,kind:1},
+        {side:1,position:shortLandscape ? .67 : 1-market,depth:shortLandscape ? .51 : .69,kind:0},
+        {side:-1,position:.43,depth:.49,kind:2}
+      ];
+      if(!compact)plots.push({side:1,position:.65,depth:.49,kind:0},{side:-1,position:.36,depth:.30,kind:0});
+      const shifts=[0,.026,-.026,.055,-.055,.084,-.084,.119,-.119,.153,-.153,.184,-.184];
+      let best=[],bestScore=-Infinity;
+      for(const size of [1,.90,.82]){
+        const houses=[];
+        for(let seed=0;seed<plots.length;seed++){
+          const plot=plots[seed];
+          let selected=null,penalty=Infinity;
+          for(const depthShift of [0,.072,-.063,.132,-.120]){
+            const depth=clamp(plot.depth+depthShift,.26,.988);
+            const h=preferredHeight*size*terrain.actorScale(depth);
+            if(h<(narrow?20:27))continue;
+            const w=h*[1.02,1.10,.84][plot.kind],lane=terrain.roadAt(depth),margin=Math.max(4,w*.11);
+            const low=plot.side===1?lane.right+margin+w/2:left+4+w/2;
+            const high=plot.side===-1?lane.left-margin-w/2:right-4-w/2;
+            if(low>high)continue;
+            for(const shift of shifts){
+              const x=clamp(left+span*(plot.position+shift),low,high);
+              const y=terrain.groundAt(x,depth);
+              const movement=Math.abs(x-left-span*plot.position)/span+Math.abs(depth-plot.depth)*.48;
+              if(movement>=penalty||!fits(x,y,w,h,houses))continue;
+              penalty=movement;selected={x,y,w,h,kind:plot.kind,seed,depth,setback:1-depth};
+            }
+          }
+          if(selected)houses.push(selected);
+        }
+        const foreground=houses.filter(house=>house.depth>=.78).length;
+        const bothSides=houses.some(house=>plots[house.seed].side===-1)&&houses.some(house=>plots[house.seed].side===1);
+        const score=houses.length+foreground*.50+Number(bothSides)*.46+(size-1)*3.1;
+        if(score>bestScore){best=houses;bestScore=score}
+        if(size===1&&houses.length===plots.length)break;
+      }
+      return best;
     }
 
     planTerrain(width,height,{left,right,top},ground,plaza,village){
