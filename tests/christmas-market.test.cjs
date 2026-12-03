@@ -24,6 +24,27 @@ for(const {width,height,dpr,cover,meta,face} of formats){
   const yValues=layout.houses.map(house=>house.y);
   assert(Math.max(...yValues)-Math.min(...yValues)>=layout.plaza*.1,"Buildings sit at distinct depths on the sloping street");
   assert(Math.max(...layout.distantTrees.map(tree=>tree.y))<Math.min(...yValues),"The distant tree line sits beyond the village");
+  const field=layout.snowfield;
+  assert(field,"Village scenery provides cached depth and contact geometry");
+  const road=[.25,.50,.75].map(depth=>field.roadAt(depth));
+  assert(road.every(lane=>lane&&lane.left<lane.x&&lane.x<lane.right),"The curved road has a snow contact surface along the same painted lane");
+  assert(road[0].y<road[1].y&&road[1].y<road[2].y&&road[0].right-road[0].left<road[2].right-road[2].left,"The road recedes towards the forest and widens towards the foreground");
+  const centre=road[1].x;
+  const surfaces=[.18,.44,.72,1].map(depth=>field.groundAt(centre,depth));
+  assert(surfaces.slice(1).every((height,index)=>height>surfaces[index]),"Casting snow down the same screen column reaches several distinct distances through the village");
+  assert(field.roofs.some(roof=>{
+    const x=(roof.left+roof.right)*.5;
+    const roofY=roof.yAt(x);
+    return field.roofAt(x,roof.depth)===roof&&roofY<field.groundAt(x,roof.depth);
+  }),"A real house roof catches falling snow before it reaches the village floor");
+  const cottage=layout.houses.find(house=>house.kind!==2);
+  if(cottage){
+    const x=cottage.x,y=cottage.y-cottage.h*.30;
+    assert(field.occluded(x,y,0),"An opaque front-facing wall blocks flakes falling farther back");
+    assert(!field.occluded(x,y,1),"Flakes closer to the viewer pass in front of that wall");
+    const silhouetteDepth=field.depthAt(x,cottage.y)-.07;
+    assert(!field.occluded(x-cottage.w*.43,cottage.y-cottage.h*.90,silhouetteDepth),"Open air around the roof is not erased by a rectangular mask");
+  }
   for(const house of layout.houses){
     const left=house.x-house.w/2,right=house.x+house.w/2,top=house.y-house.h;
     assert(left>=layout.bounds.left&&right<=layout.bounds.right&&top>=layout.bounds.top);
@@ -32,6 +53,7 @@ for(const {width,height,dpr,cover,meta,face} of formats){
   const draws=canvas.getContext().calls;
   h.run('festiveWorld.drawAmbient(500);festiveWorld.drawAmbient(900)');
   assert.equal(canvas.getContext().calls,draws,"Moving lights and smoke do not repaint the static landscape");
+  assert.equal(h.run('festiveWorld.villageLayout.snowfield'),field,"Animation frames reuse the cached snow contact map");
   h.run('facePreferences.ambient=false;festiveWorld.drawAmbient(1200)');
   assert.equal(canvas.hidden,true);
   assert.equal(canvas.width,1,"Disabled ambient scenery releases the large backing buffer");

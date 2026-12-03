@@ -10,7 +10,7 @@ The user reported that lyrics sometimes fail when SpotDeck itself is the Spotify
 
 ## Snow behavior
 
-The existing animation loop drives a bounded snow simulation. Flakes can settle on top of the Smiley and on the ground. The weather layer runs behind the player and lyrics, so falling flakes stay visible through the gaps between letters. A heavy snow cap can trigger a shake when automatic surprises are enabled and the major scene is free. The released snow falls and collects on the ground.
+The existing animation loop drives a bounded snow simulation. Snow falls at several distances, with smaller, slower flakes farther from the viewer. Houses and trees obscure flakes behind their silhouettes. Rooftops, the village road, open ground and the foreground each hold their own deposits. The weather layer runs behind the player and lyrics, so falling flakes stay visible through the gaps between letters. A heavy snow cap can trigger a shake when automatic surprises are enabled and the major scene is free. The released snow falls and collects on the ground.
 
 With the player visible, snow collects above the timeline and dock. When Party or Show mode hides the controls, the same snowbank moves to the lower visible screen edge. Showing the controls brings the accumulated snow back to the ledge. Moving a pointer or finger across the piles redistributes the snow. Piles reset on reload.
 
@@ -20,7 +20,7 @@ The **Schneesturm** setting alternates between quiet snowfall and fronts that bu
 
 ## Christmas village depth
 
-The mountain ridges soften into rows of pines and a village on the same snow-covered terrain. A winding path, smaller buildings in the distance and larger buildings in the foreground establish perspective. Warm pools of lamplight, contact shadows, roof snow and siding details follow the scale of each building. The static village canvas is rebuilt only when the layout or scenery changes.
+The mountain ridges soften into rows of pines and a village on the same snow-covered terrain. A winding path, smaller buildings in the distance and larger buildings in the foreground establish perspective. The road and snowfall share the same ground projection, including the narrowing road toward the horizon. Warm pools of lamplight, contact shadows, roof snow and siding details follow the scale of each building. The static village canvas and its snow contact geometry are rebuilt only when the layout or scenery changes.
 
 ## Scenes and controls
 

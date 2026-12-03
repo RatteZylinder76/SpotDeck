@@ -206,6 +206,15 @@ test('each fixture can be previewed and renders at phone, landscape and TV sizes
       assert.equal(rig.h.frames.size, 1, 'Lighting uses the shared animation loop');
     }
     assert.equal(rig.master.checked, false, 'Preview does not opt in to regular lighting');
+
+    rig.enable(true);
+    rig.setPlaying(true);
+    rig.h.run('beatEngine.setTempo(120,"manual")');
+    const beforeMix = rig.paint().length;
+    rig.h.step(1200, 17);
+    const mixedFrames = rig.paint().length - beforeMix;
+    assert(mixedFrames > 25 && mixedFrames < 41, `The full rig stays near 30 fps at ${width} × ${height}`);
+    assert.equal(rig.stage.depth, 0, 'The simultaneous fixtures leave the canvas state balanced');
   }
 });
 
@@ -293,30 +302,48 @@ test('a known beat grid varies the lights during playback, and pausing settles t
   assert.deepEqual(levels(rig.paint().at(-1)), levels(paused), 'Lighting dims and stops pulsing when playback pauses');
 });
 
-test('four-bar cues overlap through changes and accents leave the main lights on', () => {
+test('all selected spots stay lit while multiple music accents overlap', () => {
   const rig = createStage();
-  const samples = JSON.parse(rig.h.run(`JSON.stringify((() => {
+  const { h, enabledUnit, emit } = rig;
+  const readMix = reduced => JSON.parse(h.run(`JSON.stringify((() => {
     const lighting = stageLighting;
     const draw = lighting.drawUnit;
+    const accent = lighting.accentLevel;
     const samples = {};
     try {
-      for (const beats of [0, 15.9, 16, 17.5, 19, 23, 31.9, 32, 42]) {
+      lighting.accentLevel = 1;
+      for (const beats of [0, 8, 15.9, 16, 18, 19, 23, 31.9, 32, 42]) {
         const lights = {};
         lighting.drawUnit = (unit, _scene, intensity) => { if (intensity > .005) lights[unit.id] = intensity; };
-        lighting.drawShow({beats,opacity:1,reduced:false},true);
+        lighting.drawShow({beats,opacity:1,reduced:${reduced}},true);
         samples[beats] = lights;
       }
-    } finally { lighting.drawUnit = draw; }
+    } finally { lighting.drawUnit = draw; lighting.accentLevel = accent; }
     return samples;
   })())`));
-  assert.equal(samples[15.9]['moving-heads'], 1, 'The same main cue is held through four musical bars');
-  assert.equal(samples[16]['moving-heads'], 1, 'The previous cue still lights the stage at the next downbeat');
-  assert.equal(samples[17.5]['moving-heads'], .5);
-  assert.equal(samples[17.5].pixelbars, .5, 'The incoming and outgoing cues overlap');
-  assert.equal(samples[19].pixelbars, 1);
-  assert(samples[23].pixelbars && samples[23]['laser-fans'], 'A held accent complements the main cue');
-  assert(samples[31.9].pixelbars && samples[32].pixelbars, 'The stage retains light as the accent fades');
-  assert(samples[42].wash && samples[42]['follow-spot'], 'Ambience also crossfades on an offset schedule');
+  const samples = readMix(false);
+  for (const lights of Object.values(samples)) {
+    for (const id of ['moving-heads', 'floor-spots', 'wash', 'follow-spot']) {
+      assert(lights[id] > .4, `${id} stays lit at every beat and phrase boundary`);
+      assert.equal(lights[id], samples[0][id], 'Accents do not take over the base light');
+    }
+    const mix = Object.values(lights).reduce((total, opacity) => total + opacity, 0);
+    assert(mix < 4.7, 'Even the whole rig has a cap on combined brightness');
+  }
+  assert(samples[16].gobos && samples[16].pixelbars && samples[16].matrix, 'All pattern fixtures can be visible at once');
+  assert.notEqual(samples[0].pixelbars, samples[18].pixelbars, 'Patterns can change emphasis while remaining visible');
+  assert(samples[18]['laser-fans'] && samples[18].blinders, 'Both accents can shine alongside the permanent spots');
+  assert(!samples[0].blinders && !samples[0]['laser-fans'], 'The accents have space to fade out between peaks');
+
+  const still = readMix(true);
+  assert.deepEqual(still[0], still[18], 'Reduced motion gives a constant combination of lights');
+  assert(!still[18].blinders && !still[18]['laser-fans'], 'Moving accents yield to static base lights');
+
+  enabledUnit('floor-spots').checked = false;
+  emit(enabledUnit('floor-spots'), 'change');
+  const withoutFloor = readMix(false);
+  assert(!withoutFloor[18]['floor-spots']);
+  assert(withoutFloor[18]['moving-heads'] && withoutFloor[18].blinders, 'Turning off one group leaves the others running');
 });
 
 test('slow motion fills missing beat data and stays visible during a winter scene', () => {

@@ -1344,7 +1344,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.1" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.2" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1392,6 +1392,7 @@
       <section class="party-section" aria-labelledby="stageLightingTitle">
         <h3 id="stageLightingTitle">Bühnenlicht</h3>
         <label class="setting-row"><span>Bühnenlicht in allen Themes</span><input type="checkbox" id="stageLightingSetting"></label>
+        <p class="setting-note">Aktivierte Strahler leuchten während der Wiedergabe durchgehend. LED-Muster, Laser und Publikumsblinder können sich darüber im Takt überlagern.</p>
         <label class="label" for="stageLightingIntensity">Lichtintensität</label>
         <select class="setting-field" id="stageLightingIntensity">
           <option value="subtle">Dezent</option><option value="stage">Bühne</option><option value="concert">Konzert</option>
@@ -1468,7 +1469,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.03.1</strong>
+        <strong id="appVersion">Version 2026.12.03.2</strong>
         <span id="appReleaseDate">Stand: 03.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2152,7 +2153,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.03.1","releasedAt":"2026-12-03","sourceId":"93c4edba15ad8039f99291ba83768a3ca1b139c997eb96c5f1da4dfe1124cadc"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.03.2","releasedAt":"2026-12-03","sourceId":"c25f347e06e9a1ab3e6862e66b7114d0ee7a78210061a80e2570dc9ec2a9c85d"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -2197,15 +2198,15 @@ THE SOFTWARE.
   const localPlaybackBtn=$("localPlaybackBtn"), sdkAuthBtn=$("sdkAuthBtn"), refreshDevicesBtn=$("refreshDevices");
   const faceSizeSetting=$("faceSizeSetting"), transparencySetting=$("transparencySetting");
   const stageLightUnits=[
-    {id:"moving-heads",label:"Moving Heads",method:"drawMovingHeads"},
-    {id:"wash",label:"LED-Wash-Panels",method:"drawWash",role:"ambient"},
-    {id:"pixelbars",label:"LED-Pixelbars",method:"drawPixelbars"},
-    {id:"floor-spots",label:"Bodenstrahler",method:"drawFloorSpots"},
-    {id:"follow-spot",label:"Verfolgerspot",method:"drawFollowSpot",role:"ambient"},
-    {id:"gobos",label:"Gobo-Projektoren",method:"drawGobos"},
-    {id:"laser-fans",label:"Laserfächer",method:"drawLaserFans",role:"accent"},
-    {id:"matrix",label:"LED-Matrix",method:"drawMatrix"},
-    {id:"blinders",label:"Publikumsblinder",method:"drawBlinders",role:"accent"}
+    {id:"moving-heads",label:"Moving Heads",method:"drawMovingHeads",weight:1},
+    {id:"wash",label:"LED-Wash-Panels",method:"drawWash",weight:.65},
+    {id:"pixelbars",label:"LED-Pixelbars",method:"drawPixelbars",role:"texture",weight:.59,offset:12},
+    {id:"floor-spots",label:"Bodenstrahler",method:"drawFloorSpots",weight:.88},
+    {id:"follow-spot",label:"Verfolgerspot",method:"drawFollowSpot",weight:.68},
+    {id:"gobos",label:"Gobo-Projektoren",method:"drawGobos",role:"texture",weight:.57,offset:20},
+    {id:"laser-fans",label:"Laserfächer",method:"drawLaserFans",role:"accent",weight:.66,offset:24},
+    {id:"matrix",label:"LED-Matrix",method:"drawMatrix",role:"texture",weight:.53,offset:5},
+    {id:"blinders",label:"Publikumsblinder",method:"drawBlinders",role:"accent",weight:.54,offset:20}
   ];
   const stageLightLevels={subtle:.48,stage:.76,concert:1};
   const stageLightCueBeats=16;
@@ -4539,6 +4540,7 @@ THE SOFTWARE.
 
   // Strength rises and falls over several seconds, leaving quiet stretches between fronts.
   const winterGustProfile=[[0,.10],[4,.07],[7,.31],[11,.88],[14,1],[18,.52],[22,.12],[26,.18],[30,.71],[33,.69],[36,.33],[43,.10]];
+  const villageSnowColumns=36,villageRoadColumns=7,villageSnowRows=6,villageRoofColumns=8,villageRoofSlots=12;
   function winterWeatherAt(age){
     const phase=(age+1.15*(1-Math.cos(age*.29)))%43;
     const next=winterGustProfile.findIndex(([time])=>time>phase);
@@ -4551,7 +4553,10 @@ THE SOFTWARE.
   class WinterSnow{
     constructor(canvas,cap){
       this.canvas=canvas;this.cap=cap;this.ctx=canvas.getContext?.("2d")||null;
-      this.width=0;this.height=0;this.floor=new Float64Array(128);this.head=new Float64Array(16);
+      this.width=0;this.height=0;this.flakeScale=1;this.floor=new Float64Array(128);this.head=new Float64Array(16);
+      this.villageGround=new Float64Array(villageSnowColumns*villageSnowRows);
+      this.villageRoad=new Float64Array(villageRoadColumns*villageSnowRows);
+      this.villageRoof=new Float64Array(villageRoofSlots*villageRoofColumns);
       this.flakes=[];this.chunks=[];this.last=0;this.capAt=0;this.geometryDirty=true;this.enabled=false;this.face=null;this.brush=null;
       this.protected=[];this.allowedFloor=new Uint8Array(this.floor.length);this.driftDepth=new Float32Array(this.floor.length);this.floorGeometry=null;
       this.shoveler=null;this.shovelNext=0;this.shovelFinished=-Infinity;this.meltedMass=0;this.clearedMass=0;this.sculptedMass=0;
@@ -4560,10 +4565,15 @@ THE SOFTWARE.
     resize(width=window.innerWidth||document.documentElement.clientWidth||800,height=window.innerHeight||document.documentElement.clientHeight||600){
       const previousWidth=this.width||width,previousHeight=this.height||height;
       this.width=Math.max(1,width);this.height=Math.max(1,height);sceneViewport.measure(this.width,this.height);
+      const previousScale=this.flakeScale;
+      this.flakeScale=clamp(Math.sqrt(this.height/680),.95,1.75);
       const ratio=Math.min(window.devicePixelRatio||1,effectivePerformance()==="tv"?1:1.5,Math.sqrt(2100000/(this.width*this.height)));
       this.canvas.width=Math.round(this.width*ratio);this.canvas.height=Math.round(this.height*ratio);
       this.ctx?.setTransform(ratio,0,0,ratio,0,0);
-      for(const flake of this.flakes){flake.x*=this.width/previousWidth;flake.y*=this.height/previousHeight}
+      for(const flake of this.flakes){
+        flake.x*=this.width/previousWidth;flake.y*=this.height/previousHeight;
+        flake.r*=this.flakeScale/previousScale;flake.v*=this.flakeScale/previousScale;
+      }
       for(const chunk of this.chunks){chunk.x*=this.width/previousWidth;chunk.y*=this.height/previousHeight}
       if(this.shoveler){
         const scale=this.width/previousWidth;
@@ -4601,12 +4611,31 @@ THE SOFTWARE.
       const compact=Math.min(this.width,this.height)<500||this.width<600;
       const limit=this.profile==="tv"?(this.storm?60:44):compact?(this.storm?92:68):(this.storm?154:110);
       while(this.flakes.length>limit)this.flakes.pop();
-      while(this.flakes.length<limit)this.flakes.push(this.flake(true,this.flakes.length));
+      const field=this.sceneSnowfield();
+      while(this.flakes.length<limit)this.flakes.push(this.flake(true,this.flakes.length,field));
     }
-    flake(initial=false,index=0){
+    sceneSnowfield(){
+      const world=runtime.festiveWorld;
+      return world?.villageStamp?world.villageLayout?.snowfield:null;
+    }
+    flake(initial=false,index=0,field=null){
       const depth=index%3,near=depth*.5;
-      return {x:Math.random()*this.width,y:initial?Math.random()*this.floorBase():-10-Math.random()*12,
-        r:.75+near*.85+Math.random()*1.15,v:23+near*18+Math.random()*20,phase:Math.random()*Math.PI*2,depth,vx:0};
+      const perspective=depth===2&&index%12!==2?1:.085+depth*.31+Math.random()*.25;
+      const v=(23+near*18+Math.random()*20)*this.flakeScale;
+      const radius=.55+near*1.14+Math.random()*(.65+near*.65);
+      const road=perspective<1&&index%4===0?field?.roadAt(perspective):null;
+      let x=Math.random()*this.width;
+      const startFraction=initial?Math.random():0;
+      if(road){
+        // A share of the fall reaches the lane even where it narrows in the distance.
+        const time=(road.y+12)*(1-startFraction)/(v*(this.storm?this.weather.fall:1));
+        const drift=(this.storm?this.weather.wind:6)*(.53+.66*near);
+        const upwind=road.left+(road.right-road.left)*Math.random()-time*drift;
+        x=((upwind%this.width)+this.width)%this.width;
+      }
+      const base=perspective<1?field?.groundAt(x,perspective):null;
+      return {x,y:initial?startFraction*(base??this.floorBase()):-10-Math.random()*12,
+        r:radius*this.flakeScale,mass:radius*radius,v,phase:Math.random()*Math.PI*2,depth,perspective,vx:0};
     }
     floorBase(){
       const visual=window.visualViewport;
@@ -4656,7 +4685,19 @@ THE SOFTWARE.
       this.sculptedMass+=taken;
       return taken;
     }
-    totalMass(){return this.floor.reduce((a,b)=>a+b,0)+this.head.reduce((a,b)=>a+b,0)+this.chunks.reduce((a,b)=>a+b.mass,0)+(this.shoveler?.load||0)+this.meltedMass+this.clearedMass+this.sculptedMass}
+    villageDepositMass(){return this.villageGround.reduce((sum,mass)=>sum+mass,0)+this.villageRoad.reduce((sum,mass)=>sum+mass,0)+this.villageRoof.reduce((sum,mass)=>sum+mass,0)}
+    totalMass(){return this.floor.reduce((a,b)=>a+b,0)+this.head.reduce((a,b)=>a+b,0)+this.chunks.reduce((a,b)=>a+b.mass,0)+(this.shoveler?.load||0)+this.meltedMass+this.clearedMass+this.sculptedMass+this.villageDepositMass()}
+    depositVillageSnow(x,perspective,mass,field,roof=null){
+      const lane=!roof&&field.roadAt(perspective),road=lane&&x>=lane.left&&x<=lane.right?lane:null;
+      const columns=roof?villageRoofColumns:road?villageRoadColumns:villageSnowColumns;
+      const {left,right}=roof||road||field;
+      const column=clamp(Math.floor((x-left)/(right-left)*columns),0,columns-1);
+      const row=roof?roof.slot:clamp(Math.floor(perspective*villageSnowRows),0,villageSnowRows-1);
+      const deposits=roof?this.villageRoof:road?this.villageRoad:this.villageGround,index=row*columns+column;
+      const limit=roof?20:28;
+      const added=Math.max(0,Math.min(mass,limit-deposits[index]));
+      deposits[index]+=added;this.meltedMass+=mass-added;
+    }
     shovelExit(side,scale){
       const visual=window.visualViewport,left=Math.max(0,visual?.offsetLeft||0);
       const edge=side===1?Math.min(this.width,left+(visual?.width||this.width)):left;
@@ -4837,6 +4878,7 @@ THE SOFTWARE.
     }
     step(dt,now){
       const ground=this.floorBase(),allowed=this.floorMask(ground),capacity=this.floorCapacity();
+      const field=this.sceneSnowfield();
       if(this.storm){this.stormAge+=dt;this.weather=winterWeatherAt(this.stormAge)}
       const {strength,wind,fall}=this.storm?this.weather:{strength:0,wind:6,fall:1};
       const drift=Math.min(1,dt*4.5),seconds=now/1000;
@@ -4848,9 +4890,21 @@ THE SOFTWARE.
         const lateral=(f.vx||0)+(desired-(f.vx||0))*drift;
         f.vx=lateral;f.x+=lateral*dt;f.y+=f.v*dt*fall;
         if(f.x>this.width+10)f.x=-9;if(f.x< -10)f.x=this.width+9;
-        const head=this.headTop(f.x),mass=f.r*f.r;
-        if(head&&before<=head.y&&f.y>=head.y){this.head[head.index]+=mass*2;Object.assign(f,this.flake(false,i));continue}
-        if(f.y>=this.floorY(this.floorIndex(f.x),ground)){this.deposit(f.x,mass*3,allowed);Object.assign(f,this.flake(false,i))}
+        const mass=f.mass??f.r*f.r;
+        if(field&&f.perspective<1&&f.x>=field.left&&f.x<=field.right){
+          const roof=field.roofAt(f.x,f.perspective),roofY=roof?.yAt(f.x);
+          if(Number.isFinite(roofY)&&before<=roofY&&f.y>=roofY){
+            this.depositVillageSnow(f.x,f.perspective,mass*3,field,roof);Object.assign(f,this.flake(false,i,field));continue;
+          }
+          if(f.y>=field.groundAt(f.x,f.perspective)){
+            this.depositVillageSnow(f.x,f.perspective,mass*3,field);Object.assign(f,this.flake(false,i,field));continue;
+          }
+        }
+        const head=field&&f.perspective<1?null:this.headTop(f.x);
+        if(head&&before<=head.y&&f.y>=head.y){this.head[head.index]+=mass*2;Object.assign(f,this.flake(false,i,field));continue}
+        if(f.y>=this.floorY(this.floorIndex(f.x),ground)){
+          this.deposit(f.x,mass*(field&&f.perspective===1?4.8:3),allowed);Object.assign(f,this.flake(false,i,field));
+        }
       }
       for(let i=this.chunks.length-1;i>=0;i--){
         const c=this.chunks[i];c.vy+=220*dt;c.x=clamp(c.x+c.vx*dt,0,this.width-1);c.y+=c.vy*dt;
@@ -4889,28 +4943,86 @@ THE SOFTWARE.
       }
       ctx.fill();
     }
+    drawSnowOnTerrain(ctx,field,road){
+      const columns=road?villageRoadColumns:villageSnowColumns;
+      const deposits=road?this.villageRoad:this.villageGround;
+      ctx.fillStyle=road?"#e6f4fa":"#dfedf8";
+      for(let row=0;row<villageSnowRows;row++){
+        ctx.globalAlpha=(road ? .30 : .18)+row*.048;ctx.beginPath();
+        for(let column=0;column<columns;column++){
+          const mass=deposits[row*columns+column];
+          if(mass<=0)continue;
+          const wobble=((column*13+row*7)%17)/17;
+          const depth=(row+.16+wobble*.66)/villageSnowRows;
+          const surface=road?field.roadAt(depth):field;
+          if(!surface)continue;
+          const span=surface.right-surface.left;
+          const x=surface.left+(column+.23+wobble*.55)/columns*span;
+          const y=field.groundAt(x,depth);
+          if(field.occluded(x,y,depth))continue;
+          const r=Math.min(span/columns*(road ? .52 : .37),(1.5+Math.sqrt(mass)*1.2)*(.56+depth*.64));
+          ctx.moveTo(x+r,y);ctx.ellipse(x,y,r,Math.max(.38,r*(.14+depth*.12)),0,0,Math.PI*2);
+        }
+        ctx.fill();
+      }
+    }
+    drawVillageSnow(ctx,field){
+      if(!field)return;
+      this.drawSnowOnTerrain(ctx,field,false);
+      this.drawSnowOnTerrain(ctx,field,true);
+      ctx.globalAlpha=.66;ctx.beginPath();
+      for(const roof of field.roofs){
+        const width=roof.right-roof.left;
+        for(let i=0;i<villageRoofColumns;i++){
+          const mass=this.villageRoof[roof.slot*villageRoofColumns+i];
+          if(mass<=0)continue;
+          const x=roof.left+(i+.5)*width/villageRoofColumns,y=roof.yAt(x);
+          if(!Number.isFinite(y)||field.occluded(x,y,roof.depth+.025))continue;
+          const r=Math.min(width/villageRoofColumns*.68,.55+Math.sqrt(mass)*.66);
+          const next=roof.yAt(clamp(x+r,roof.left,roof.right));
+          const angle=Number.isFinite(next)?Math.atan2(next-y,r):0;
+          ctx.moveTo(x+r*Math.cos(angle),y+r*Math.sin(angle));ctx.ellipse(x,y,r,Math.max(.46,r*.34),angle,0,Math.PI*2);
+        }
+      }
+      ctx.fill();
+    }
+    flakeOccluded(f,field,x=f.x,y=f.y){
+      return field&&f.perspective<1&&field.occluded(x,y,f.perspective);
+    }
+    drawFlakeLayer(ctx,layer,field,strength){
+      ctx.globalAlpha=.35+layer*.13+strength*.11;ctx.beginPath();
+      for(const f of this.flakes){
+        if((f.depth??1)!==layer||this.flakeOccluded(f,field))continue;
+        ctx.moveTo(f.x+f.r,f.y);ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+      }
+      ctx.fill();
+    }
     draw(moving=true){
       const ctx=this.ctx;if(!ctx)return;ctx.clearRect(0,0,this.width,this.height);
-      const ground=this.floorBase(),visual=window.visualViewport;
+      const ground=this.floorBase(),visual=window.visualViewport,field=this.sceneSnowfield();
       const left=Math.max(0,visual?.offsetLeft||0),right=Math.min(this.width,left+(visual?.width||this.width)),top=Math.max(0,visual?.offsetTop||0);
       ctx.save();ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(right,top);ctx.lineTo(right,ground);ctx.lineTo(left,ground);ctx.closePath();ctx.clip();
+      this.drawVillageSnow(ctx,field);
       ctx.fillStyle="#ebf6ff";
       if(moving){
         const strength=this.storm?this.weather.strength:0;
-        for(let layer=0;layer<3;layer++){
-          ctx.globalAlpha=.29+layer*.15+strength*.11;ctx.beginPath();
-          for(const f of this.flakes){if((f.depth??1)!==layer)continue;ctx.moveTo(f.x+f.r,f.y);ctx.arc(f.x,f.y,f.r,0,Math.PI*2)}
-          ctx.fill();
-        }
+        for(let layer=0;layer<3;layer++)this.drawFlakeLayer(ctx,layer,field,strength);
         if(this.storm&&strength>.18){
           const stretch=(strength-.18)*.14;
           ctx.globalAlpha=Math.min(.39,(strength-.18)*.54);ctx.lineWidth=1;ctx.lineCap="round";ctx.strokeStyle="#d5eafa";ctx.beginPath();
-          for(const f of this.flakes){if(f.r<1.55)continue;ctx.moveTo(f.x-(f.vx||0)*stretch,f.y-f.v*this.weather.fall*stretch);ctx.lineTo(f.x,f.y)}
+          for(const f of this.flakes){
+            if(f.r<1.55||this.flakeOccluded(f,field))continue;
+            const dx=(f.vx||0)*stretch,dy=f.v*this.weather.fall*stretch;
+            let length=1;
+            if(this.flakeOccluded(f,field,f.x-dx*.5,f.y-dy*.5))length=.20;
+            else if(this.flakeOccluded(f,field,f.x-dx,f.y-dy))length=.49;
+            ctx.moveTo(f.x-dx*length,f.y-dy*length);ctx.lineTo(f.x,f.y);
+          }
           ctx.stroke();
         }else if(effectivePerformance()!=="tv"&&this.height>=420){
           ctx.globalAlpha=.57;ctx.strokeStyle="#f0f8ffb3";ctx.lineWidth=.85;ctx.beginPath();
           for(const f of this.flakes){
-            if(f.r<2.5)continue;
+            if(f.r<2.5||this.flakeOccluded(f,field))continue;
             const reach=f.r*1.65;
             for(let branch=0;branch<3;branch++){
               const angle=branch*Math.PI/3,dx=Math.cos(angle)*reach,dy=Math.sin(angle)*reach;
@@ -4932,7 +5044,7 @@ THE SOFTWARE.
       if(motionLevel()>0)this.step(dt,now);
       this.draw(motionLevel()>0);
     }
-    clear(){this.floor.fill(0);this.head.fill(0);this.chunks=[];this.shoveler=null;this.shovelNext=0;this.shovelFinished=-Infinity;this.meltedMass=0;this.clearedMass=0;this.sculptedMass=0;this.last=0;this.capAt=performance.now();this.cap.style.opacity="0";this.ctx?.clearRect(0,0,this.width,this.height)}
+    clear(){this.floor.fill(0);this.head.fill(0);this.villageGround.fill(0);this.villageRoad.fill(0);this.villageRoof.fill(0);this.chunks=[];this.shoveler=null;this.shovelNext=0;this.shovelFinished=-Infinity;this.meltedMass=0;this.clearedMass=0;this.sculptedMass=0;this.last=0;this.capAt=performance.now();this.cap.style.opacity="0";this.ctx?.clearRect(0,0,this.width,this.height)}
   }
   const winterSnow=new WinterSnow(winterSnowCanvas,winterCap);
   runtime.winterSnow=winterSnow;
@@ -5054,7 +5166,7 @@ THE SOFTWARE.
       const top=Math.max(0,viewport.top),bottom=Math.max(top+1,Math.min(height,viewport.bottom));
       const span=right-left,depth=bottom-top;
       const base=Math.max(top+1,Math.min(bottom,ground));
-      const layout={bounds:{left,right,top,bottom},ground:base,plaza:Math.min(base-top,Math.max(20,Math.min(82,depth*.10))),houses:[],trees:[],distantTrees:[],chimneys:[],lanterns:[],windows:[],beacon:null,festivalTree:null,moon:null};
+      const layout={bounds:{left,right,top,bottom},ground:base,plaza:Math.min(base-top,Math.max(20,Math.min(82,depth*.10))),houses:[],trees:[],distantTrees:[],chimneys:[],lanterns:[],windows:[],beacon:null,festivalTree:null,moon:null,snowfield:null};
       const boxes=obstacles.filter(box=>[box?.left,box?.right,box?.top,box?.bottom].every(Number.isFinite)&&box.right>box.left&&box.bottom>box.top);
       const conflicts=(x,y,w,h,margin=7)=>boxes.some(box=>x+w/2+margin>box.left&&x-w/2-margin<box.right&&y+margin>box.top&&y-h-margin<box.bottom);
       const moonSize=Math.max(5,Math.min(24,span*.027,depth*.047));
@@ -5062,7 +5174,10 @@ THE SOFTWARE.
         const y=top+Math.min(88,depth*.17);
         if(!conflicts(x,y+moonSize,moonSize*2,moonSize*2,8)){layout.moon={x,y,size:moonSize};break}
       }
-      if(base-top<40||span<78)return layout;
+      if(base-top<40||span<78){
+        if(forest||village)layout.snowfield=this.planSnowfield(width,height,layout);
+        return layout;
+      }
       if(forest){
         // The cool, low contrast forest recedes behind the individually placed trees.
         const count=Math.min(42,Math.max(12,Math.round(span/38)));
@@ -5127,7 +5242,133 @@ THE SOFTWARE.
         });
       }
       layout.houses.sort((a,b)=>a.x-b.x);
+      if(forest||village)layout.snowfield=this.planSnowfield(width,height,layout);
       return layout;
+    }
+
+    planSnowfield(width,height,{bounds,ground,plaza,houses,trees,distantTrees,festivalTree}){
+      const horizon=ground-plaza*1.12;
+      const horizonCurves=[
+        [0,horizon,width*.18,horizon-plaza*.43,width*.34,horizon+plaza*.14,width*.53,horizon+plaza*.01],
+        [width*.53,horizon+plaza*.01,width*.73,horizon-plaza*.19,width*.86,horizon-plaza*.19,width,horizon+plaza*.15]
+      ];
+      const cubic=(curve,offset,t)=>{
+        const remaining=1-t;
+        return curve[offset]*remaining**3+3*curve[offset+2]*remaining**2*t+3*curve[offset+4]*remaining*t*t+curve[offset+6]*t**3;
+      };
+      const count=128,profile=new Float32Array(count+1);
+      const column=x=>clamp(x/width*count,0,count);
+      for(let i=0;i<=count;i++){
+        const x=i/count*width,curve=horizonCurves[x>width*.53?1:0];
+        let lo=0,hi=1;
+        for(let stage=0;stage<12;stage++){
+          const middle=(lo+hi)*.5;
+          if(cubic(curve,0,middle)<x)lo=middle;else hi=middle;
+        }
+        profile[i]=cubic(curve,1,(lo+hi)*.5);
+      }
+      const horizonAt=x=>{
+        const at=column(x),i=Math.floor(at),start=profile[i];
+        return start+((profile[i+1]??start)-start)*(at-i);
+      };
+      const groundAt=(x,depth)=>{
+        const skyLine=horizonAt(x);
+        return skyLine+(ground-skyLine)*clamp(depth,0,1);
+      };
+      const depthAt=(x,y)=>{
+        const skyLine=horizonAt(x);
+        return clamp((y-skyLine)/Math.max(1,ground-skyLine),0,1);
+      };
+      const shapes=Array.from({length:count+1},()=>[]),roofColumns=Array.from({length:count+1},()=>[]);
+      const addShape=(depth,points)=>{
+        const xs=points.map(point=>point[0]),ys=points.map(point=>point[1]);
+        const shape={depth,points,left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)};
+        for(let i=Math.floor(column(shape.left));i<=Math.floor(column(shape.right));i++)shapes[i].push(shape);
+      };
+      const addFir=(tree,depth)=>{
+        const profile=[[-3,0],[-3,-7],[-31,-7],[-22,-24],[-27,-23],[-16,-43],[-21,-42],[-10,-62],[-12,-62],[0,-92],
+          [12,-62],[10,-62],[21,-42],[16,-43],[27,-23],[22,-24],[31,-7],[3,-7],[3,0]];
+        addShape(depth,profile.map(([x,y])=>[tree.x+x*tree.size*.01,tree.y+y*tree.size*.01]));
+      };
+      for(const tree of distantTrees)addFir(tree,tree.distance===2?.04:.13);
+      for(const tree of trees)addFir(tree,depthAt(tree.x,tree.y));
+      if(festivalTree)addFir(festivalTree,depthAt(festivalTree.x,festivalTree.y));
+      const roofs=[];
+      for(const house of houses){
+        const {x,y,w,h,kind}=house,depth=depthAt(x,y);
+        const transform=shape=>shape.map(([px,py])=>[x+px*w*.01,y+py*h*.01]);
+        const ridge=kind===1?5:-11,peak=kind===1?-85:-92;
+        const roofShape=kind===2?[[-49,-42],[-24,-63],[4,-47],[4,-73],[22,-100],[44,-73],[48,-68]]:
+          [[-49,-47],[-30,-60],[ridge,peak-3],[ridge+18,peak+4],[50,-45]];
+        const facade=kind===2?[[48,-5],[38,1],[4,1],[-1,-1],[-45,-1],[-45,-37],[-49,-37]]:
+          [[44,-5],[30,0],[-42,0],[-42,-45],[-49,-42]];
+        addShape(depth,transform([...roofShape,...facade]));
+        // The annexe and bell tower have different eaves; keep their roof profiles separate.
+        const surfaces=(kind===2?[[[-49,-42],[-24,-63],[9,-44]],[[0,-73],[11,-80],[22,-100],[35,-80],[44,-73],[48,-68]]]:[roofShape]).map(transform);
+        const left=Math.min(...surfaces.map(points=>points[0][0])),right=Math.max(...surfaces.map(points=>points.at(-1)[0]));
+        const yAt=target=>{
+          let nearest=Infinity;
+          for(const points of surfaces){
+            if(target<points[0][0]||target>points.at(-1)[0])continue;
+            for(let i=1;i<points.length;i++){
+              const [endX,endY]=points[i];
+              if(target>endX)continue;
+              const [startX,startY]=points[i-1];
+              const position=(target-startX)/(endX-startX);
+              nearest=Math.min(nearest,startY+(endY-startY)*position);
+              break;
+            }
+          }
+          return Number.isFinite(nearest)?nearest:null;
+        };
+        const roof={slot:house.seed,left,right,depth,yAt};
+        roofs.push(roof);
+        for(let i=Math.floor(column(left));i<=Math.floor(column(right));i++)roofColumns[i].push(roof);
+      }
+      const occluded=(x,y,depth)=>{
+        if(x<bounds.left||x>bounds.right)return false;
+        for(const shape of shapes[Math.floor(column(x))]){
+          if(depth+.025>=shape.depth||x<shape.left||x>shape.right||y<shape.top||y>shape.bottom)continue;
+          let inside=false;
+          for(let i=0,j=shape.points.length-1;i<shape.points.length;j=i++){
+            const [a,b]=shape.points[i],[c,d]=shape.points[j];
+            if((b>y)!==(d>y)&&x<a+(c-a)*(y-b)/(d-b))inside=!inside;
+          }
+          if(inside)return true;
+        }
+        return false;
+      };
+      const roofAt=(x,depth)=>{
+        let closest=null,distance=.165;
+        for(const roof of roofColumns[Math.floor(column(x))]){
+          const separation=Math.abs(roof.depth-depth);
+          if(x<roof.left||x>roof.right||separation>=distance)continue;
+          closest=roof;distance=separation;
+        }
+        return closest;
+      };
+      const roadSlices=[];
+      let road=null;
+      if(houses.length||festivalTree){
+        const near=Math.max(ground+plaza*.22,Math.min(height,ground+plaza*1.10));
+        const center=festivalTree?.x??width*.52,laneWidth=Math.min(width*.11,plaza*1.65);
+        const far=Math.min(width*.67,Math.max(width*.36,center+width*.025)),end=center+width*.15;
+        const left=[far-laneWidth*.10,horizon-plaza*.02,center-plaza*.64,horizon+plaza*.57,center-laneWidth*.22,ground,end-laneWidth*.54,near];
+        const right=[far+laneWidth*.10,horizon-plaza*.02,center+plaza*.35,horizon+plaza*.55,center+laneWidth*.91,ground,end+laneWidth*.60,near];
+        road={center,left,right};
+        for(let i=0;i<=48;i++){
+          const desired=i/48;
+          let lo=0,hi=1;
+          for(let pass=0;pass<14;pass++){
+            const t=(lo+hi)*.5,x=(cubic(left,0,t)+cubic(right,0,t))*.5,y=(cubic(left,1,t)+cubic(right,1,t))*.5;
+            if(depthAt(x,y)<desired)lo=t;else hi=t;
+          }
+          const t=(lo+hi)*.5,a=cubic(left,0,t),b=cubic(right,0,t),x=(a+b)*.5,padding=(b-a)*.10;
+          roadSlices.push({x,y:groundAt(x,desired),left:a+padding,right:b-padding});
+        }
+      }
+      return {left:bounds.left,right:bounds.right,horizon,ground,groundAt,depthAt,occluded,roofs,roofAt,horizonCurves,road,
+        roadAt:depth=>roadSlices[Math.round(clamp(depth,0,1)*48)]??null};
     }
 
     drawStreet(ctx,layout,tv){
@@ -5250,12 +5491,12 @@ THE SOFTWARE.
       });
     }
 
-    drawGround(ctx,w,h,{ground,plaza,houses,festivalTree,lanterns}){
-      const horizon=ground-plaza*1.12,near=Math.max(ground+plaza*.22,Math.min(h,ground+plaza*1.10));
+    drawGround(ctx,w,h,{ground,plaza,houses,lanterns,snowfield}){
+      const {horizon,horizonCurves,road}=snowfield;
+      const near=Math.max(ground+plaza*.22,Math.min(h,ground+plaza*1.10));
       ctx.save();
       ctx.beginPath();ctx.moveTo(0,horizon);
-      ctx.bezierCurveTo(w*.18,horizon-plaza*.43,w*.34,horizon+plaza*.14,w*.53,horizon+plaza*.01);
-      ctx.bezierCurveTo(w*.73,horizon-plaza*.19,w*.86,horizon-plaza*.19,w,horizon+plaza*.15);
+      for(const [, ,x1,y1,x2,y2,x3,y3] of horizonCurves)ctx.bezierCurveTo(x1,y1,x2,y2,x3,y3);
       ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.clip();
       ctx.fillStyle=this.gradient(ctx,0,horizon,0,near,[[0,'#537489'],[.20,'#567b90'],[.50,'#68899a'],[.73,'#557487'],[1,'#263f57']]);
       ctx.fillRect(0,horizon-plaza, w,h-horizon+plaza);
@@ -5267,16 +5508,18 @@ THE SOFTWARE.
         ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
         ctx.fillStyle=this.gradient(ctx,0,horizon,0,near,[[0,'#9cc0cf04'],[.24,'#adccd731'],[.58,'#708da109'],[1,'#132b442a']]);ctx.fill();
       }
-      if(houses.length||festivalTree){
+      if(road){
         // The narrow distant lane widens and curves toward the viewer. Small
         // tracks branch from it to lit doorways so the buildings share a floor.
-        const center=festivalTree?.x??w*.52,laneWidth=Math.min(w*.11,plaza*1.65),far=Math.min(w*.67,Math.max(w*.36,center+w*.025)),end=center+w*.15;
-        ctx.beginPath();ctx.moveTo(far-laneWidth*.10,horizon-plaza*.02);
-        ctx.bezierCurveTo(center-plaza*.64,horizon+plaza*.57,center-laneWidth*.22,ground,end-laneWidth*.54,near);
-        ctx.lineTo(end+laneWidth*.60,near);
-        ctx.bezierCurveTo(center+laneWidth*.91,ground,center+plaza*.35,horizon+plaza*.55,far+laneWidth*.10,horizon-plaza*.02);
-        ctx.closePath();ctx.fillStyle=this.gradient(ctx,0,horizon,0,near,[[0,'#aac3cf16'],[.47,'#d7e3de45'],[.70,'#bac8bf47'],[1,'#4a667229']]);ctx.fill();
-        ctx.strokeStyle='#d3e2e327';ctx.lineWidth=.85;ctx.stroke();
+        const {center,left,right}=road;
+        ctx.beginPath();ctx.moveTo(left[0],left[1]);
+        ctx.bezierCurveTo(left[2],left[3],left[4],left[5],left[6],left[7]);
+        ctx.lineTo(right[6],right[7]);
+        ctx.bezierCurveTo(right[4],right[5],right[2],right[3],right[0],right[1]);
+        ctx.closePath();ctx.fillStyle=this.gradient(ctx,0,horizon,0,near,[[0,'#aac3cf0e'],[.47,'#c7d7d032'],[.73,'#bccec32e'],[1,'#536e7b0d']]);ctx.fill();
+        ctx.save();ctx.clip();
+        this.dustStreet(ctx,snowfield);
+        ctx.restore();
         for(const house of houses){
           const door=house.x+house.w*(house.kind===2?.22:-.07),stepY=Math.min(near,house.y+plaza*.32);
           const direction=Math.sign(center-house.x);
@@ -5297,6 +5540,28 @@ THE SOFTWARE.
         this.stroke(ctx,[[x,y],[x+length,y-length*.14]],i%3?'#deeceb37':'#203b5055',.5+depth*.7);
       }
       ctx.restore();
+    }
+
+    dustStreet(ctx,snowfield){
+      // The road is still snow. Shallower, slightly darker tracks reveal it
+      // between soft shoulders and give the surface a continuous perspective.
+      for(let i=1;i<=38;i++){
+        const depth=i/40,row=snowfield.roadAt(depth),width=row.right-row.left;
+        const rx=Math.min(8,width*.115)*(0.6+this.random(i+749)*.45);
+        for(const side of [-1,1]){
+          const jitter=this.random(i+989+side*97),x=row.x+side*width*(.32+jitter*.12);
+          const y=snowfield.groundAt(x,depth);
+          ctx.beginPath();ctx.ellipse(x,y,rx,.22+depth*.72,side*.08,0,Math.PI*2);
+          ctx.fillStyle=i%4===0?'#dcebf246':'#cee2e733';ctx.fill();
+        }
+      }
+      for(let i=1;i<=15;i++){
+        const depth=.14+.74*(i/15)**1.45,row=snowfield.roadAt(depth);
+        const width=row.right-row.left,x=row.x+(i%2===0?-.11:.11)*width;
+        const y=snowfield.groundAt(x,depth),rx=Math.min(2.15,.42+width*.020);
+        ctx.beginPath();ctx.ellipse(x,y,rx,.24+depth*.54,-.58,0,Math.PI*2);ctx.fillStyle='#324a5a55';ctx.fill();
+        this.stroke(ctx,[[x-rx*.73,y+.51],[x+rx*.26,y+.69]],'#d8e6e141',.48);
+      }
     }
 
     drawHouse(ctx,{x,y,w,h,kind,seed,setback},tv){
@@ -7310,6 +7575,7 @@ THE SOFTWARE.
       this.fixturePositions=new Map();
       this.face=null;
       this.level=0;
+      this.accentLevel=0;
       this.sceneLevel=1;
       this.lastFrame=null;
       this.showBeats=0;
@@ -7329,9 +7595,13 @@ THE SOFTWARE.
 
     configure(){
       this.enabledUnits=stageLightUnits.filter(unit=>!facePreferences.stageLightingDisabled.includes(unit.id));
-      this.ambientUnits=this.enabledUnits.filter(unit=>unit.role==="ambient");
-      this.featureUnits=this.enabledUnits.filter(unit=>!unit.role);
+      this.steadyUnits=this.enabledUnits.filter(unit=>unit.role!=="accent");
       this.accentUnits=this.enabledUnits.filter(unit=>unit.role==="accent");
+      // Leave headroom for accents without dimming the base when they come in.
+      const steadyWeight=this.steadyUnits.reduce((total,unit)=>total+unit.weight,0);
+      const accentWeight=this.accentUnits.reduce((total,unit)=>total+unit.weight,0);
+      this.steadyMix=Math.min(1,3.75/Math.max(1,steadyWeight));
+      this.accentMix=Math.min(1,.94/Math.max(.94,accentWeight));
       this.bounds=null;
       this.preview=null;
       if(!facePreferences.stageLighting||!this.enabledUnits.length)this.hide();
@@ -7340,6 +7610,7 @@ THE SOFTWARE.
     hide(){
       this.canvas.hidden=true;
       this.level=0;
+      this.accentLevel=0;
       this.sceneLevel=1;
       this.lastFrame=null;
       this.bounds=null;
@@ -7470,42 +7741,24 @@ THE SOFTWARE.
       return rise*fall;
     }
 
-    drawCueGroup(units,scene,beatsPerCue,strength,beats=scene.beats){
-      if(!units.length)return;
-      const slot=Math.floor(beats/beatsPerCue);
-      const position=beats%beatsPerCue;
-      const mix=slot===0||units.length===1?1:this.smooth(position/3);
-      if(mix<1)this.drawUnit(units[(slot-1)%units.length],scene,strength*(1-mix));
-      this.drawUnit(units[slot%units.length],scene,strength*mix);
-    }
-
     drawShow(scene,precise){
       const {beats,opacity,reduced}=scene;
-      const ambient=this.ambientUnits;
-      const feature=this.featureUnits;
-      const accents=this.accentUnits;
       const strength=opacity*this.sceneLevel;
-      if(reduced){
-        this.drawUnit(ambient[0]||feature[0]||accents[0],scene,strength);
-        return;
+      const span=2*stageLightCueBeats;
+      for(const unit of this.steadyUnits){
+        let level=1;
+        if(unit.role==="texture"){
+          const phase=(beats+unit.offset)/span*Math.PI*2;
+          level=reduced ? .55 : .72-.28*Math.cos(phase);
+        }
+        this.drawUnit(unit,scene,strength*this.steadyMix*unit.weight*level);
       }
-
-      // Offset the wash changes so both groups don't fade or redraw two rigs at once.
-      const supporting=feature.length||accents.length;
-      this.drawCueGroup(ambient,scene,stageLightCueBeats*2,strength*(supporting ? .62 : 1),Math.max(0,beats-8));
-      this.drawCueGroup(feature,scene,stageLightCueBeats,strength);
-      if(!accents.length)return;
-      if(!ambient.length&&!feature.length){
-        this.drawCueGroup(accents,scene,stageLightCueBeats,strength*.76);
-        return;
-      }
-
-      const slot=Math.floor(beats/stageLightCueBeats);
-      // A sustained secondary cue builds alongside the continuing main light.
-      if(slot%2===1){
-        const unit=accents[Math.floor(slot/2)%accents.length];
-        const hold=this.accentEnvelope(beats%stageLightCueBeats);
-        this.drawUnit(unit,scene,strength*hold*(precise ? .65 : .42));
+      // Timings are offset but not exclusive. Both accents can rise together.
+      const standby=this.steadyUnits.length ? 0 : .36;
+      for(const unit of this.accentUnits){
+        const hold=reduced ? 0 : this.accentEnvelope((beats+unit.offset)%span);
+        const lift=hold*this.accentLevel*(precise ? 1 : .65);
+        this.drawUnit(unit,scene,strength*this.accentMix*unit.weight*(standby+(1-standby)*lift));
       }
     }
 
@@ -7523,8 +7776,10 @@ THE SOFTWARE.
         this.visibleButtons=visibleButtons;
         this.bounds=null;
       }
-      if(!this.bounds||this.width!==window.innerWidth||this.height!==window.innerHeight||
-        this.dpr!==(window.devicePixelRatio||1)||this.tv!==(effectivePerformance()==="tv"))this.measure();
+      const geometryChanged=!this.bounds||this.width!==window.innerWidth||this.height!==window.innerHeight||
+        this.dpr!==(window.devicePixelRatio||1)||this.tv!==(effectivePerformance()==="tv");
+      if(geometryChanged)this.measure();
+      else if(this.compact&&!preview&&this.enabledUnits.length>4&&this.lastFrame!==null&&now-this.lastFrame<31)return;
       this.canvas.hidden=false;
       const ctx=this.ctx;
       ctx.clearRect(0,0,this.width,this.height);
@@ -7550,6 +7805,7 @@ THE SOFTWARE.
       const pulse=playing&&!reduced&&(preview||synced) ? .26+beatGlow*(precise ? .74 : .39) : .26;
       const targetLevel=preview||playing&&synced ? 1 : playing ? .62 : .35;
       this.level=reduced?targetLevel:this.level+(targetLevel-this.level)*(1-Math.exp(-elapsed/240));
+      this.accentLevel=reduced ? 0 : this.accentLevel+(Number(playing)-this.accentLevel)*(1-Math.exp(-elapsed/320));
       const sceneTarget=effects.active||now<vibeEggUntil ? .55 : 1;
       this.sceneLevel=reduced?1:this.sceneLevel+(sceneTarget-this.sceneLevel)*(1-Math.exp(-elapsed/680));
       this.lastFrame=now;
