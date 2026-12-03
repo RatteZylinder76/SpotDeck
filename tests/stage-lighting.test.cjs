@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { harness } = require('./spotdeck.test.cjs');
+const { harness, html } = require('./spotdeck.test.cjs');
 
 const units = ['moving-heads', 'wash', 'pixelbars', 'floor-spots', 'follow-spot', 'gobos', 'laser-fans', 'matrix', 'blinders'];
 const themes = ['off', 'winter', 'halloween', 'vice', 'evening', 'workshop'];
@@ -13,8 +13,7 @@ function stageCanvas(canvas) {
   const ctx = canvas.getContext();
   const saved = [];
   const frames = [];
-  let path = [];
-  let maskTransform = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
+  let mask;
   const blankFrame = () => ({ marks: [], colors: new Set(), erased: [], painted: false });
   let frame = blankFrame();
   const mark = (method, args) => {
@@ -41,15 +40,13 @@ function stageCanvas(canvas) {
       frame = blankFrame();
       frames.push(frame);
     },
-    save() { saved.push([this.globalAlpha, this.globalCompositeOperation, maskTransform]); },
+    save() { saved.push([this.globalAlpha, this.globalCompositeOperation]); },
     restore() {
       assert(saved.length, 'Canvas restore has a matching save');
-      [this.globalAlpha, this.globalCompositeOperation, maskTransform] = saved.pop();
+      [this.globalAlpha, this.globalCompositeOperation] = saved.pop();
     },
-    beginPath() { path = []; },
     rect(x, y, width, height) {
       assert([x, y, width, height].every(Number.isFinite));
-      path.push(box(x, y, width, height));
     },
     createLinearGradient(...args) { return gradient('linear', args); },
     createRadialGradient(...args) { return gradient('radial', args); },
@@ -61,20 +58,14 @@ function stageCanvas(canvas) {
     ellipse(...args) {
       assert(args[2] >= 0 && args[3] >= 0, 'Valid ellipse radii');
       mark('ellipse', args.slice(0, 7));
-      const { x, y, scaleX, scaleY } = maskTransform;
-      path.push(box(x + (args[0] - args[2]) * scaleX, y + (args[1] - args[3]) * scaleY, 2 * args[2] * scaleX, 2 * args[3] * scaleY));
     },
-    translate(x, y) {
-      mark('translate', [x, y]);
-      if (this.globalCompositeOperation === 'destination-out') {
-        maskTransform = { ...maskTransform, x: maskTransform.x + x * maskTransform.scaleX, y: maskTransform.y + y * maskTransform.scaleY };
-      }
-    },
-    scale(scaleX, scaleY) {
-      mark('scale', [scaleX, scaleY]);
-      if (this.globalCompositeOperation === 'destination-out') {
-        maskTransform = { ...maskTransform, scaleX: maskTransform.scaleX * scaleX, scaleY: maskTransform.scaleY * scaleY };
-      }
+    drawImage(image, x, y, width, height) {
+      mark('drawImage', [x, y, width, height]);
+      assert.equal(this.globalCompositeOperation, 'destination-out', 'The feathered mask only subtracts light');
+      assert.equal(image, mask??=image, 'All foreground objects share one mask across frames');
+      assert(image.width <= 128 && image.height <= 128, 'The soft mask sprite has a bounded size');
+      assert.deepEqual(image.featherStops.at(-1), [1, '#00000000'], 'The outside edge is fully transparent');
+      frame.erased.push(box(x, y, width, height));
     },
     fillRect(...args) {
       mark('fillRect', args);
@@ -82,19 +73,15 @@ function stageCanvas(canvas) {
       if (this.globalAlpha > 0) frame.painted = true;
     },
   });
-  for (const method of ['moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo', 'rotate', 'setTransform']) {
+  for (const method of ['moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo', 'translate', 'scale', 'rotate', 'setTransform']) {
     ctx[method] = (...args) => mark(method, args);
   }
   for (const method of ['fill', 'stroke', 'strokeRect']) {
     ctx[method] = function(...args) {
       assert(this.globalAlpha >= 0 && this.globalAlpha <= 1, 'Valid light opacity');
       mark(method, [this.globalAlpha, ...args]);
-      if (this.globalCompositeOperation === 'destination-out' && method === 'fill') {
-        assert.equal(this.fillStyle.method, 'radial', 'Foreground protection softly tapers toward its edges');
-        assert.deepEqual(this.fillStyle.stops.at(-1), [1, '#00000000'], 'The outside edge is fully transparent');
-        frame.erased.push(...path);
-      }
-      else if (this.globalCompositeOperation !== 'destination-out' && this.globalAlpha > 0) frame.painted = true;
+      assert.notEqual(this.globalCompositeOperation, 'destination-out', 'Only the radial sprite clears light behind the player');
+      if (this.globalAlpha > 0) frame.painted = true;
     };
   }
   return { frames, get depth() { return saved.length; } };
@@ -129,6 +116,18 @@ function createStage({ width = 1280, height = 720, dpr = 1, reduced = false, pre
   const canvas = h.nodes.get('stageLightingCanvas');
   assert(canvas, 'The stage light canvas is present');
   const stage = stageCanvas(canvas);
+  const createElement = h.document.createElement;
+  h.document.createElement = tag => {
+    const node = createElement(tag);
+    if(tag === 'canvas'){
+      const ctx = node.getContext();
+      ctx.createRadialGradient = () => {
+        node.featherStops = [];
+        return { addColorStop: (offset, color) => node.featherStops.push([offset,color]) };
+      };
+    }
+    return node;
+  };
   const geometry = layout(h, width, height);
   const master = h.nodes.get('stageLightingSetting');
   const intensity = h.nodes.get('stageLightingIntensity');
@@ -367,12 +366,27 @@ test('slow motion fills missing beat data and stays visible during a winter scen
   rig.h.step(900, 17);
   const first = rig.paint().at(-1);
   rig.h.step(1400, 17);
+  assert(rig.h.run('stageLighting.level') > .8, 'The fixture stays bright while Spotify plays without beat data');
   assert.notDeepEqual(rig.paint().at(-1).marks, first.marks, 'The fallback is gentle choreography rather than a static wash');
   rig.h.run('beginWinter("scarf",performance.now(),true)');
   const priorPaints = rig.paint().length;
   rig.h.step(1800, 17);
-  assert(rig.h.run('stageLighting.sceneLevel') < .72, 'The light smoothly dims during the winter scene');
+  const sceneLevel = rig.h.run('stageLighting.sceneLevel');
+  assert(sceneLevel > .73 && sceneLevel < .8, 'The light gives the winter scene room while visibly staying on');
   assert(rig.paint().length > priorPaints, 'The cue remains visible while the winter scene is active');
+});
+
+test('stage lights illuminate the backdrop behind the themed scenes and the player', () => {
+  const lights = html.indexOf('<canvas id="stageLightingCanvas"');
+  assert(lights > 0);
+  for (const id of ['christmasVillage', 'festiveAmbient', 'viceAmbient', 'workshopBackdrop']) {
+    const position = html.indexOf(`<canvas id="${id}"`);
+    assert(position >= 0 && position < lights, `${id} is behind the stage lights`);
+  }
+  for (const id of ['winterSnow', 'festiveStory', 'viceStory', 'workshopStory']) {
+    assert(html.indexOf(`<canvas id="${id}"`) > lights, `${id} draws in front of the stage lights`);
+  }
+  assert(html.indexOf('class="shell"') > lights, 'The player is in front of the rig');
 });
 
 test('accent-only setups keep a glow between peaks and the preview fades after eighteen seconds', () => {
