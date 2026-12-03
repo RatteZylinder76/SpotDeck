@@ -371,6 +371,40 @@ function villageSnowAtMultipleDepths() {
   assert.equal(h.run('winterSnow.villageDepositMass()'), 0, 'The existing snow reset also clears the street and roofs');
 }
 
+function childClearsTheVillageRoad() {
+  const h = harness({width: 844, height: 390, preferences: {...winter, surprises: true}});
+  const result = h.run(`(() => {
+    festiveWorld.drawVillage(performance.now(),false);
+    winterSnow.clear();winterSnow.flakes=[];
+    const preview = winterSnow.seedShovelPreview();
+    const total = winterSnow.totalMass(), deposited = winterSnow.villageDepositMass();
+    const scales = [], walked = [];
+    let pickup = null, exit = null;
+    for(let i=0;i<1300;i++){
+      const before = winterSnow.shoveler;
+      winterSnow.stepShoveler(.05,10000+i*50);
+      const child = winterSnow.shoveler;
+      if(!child){exit=before?.x;break}
+      if(!child.village)break;
+      scales.push(child.scale);
+      walked.push(child.depth);
+      if(child.load&&!pickup)pickup={depth:child.depth,amount:child.load,spent:deposited-winterSnow.villageDepositMass()};
+    }
+    return {preview,total,deposited,pickup,exit,scales,walked,cleared:winterSnow.clearedMass,
+      floor:winterSnow.floor.reduce((a,b)=>a+b,0),now:winterSnow.totalMass(),child:winterSnow.shoveler};
+  })()`);
+  assert(result.preview && result.deposited > 0);
+  assert(result.walked.some(depth => depth < .75) && result.walked.some(depth => depth === 1), 'The child walks down the projected street');
+  assert(Math.min(...result.scales) < Math.max(...result.scales) * .86, 'The same child shrinks in the distance');
+  assert(result.pickup?.depth < .8 && result.pickup?.amount > 0, 'The shovel fills from a distant bank');
+  close(result.pickup.spent, result.pickup.amount, 'Collecting uses the actual snow at the location');
+  assert(result.exit < 0 || result.exit > 844, 'The load clears the physical edge before disappearing');
+  close(result.cleared, result.pickup.amount, 'The trip clears the full load');
+  close(result.total, result.now, 'The load is accounted for once');
+  assert.equal(result.floor, 0, 'The village trip never clears the front bank');
+  assert.equal(result.child, null);
+}
+
 function childFinishesAndAdapts() {
   const h = harness({width: 844, height: 390, preferences: {...winter, surprises: true}});
   h.run('winterSnow.clear();winterSnow.flakes=[];winterSnow.floor.fill(winterSnow.floorCapacity());effects.active=null;winterSnow.shovelNext=0');
@@ -432,4 +466,5 @@ snowfallBudget();
 stormFrontsAndSnowCollection();
 villageSnowAtMultipleDepths();
 childFinishesAndAdapts();
+childClearsTheVillageRoad();
 console.log('PASS storm and responsive snow budgets, village occlusion and surface landings, rotation, and complete adaptive shoveling.');

@@ -9,11 +9,11 @@ function checkedCanvas(ctx){
 }
 (async()=>{
   const h=harness({preferences:{season:'winter',magicMode:true,tempoLookup:false,surprises:false}});
-  assert.equal(h.run('festiveFeatures.length'),27);
-  assert.equal(h.run('new Set(festiveFeatures.map(f=>f.id)).size'),27);
+  assert.equal(h.run('festiveFeatures.length'),28);
+  assert.equal(h.run('new Set(festiveFeatures.map(f=>f.id)).size'),28);
   assert.equal(h.run('festiveFeatures.filter(f=>f.type==="ambient").length'),7);
-  assert.equal(h.nodes.get('festiveFeatureList').children.length,27);
-  assert.equal(h.nodes.get('winterPreviewChoice').children.length,33);
+  assert.equal(h.nodes.get('festiveFeatureList').children.length,28);
+  assert.equal(h.nodes.get('winterPreviewChoice').children.length,34);
   const ambient=checkedCanvas(h.nodes.get('festiveAmbient').getContext()),story=checkedCanvas(h.nodes.get('festiveStory').getContext());
   const ids=h.run('festiveFeatures.filter(f=>f.duration).map(f=>f.id)');
   for(const id of ids){
@@ -33,7 +33,7 @@ function checkedCanvas(ctx){
     h.step(15000);assert.equal(h.run('effects.active'),null);assert.equal(h.run('festiveWorld.story'),null);assert.equal(h.frames.size,1);
   }
   assert(ambient.ops>0);assert(h.timers.size<12);
-  console.log('PASS all 27 catalog entries, controls, 20 story renderers, finite canvas geometry, balanced drawing state, semantic cues, expiry and single RAF.');
+  console.log('PASS all 28 catalog entries, controls, 21 story renderers, finite canvas geometry, balanced drawing state, semantic cues, expiry and single RAF.');
 
   h.run('clearHalloween();festiveWorld.clearResidue();festiveWorld.addProp("gift",.1,-20,performance.now(),{size:25})');
   h.step(10000);assert(h.run('festiveWorld.props[0].landed'),'Gifts settle on the existing floor');
@@ -47,8 +47,9 @@ function checkedCanvas(ctx){
   h.step(105000);assert.equal(h.run('festiveWorld.props.length'),0,'Residue expires');assert.equal(h.run('festiveWorld.wipes.length'),0);
   console.log('PASS gift landing/pushing, bauble pendulum, wipeable frost and bounded/expiring scenery.');
 
-  h.run('facePreferences.magicMode=true;festiveWorld.bag=[];winterSnow.clear()');const rotation=Array.from({length:25},()=>h.run('festiveWorld.choose()'));
-  assert.equal(new Set(rotation).size,25,'Every enabled major scene receives a turn before repeats');
+  h.run('facePreferences.magicMode=true;festiveWorld.bag=[];winterSnow.clear()');const rotation=Array.from({length:26},()=>h.run('festiveWorld.choose()'));
+  assert.equal(new Set(rotation).size,26,'Every enabled major scene receives a turn before repeats');
+  assert(rotation.includes('snowballFight'),'The village snowball fight is part of the automatic rotation');
   h.nodes.get('festiveFeatureList').children[2].children[1].checked=false;
   h.event(h.nodes.get('festiveFeatureList').children[2].children[1],'change');
   assert.equal(h.run('festiveEnabled("star")'),false);assert(JSON.parse(h.store.get('spotdeck.facePreferences')).festiveDisabled.includes('star'));
@@ -76,4 +77,43 @@ function checkedCanvas(ctx){
   assert.match(html,/#festiveAmbient,#festiveStory\{[^}]*pointer-events:none/);
   assert(html.includes('<path id="faceMouthPath" d="M 8 8 C 18 42 82 42 92 8 C 82 42 18 42 8 8 Z"></path>'));
   console.log('PASS high-density/TV budgets, snow-preserving plowing, hidden-tab pause, reduced-motion variants, off cleanup and original mouth.');
+
+  const fight=harness({width:844,height:390,preferences:{season:'winter',homeLyrics:true,surprises:false,tempoLookup:false}});
+  const rect=(left,top,width,height)=>({getBoundingClientRect:()=>({left,top,width,height,right:left+width,bottom:top+height})});
+  const blocks={'.art-wrap':rect(34,90,132,147),'.meta':rect(219,131,204,81),'.home-lyrics':rect(533,197,269,51),'.controls':rect(164,315,515,65),'.timeline':rect(31,285,790,30)};
+  fight.document.querySelector=selector=>blocks[selector]||null;
+  const login=fight.nodes.get('connect');login.getBoundingClientRect=rect(280,170,253,52).getBoundingClientRect;
+  fight.nodes.get('vibeFace').getBoundingClientRect=rect(573,92,155,155).getBoundingClientRect;
+  fight.run('app.classList.add("disconnected");refreshSceneGeometry();festiveWorld.drawVillage(performance.now(),false);winterSnow.flakes=[]');
+  assert(fight.nodes.get('winterPreviewChoice').children.some(option=>option.value==='snowballFight'&&option.textContent==='Schneeballschlacht im Dorf'));
+  assert(fight.run('festiveWorld.preview("snowballFight")'),'Phone landscape fits a fight around cover, login and lyrics');
+  const arena=fight.run('effects.active.snowFight.arena');
+  const ground=fight.run('festiveWorld.groundY()');
+  assert(arena.slots.length>=3&&arena.slots.length<=4);
+  assert(arena.slots.some(slot=>slot.side===1)&&arena.slots.some(slot=>slot.side===-1));
+  assert(arena.slots.every(slot=>slot.y<=ground&&slot.x-slot.size>0&&slot.x+slot.size<844));
+  for(const slot of arena.slots)for(const obstacle of [blocks['.art-wrap'],blocks['.meta'],blocks['.home-lyrics'],login]){
+    const box=obstacle.getBoundingClientRect();
+    assert(slot.x+slot.size*.54<box.left||slot.x-slot.size*.54>box.right||slot.y<box.top||slot.y-slot.size*1.24>box.bottom);
+  }
+  const fightSurface=fight.nodes.get('festiveStory').getContext(),snowBefore=fight.run('winterSnow.totalMass()');
+  const launches=fight.run('snowFightTurns.length');
+  const drawing=checkedCanvas(fightSurface);
+  fight.step(4200);
+  assert(drawing.ops>0);
+  assert(fight.run('effects.active.snowFight.loads.some(load=>load>0)'), 'The first group gathers real snow');
+  assert.equal(fight.run('effects.active.snowFight.loads.length'),launches,'Throws have a fixed-size timeline');
+  assert(Math.abs(fight.run('winterSnow.totalMass()')-snowBefore)<1e-6,'Gathered snow stays accounted for');
+  assert.equal(drawing.depth,0);
+  fight.step(17000);
+  assert.equal(fight.run('effects.active'),null);
+  assert.equal(fight.run('festiveWorld.story'),null);
+  assert.equal(fight.frames.size,1);
+  const muted=harness({reduced:true,preferences:{season:'winter',festiveDisabled:['snowballFight'],tempoLookup:false}});
+  assert(muted.run('facePreferences.festiveDisabled.includes("snowballFight")'));
+  assert(!muted.run('beginWinter("snowballFight")'));
+  assert(muted.run('festiveWorld.preview("snowballFight")'),'Reduced motion offers an explicit static preview');
+  muted.step(5000);
+  assert.equal(muted.run('winterSnow.totalMass()'),0);
+  console.log('PASS projected snowball fight, automatic rotation, phone clearance, shared snow, bounded rendering and reduced motion.');
 })().catch(error=>{console.error(error);process.exitCode=1});

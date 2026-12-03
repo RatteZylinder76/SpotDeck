@@ -29,9 +29,17 @@ for(const {width,height,dpr,cover,meta,face} of formats){
   const road=[.25,.50,.75].map(depth=>field.roadAt(depth));
   assert(road.every(lane=>lane&&lane.left<lane.x&&lane.x<lane.right),"The curved road has a snow contact surface along the same painted lane");
   assert(road[0].y<road[1].y&&road[1].y<road[2].y&&road[0].right-road[0].left<road[2].right-road[2].left,"The road recedes towards the forest and widens towards the foreground");
+  assert(field.street.at(-1).y>height,"The road continues out of the picture instead of stopping at the foreground bank");
+  assert(field.street[8].left===road[0].left&&field.street[8].right===road[0].right&&field.street[8].y===road[0].y,"The painted track and traversable route use the same positions");
+  const approach=[.415,.416,.417].map(depth=>field.roadAt(depth));
+  assert(approach[0].y<approach[1].y&&approach[1].y<approach[2].y,"Moving away from the screen edge does not jump between quantized rows");
+  assert(field.actorScale(.20)<field.actorScale(.70)&&field.actorScale(.70)<field.actorScale(1),"Children gradually shrink as they walk toward the forest");
   const centre=road[1].x;
   const surfaces=[.18,.44,.72,1].map(depth=>field.groundAt(centre,depth));
   assert(surfaces.slice(1).every((height,index)=>height>surfaces[index]),"Casting snow down the same screen column reaches several distinct distances through the village");
+  assert(surfaces.slice(0,3).every((y,i)=>Math.abs(field.depthAt(centre,y)-[.18,.44,.72][i])<1e-8),"Terrain coordinates round-trip for scene placement and snow accounting");
+  if(width>height)assert(field.ground-field.groundAt(centre,0)>height*.26,"The valley occupies more than a narrow horizontal backdrop strip in landscape");
+  assert.notEqual(field.groundAt(layout.bounds.left,.33),field.groundAt(centre,.33),"Side hills curve into the middle of the valley");
   assert(field.roofs.some(roof=>{
     const x=(roof.left+roof.right)*.5;
     const roofY=roof.yAt(x);
@@ -44,6 +52,12 @@ for(const {width,height,dpr,cover,meta,face} of formats){
     assert(!field.occluded(x,y,1),"Flakes closer to the viewer pass in front of that wall");
     const silhouetteDepth=field.depthAt(x,cottage.y)-.07;
     assert(!field.occluded(x-cottage.w*.43,cottage.y-cottage.h*.90,silhouetteDepth),"Open air around the roof is not erased by a rectangular mask");
+    const clips=[],ctx={beginPath(){},moveTo(){},lineTo(){},closePath(){},clip(rule){clips.push(rule)}};
+    field.clipActor(ctx,0,x-3,y-3,x+3,y+3);
+    assert(clips.length>0&&clips.every(rule=>rule==="evenodd"),"Actors behind a cottage clip along the silhouette, leaving visible partial bodies");
+    const depthClips=clips.length;
+    field.clipActor(ctx,1,x-3,y-3,x+3,y+3);
+    assert.equal(clips.length,depthClips,"The same actor in the foreground remains visible in front of the cottage");
   }
   for(const house of layout.houses){
     const left=house.x-house.w/2,right=house.x+house.w/2,top=house.y-house.h;

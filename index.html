@@ -1344,7 +1344,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.2" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.03.3" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1469,7 +1469,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.03.2</strong>
+        <strong id="appVersion">Version 2026.12.03.3</strong>
         <span id="appReleaseDate">Stand: 03.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2153,7 +2153,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.03.2","releasedAt":"2026-12-03","sourceId":"c25f347e06e9a1ab3e6862e66b7114d0ee7a78210061a80e2570dc9ec2a9c85d"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.03.3","releasedAt":"2026-12-03","sourceId":"166bdf23cf42821ba6b17362f173a8563f1c862628d7cea67cb41b8d98ea2443"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -2327,7 +2327,7 @@ THE SOFTWARE.
       if([.5,2,"original"].includes(saved.tempoFactor))defaults.tempoFactor=saved.tempoFactor;
       if(["winter","halloween","off","vice","evening","workshop"].includes(saved.season))defaults.season=saved.season;
       defaults.halloween=defaults.season==="halloween";
-      const festiveKeys=["aurora","lights","star","gifts","reindeer","train","elf","baubles","frost","gingerbread","tree","chimney","forest","village","globe","constellation","angel","candy","bells","unwrap","snowmanBuild","wand","levitate","spellbook","broom","candles","wizardlook"];
+      const festiveKeys=["aurora","lights","star","gifts","reindeer","train","elf","baubles","frost","gingerbread","tree","chimney","forest","village","globe","constellation","angel","candy","bells","unwrap","snowmanBuild","snowballFight","wand","levitate","spellbook","broom","candles","wizardlook"];
       if(Array.isArray(saved.festiveDisabled))defaults.festiveDisabled=[...new Set(saved.festiveDisabled.filter(key=>festiveKeys.includes(key)))];
       const viceKeys=["palms","sun","skyline","water","traffic","birds","cruise","pursuit","helicopter","boat","case","race","gator","club","delivery","mission","shades","chain","bandana","phone","duck","sideeye","loot","chill","pickpocket","getaway","checkpoint","safe","jetski","drone","skateboard","paparazzi","rooftop","mural"];
       if(Array.isArray(saved.viceDisabled))defaults.viceDisabled=[...new Set(saved.viceDisabled.filter(id=>viceKeys.includes(id)))];
@@ -4496,9 +4496,12 @@ THE SOFTWARE.
     if(activeSeason()!=="winter"||effects.active||now<vibeEggUntil||!winterKinds.includes(name)||(!preview&&festiveById.has(name)&&!festiveEnabled(name)))return false;
     const workArea=name==="snowmanBuild"?festiveWorld.snowmanWorkArea(!preview):null;
     if(name==="snowmanBuild"&&!workArea)return false;
+    const arena=name==="snowballFight"?festiveWorld.snowFightArena():null;
+    if(name==="snowballFight"&&!arena)return false;
     const duration={sleigh:7200,hat:9200,scarf:8500,freeze:7200,snowman:7600,shake:2100}[name]||festiveById.get(name)?.duration;
     effects.active={kind:"winter",name,start:now,end:now+duration,stage:-1,released:false,preview};effects.lastKind=name;
-    if(workArea)effects.active.build={workArea,preferredX:workArea.x/workArea.width,loads:[0,0,0]};
+    if(arena)effects.active.snowFight={arena,preferredX:arena.x/festiveWorld.width,preferredDepth:arena.depth,loads:snowFightTurns.map(()=>0)};
+    if(workArea)effects.active.build={workArea,preference:festiveWorld.snowmanPreference(workArea),loads:[0,0,0]};
     vibeFace.dataset.winterScene=name;winterLayer.innerHTML=winterVisuals[name]||"";sceneViewport.dirty=true;
     winterLayer.style.setProperty("--winter-progress","0");
     winterLayer.style.setProperty("--winter-rise","0");
@@ -4519,7 +4522,7 @@ THE SOFTWARE.
     if(scene.name==="shake"&&age>=450&&!scene.released){scene.released=true;winterSnow.releaseHead()}
     if(stage!==scene.stage&&now>=vibeTapReactionUntil){
       scene.stage=stage;
-      const gestures={sleigh:["lookUp","sideRight","curious","grin"],hat:["curious","proud","cheeky","grin"],scarf:["shy","dreamy","proud","grin"],freeze:["startled","confused","shy","grin"],snowman:["sideRight","curious","laugh","grin"],snowmanBuild:["curious","determined","surprise","proud"],shake:["confused","determined","surprise","grin"]};
+      const gestures={sleigh:["lookUp","sideRight","curious","grin"],hat:["curious","proud","cheeky","grin"],scarf:["shy","dreamy","proud","grin"],freeze:["startled","confused","shy","grin"],snowman:["sideRight","curious","laugh","grin"],snowmanBuild:["curious","determined","surprise","proud"],snowballFight:["curious","startled","laugh","grin"],shake:["confused","determined","surprise","grin"]};
       startVibeExpression((gestures[scene.name]||["curious","lookUp","surprise","grin"])[stage],Math.min(1900,scene.end-now),4);
     }
   }
@@ -4541,6 +4544,10 @@ THE SOFTWARE.
   // Strength rises and falls over several seconds, leaving quiet stretches between fronts.
   const winterGustProfile=[[0,.10],[4,.07],[7,.31],[11,.88],[14,1],[18,.52],[22,.12],[26,.18],[30,.71],[33,.69],[36,.33],[43,.10]];
   const villageSnowColumns=36,villageRoadColumns=7,villageSnowRows=6,villageRoofColumns=8,villageRoofSlots=12;
+  const villageDepthJitter=(column,row)=>((column*13+row*7)%17)/17;
+  const villageCellDepth=(column,row)=>(row+.16+villageDepthJitter(column,row)*.66)/villageSnowRows;
+  const villageCellX=(surface,column,row,columns)=>surface.left+(column+.23+villageDepthJitter(column,row)*.55)/columns*(surface.right-surface.left);
+  function winterGroundSceneActive(){return effects.active?.name==="snowmanBuild"||effects.active?.name==="snowballFight"}
   function winterWeatherAt(age){
     const phase=(age+1.15*(1-Math.cos(age*.29)))%43;
     const next=winterGustProfile.findIndex(([time])=>time>phase);
@@ -4560,6 +4567,7 @@ THE SOFTWARE.
       this.flakes=[];this.chunks=[];this.last=0;this.capAt=0;this.geometryDirty=true;this.enabled=false;this.face=null;this.brush=null;
       this.protected=[];this.allowedFloor=new Uint8Array(this.floor.length);this.driftDepth=new Float32Array(this.floor.length);this.floorGeometry=null;
       this.shoveler=null;this.shovelNext=0;this.shovelFinished=-Infinity;this.meltedMass=0;this.clearedMass=0;this.sculptedMass=0;
+      this.lastShovelWasVillage=false;this.nextVillageSurvey=0;this.previewVillageShovel=false;
       this.stormAge=0;this.weather=winterWeatherAt(0);
     }
     resize(width=window.innerWidth||document.documentElement.clientWidth||800,height=window.innerHeight||document.documentElement.clientHeight||600){
@@ -4577,7 +4585,8 @@ THE SOFTWARE.
       for(const chunk of this.chunks){chunk.x*=this.width/previousWidth;chunk.y*=this.height/previousHeight}
       if(this.shoveler){
         const scale=this.width/previousWidth;
-        this.shoveler.x*=scale;this.shoveler.target*=scale;
+        this.shoveler.x*=scale;
+        if(!this.shoveler.village)this.shoveler.target*=scale;
         if(Number.isFinite(this.shoveler.pickupX))this.shoveler.pickupX*=scale;
       }
       this.geometryDirty=true;this.adjustFlakes();
@@ -4662,7 +4671,7 @@ THE SOFTWARE.
       }
       this.floorGeometry={ground,cover,left,right,hidden};
       this.driftGradient=this.ctx?.createLinearGradient(0,top,0,ground)||null;
-      this.driftGradient?.addColorStop(0,"#f1f8ff");this.driftGradient?.addColorStop(.55,"#e4f0fa");this.driftGradient?.addColorStop(1,"#c9dded");
+      this.driftGradient?.addColorStop(0,"#eff8ff");this.driftGradient?.addColorStop(.52,"#c5dae8");this.driftGradient?.addColorStop(1,"#9ab6cdac");
       return this.allowedFloor;
     }
     deposit(x,mass,allowed=this.floorMask()){
@@ -4683,6 +4692,45 @@ THE SOFTWARE.
       const first=this.floorIndex(x-radius),last=this.floorIndex(x+radius);
       for(let i=first;i<=last;i++)if(this.allowedFloor[i])this.floor[i]*=remaining;
       this.sculptedMass+=taken;
+      return taken;
+    }
+    visitVillageSnow(x,depth,radius,visit){
+      const field=this.sceneSnowfield();
+      if(!field)return;
+      const reach=.17,first=clamp(Math.floor((depth-reach)*villageSnowRows),0,villageSnowRows-1);
+      const last=clamp(Math.floor((depth+reach)*villageSnowRows),0,villageSnowRows-1);
+      for(const [cells,columns] of [[this.villageGround,villageSnowColumns],[this.villageRoad,villageRoadColumns]]){
+        for(let row=first;row<=last;row++){
+          for(let column=0;column<columns;column++){
+            const index=row*columns+column;
+            if(cells[index]<=0)continue;
+            const cellDepth=villageCellDepth(column,row);
+            if(Math.abs(cellDepth-depth)>reach)continue;
+            const surface=cells===this.villageRoad?field.roadAt(cellDepth):field;
+            if(!surface)continue;
+            const cellX=villageCellX(surface,column,row,columns);
+            if(Math.abs(cellX-x)>radius)continue;
+            const y=field.groundAt(cellX,cellDepth);
+            if(!field.occluded(cellX,y,cellDepth))visit(cells,index);
+          }
+        }
+      }
+    }
+    villageSnowMass(x,depth,radius){
+      let total=0;
+      this.visitVillageSnow(x,depth,radius,(cells,index)=>{total+=cells[index]});
+      return total;
+    }
+    takeVillageSnow(x,depth,radius,maxMass,carry=null){
+      const available=this.villageSnowMass(x,depth,radius),taken=Math.min(available,maxMass);
+      if(taken<=0)return 0;
+      const fraction=taken/available;
+      this.visitVillageSnow(x,depth,radius,(cells,index)=>{
+        const mass=cells[index]*fraction;
+        cells[index]-=mass;
+        if(carry)carry.push({cells,index,mass});
+      });
+      if(!carry)this.sculptedMass+=taken;
       return taken;
     }
     villageDepositMass(){return this.villageGround.reduce((sum,mass)=>sum+mass,0)+this.villageRoad.reduce((sum,mass)=>sum+mass,0)+this.villageRoof.reduce((sum,mass)=>sum+mass,0)}
@@ -4755,7 +4803,115 @@ THE SOFTWARE.
       candidate.pressure=clamp((candidate.height/limit-.42)/.43*.76+buried/available*.24,0,1);
       return candidate;
     }
+    villageShovelFoot(field,x,depth){
+      const foreground=this.floorY(this.floorIndex(x));
+      const seam=clamp((depth-.78)/.22,0,1);
+      return field.groundAt(x,depth)+(foreground-field.groundAt(x,1))*seam;
+    }
+    villageShovelScale(field,depth){
+      const base=Math.min(.93,(sceneViewport.bottom-sceneViewport.top)*.24/82,(field.right-field.left)*.22/100);
+      return base*(field.actorScale?.(depth)??(.40+depth*.60));
+    }
+    villageShovelRoute(field,site){
+      const entrance=field.roadAt(1);
+      if(!entrance)return null;
+      const nearScale=this.villageShovelScale(field,1);
+      const lanes=this.shovelLanes(this.floorBase()).filter(lane=>entrance.x>=lane.min&&entrance.x<=lane.max);
+      if(!lanes.length)return null;
+      const lastSide=lanes.find(lane=>lane.side===site.side)?.side;
+      const side=lastSide??(lanes.length===1?lanes[0].side:entrance.x>(field.left+field.right)*.5?1:-1);
+      const points=[{x:this.shovelExit(side,nearScale),depth:1}];
+      const span=field.right-field.left;
+      for(let i=0;i<=7;i++){
+        const progress=i/7,depth=1+(site.depth-1)*progress,street=field.roadAt(depth);
+        if(!street)return null;
+        const turn=clamp((progress-.52)/.48,0,1);
+        points.push({x:street.x+site.offset*span*turn*turn*(3-2*turn),depth});
+      }
+      let total=0;
+      for(let i=0;i<points.length;i++){
+        const point=points[i],previous=points[i-1];
+        point.y=this.villageShovelFoot(field,point.x,point.depth);
+        if(previous)total+=Math.hypot(point.x-previous.x,2.1*(point.y-previous.y),this.height*.36*(point.depth-previous.depth));
+        point.distance=total;
+      }
+      return {field,points,total,side};
+    }
+    villageShovelSite(preview=false){
+      const field=this.sceneSnowfield();
+      if(!field?.roadAt(1))return null;
+      const span=field.right-field.left;
+      let best=null;
+      for(const depth of [.35,.51,.67,.77]){
+        const road=field.roadAt(depth),scale=this.villageShovelScale(field,depth);
+        if(!road||scale<.20)continue;
+        for(const offset of [0,-.05,.05,-.10,.10]){
+          const x=road.x+offset*span,y=this.villageShovelFoot(field,x,depth);
+          const width=42*scale,height=81*scale;
+          if(x-width<field.left||x+width>field.right||y-height<sceneViewport.top)continue;
+          if(field.occluded(x,y-height*.42,Math.max(0,depth-.08)))continue;
+          if(this.protected.some(box=>x+width>box.left&&x-width<box.right&&y>box.top&&y-height<box.bottom))continue;
+          const radius=Math.max(24,span*.033),mass=this.villageSnowMass(x,depth,radius);
+          if(!preview&&mass<23)continue;
+          const score=Math.min(110,mass)*.018+(1-depth)*1.75-Math.abs(offset)*6;
+          if(best&&score<=best.score)continue;
+          const site={x,depth,offset,radius,score,pressure:clamp((mass-17)/92,0,1)};
+          const route=this.villageShovelRoute(field,site);
+          if(!route)continue;
+          site.side=route.side;
+          best={site,route,score};
+        }
+      }
+      return best;
+    }
+    startVillageShovel(target){
+      const {site,route}=target;
+      this.lastShovelWasVillage=true;
+      this.shoveler={village:true,site,route,x:route.points[0].x,progress:0,depth:1,side:route.side,scale:this.villageShovelScale(route.field,1),state:"walk",age:0,load:0,pressure:site.pressure,pickups:[]};
+    }
+    stepVillageShovel(child,dt,now){
+      const field=this.sceneSnowfield();
+      if(!field?.roadAt(1)){
+        child.wait=(child.wait||0)+dt;
+        if(child.wait>.45)this.stopShoveler(now);
+        return;
+      }
+      child.wait=0;
+      if(child.route.field!==field){
+        const route=this.villageShovelRoute(field,child.site);
+        if(!route){this.stopShoveler(now);return}
+        child.route=route;child.side=route.side;child.site.side=route.side;
+      }
+      child.age+=dt;
+      if(child.state==="scoop"){
+        if(child.age<.95)return;
+        child.load=this.takeVillageSnow(child.x,child.depth,child.site.radius,28+child.pressure*38,child.pickups);
+        child.state="carry";child.age=0;
+      }
+      const speed=((child.state==="walk"?113:95)+child.pressure*18)*clamp(this.width/1000,.93,2.4);
+      const sign=child.state==="walk"?1:-1;
+      child.progress=clamp(child.progress+sign*dt*speed/Math.max(1,child.route.total),0,1);
+      const distance=child.progress*child.route.total;
+      const points=child.route.points;
+      const end=Math.max(1,points.findIndex(point=>point.distance>=distance));
+      const a=points[end-1],b=points[end],mix=(distance-a.distance)/Math.max(.001,b.distance-a.distance);
+      child.x=a.x+(b.x-a.x)*mix;child.depth=a.depth+(b.depth-a.depth)*mix;
+      child.direction=Math.abs(b.x-a.x)>1?Math.sign(b.x-a.x)*sign:-child.side*sign;
+      child.scale=this.villageShovelScale(field,child.depth);
+      if(child.state==="walk"&&child.progress===1){child.state="scoop";child.age=0}
+      if(child.state==="carry"&&child.progress===0){
+        this.clearedMass+=child.load;child.load=0;child.pickups.length=0;this.stopShoveler(now);
+      }
+    }
     seedShovelPreview(){
+      const village=this.villageShovelSite(true);
+      if(village){
+        const {site,route}=village;
+        this.stopShoveler(performance.now());
+        for(const offset of [-.65,-.25,.25,.65])this.depositVillageSnow(site.x+site.radius*offset,site.depth,15,route.field);
+        this.previewVillageShovel=true;this.previewVillageSite=village;this.shovelNext=0;
+        return true;
+      }
       const target=this.shovelTarget(null,true);
       if(!target)return false;
       const mass=this.floorCapacity()*.85,cell=this.width/this.floor.length,radius=Math.ceil(26/cell);
@@ -4767,7 +4923,12 @@ THE SOFTWARE.
     }
     stopShoveler(now){
       if(!this.shoveler)return;
-      if(this.shoveler.load)this.floor[this.floorIndex(this.shoveler.pickupX??this.shoveler.x)]+=this.shoveler.load;
+      if(this.shoveler.village){
+        for(const {cells,index,mass} of this.shoveler.pickups){
+          const restored=Math.min(mass,Math.max(0,28-cells[index]));
+          cells[index]+=restored;this.meltedMass+=mass-restored;
+        }
+      }else if(this.shoveler.load)this.floor[this.floorIndex(this.shoveler.pickupX??this.shoveler.x)]+=this.shoveler.load;
       this.shoveler=null;this.shovelFinished=now;
       const pressure=this.shovelTarget()?.pressure||0;
       this.shovelNext=now+Math.round(30000-25000*pressure);
@@ -4776,13 +4937,24 @@ THE SOFTWARE.
       if(!facePreferences.surprises){this.stopShoveler(now);return}
       let child=this.shoveler;
       if(!child){
-        if(effects.active?.name==="snowmanBuild")return;
+        if(winterGroundSceneActive())return;
         if(now<this.shovelNext&&now<this.shovelFinished+4800)return;
-        const target=this.shovelTarget();if(!target)return;
+        const target=this.shovelTarget();
+        if(this.previewVillageShovel||now>=this.nextVillageSurvey){
+          const requested=this.previewVillageShovel;
+          const village=requested&&this.previewVillageSite?.route.field===this.sceneSnowfield()?this.previewVillageSite:this.villageShovelSite(requested);
+          this.previewVillageShovel=false;this.previewVillageSite=null;this.nextVillageSurvey=now+1200;
+          if(village&&(requested||!this.lastShovelWasVillage||!target)&&(requested||(!effects.active&&now>=this.shovelNext)||village.site.pressure>=.72)){
+            this.startVillageShovel(village);return;
+          }
+        }
+        if(!target)return;
         const urgent=target.pressure>=.67||this.storm&&target.pressure>=.56;
         if(!urgent&&(now<this.shovelNext||effects.active))return;
+        this.lastShovelWasVillage=false;
         child=this.shoveler={x:target.route.exit,target:target.x,side:target.route.side,scale:target.route.scale,state:"walk",age:0,load:0,trips:0,pressure:target.pressure,maxTrips:2+Math.floor(target.pressure*4)};
       }
+      if(child.village){this.stepVillageShovel(child,dt,now);return}
       const ground=this.floorBase(),lane=this.shovelLanes(ground).find(item=>item.side===child.side);
       if(child.state!=="carry"){
         if(!lane||child.x<lane.min&&child.side===1||child.x>lane.max&&child.side===-1){this.stopShoveler(now);return}
@@ -4798,7 +4970,7 @@ THE SOFTWARE.
           else{
             // Count the load only after the child has carried it beyond the visible edge.
             this.clearedMass+=child.load;child.load=0;child.trips++;
-            const next=effects.active?.name!=="snowmanBuild"&&child.trips<child.maxTrips?this.shovelTarget(child.side):null;
+            const next=!winterGroundSceneActive()&&child.trips<child.maxTrips?this.shovelTarget(child.side):null;
             if(!next){this.stopShoveler(now);return}
             child.target=next.x;child.state="walk";
           }
@@ -4820,8 +4992,16 @@ THE SOFTWARE.
       const scoop=child.state==="scoop"?Math.sin(Math.min(1,child.age/.9)*Math.PI):0;
       const lift=child.state==="carry" ? .45 : 0;
       const ground=this.floorBase();
-      const y=this.floorY(this.floorIndex(child.x),ground);
-      ctx.save();ctx.translate(child.x,y);ctx.scale(child.scale*child.side,child.scale);ctx.lineCap="round";
+      const field=child.village?this.sceneSnowfield():null;
+      const y=field?this.villageShovelFoot(field,child.x,child.depth):this.floorY(this.floorIndex(child.x),ground);
+      ctx.save();
+      if(field){
+        const height=86*child.scale,width=56*child.scale;
+        field.clipActor?.(ctx,child.depth,child.x-width,y-height,child.x+width,y+4);
+        ctx.fillStyle="#25394f4d";ctx.beginPath();ctx.ellipse(child.x+3*child.scale,y,17*child.scale,3.8*child.scale,0,0,Math.PI*2);ctx.fill();
+        ctx.globalAlpha=.66+child.depth*.34;
+      }
+      ctx.translate(child.x,y);ctx.scale(child.scale*(child.direction??child.side),child.scale);ctx.lineCap="round";
       ctx.strokeStyle="#294756";ctx.lineWidth=8;
       for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*7,-21);ctx.lineTo(side*7+stride*side*6,-5);ctx.lineTo(side*7+stride*side*6+5,-3);ctx.stroke()}
       ctx.save();ctx.translate(0,scoop*7+(walking?Math.abs(stride)*2:0));ctx.rotate(scoop*.2);
@@ -4926,7 +5106,7 @@ THE SOFTWARE.
       const cell=this.width/this.floor.length,allowed=this.floorMask(ground),depth=this.driftDepth;
       ctx.globalAlpha=.94;ctx.fillStyle=this.driftGradient||"#e4f0fa";ctx.beginPath();
       for(let i=0;i<depth.length;i++){
-        const contour=.78+.15*Math.sin(i*.19)+.07*Math.cos(i*.56);
+        const contour=.69+.18*Math.sin(i*.105+.9)+.09*Math.sin(i*.37)+.04*Math.cos(i*.78);
         depth[i]=allowed[i]?(ground-this.floorY(i,ground))*contour:0;
       }
       let start=0;
@@ -4952,12 +5132,11 @@ THE SOFTWARE.
         for(let column=0;column<columns;column++){
           const mass=deposits[row*columns+column];
           if(mass<=0)continue;
-          const wobble=((column*13+row*7)%17)/17;
-          const depth=(row+.16+wobble*.66)/villageSnowRows;
+          const depth=villageCellDepth(column,row);
           const surface=road?field.roadAt(depth):field;
           if(!surface)continue;
           const span=surface.right-surface.left;
-          const x=surface.left+(column+.23+wobble*.55)/columns*span;
+          const x=villageCellX(surface,column,row,columns);
           const y=field.groundAt(x,depth);
           if(field.occluded(x,y,depth))continue;
           const r=Math.min(span/columns*(road ? .52 : .37),(1.5+Math.sqrt(mass)*1.2)*(.56+depth*.64));
@@ -5003,10 +5182,14 @@ THE SOFTWARE.
       const left=Math.max(0,visual?.offsetLeft||0),right=Math.min(this.width,left+(visual?.width||this.width)),top=Math.max(0,visual?.offsetTop||0);
       ctx.save();ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(right,top);ctx.lineTo(right,ground);ctx.lineTo(left,ground);ctx.closePath();ctx.clip();
       this.drawVillageSnow(ctx,field);
+      this.drawGround(ctx,ground);
       ctx.fillStyle="#ebf6ff";
       if(moving){
         const strength=this.storm?this.weather.strength:0;
-        for(let layer=0;layer<3;layer++)this.drawFlakeLayer(ctx,layer,field,strength);
+        this.drawFlakeLayer(ctx,0,field,strength);
+        this.drawFlakeLayer(ctx,1,field,strength);
+        ctx.globalAlpha=1;this.drawShoveler(ctx);
+        this.drawFlakeLayer(ctx,2,field,strength);
         if(this.storm&&strength>.18){
           const stretch=(strength-.18)*.14;
           ctx.globalAlpha=Math.min(.39,(strength-.18)*.54);ctx.lineWidth=1;ctx.lineCap="round";ctx.strokeStyle="#d5eafa";ctx.beginPath();
@@ -5031,11 +5214,10 @@ THE SOFTWARE.
           }
           ctx.stroke();
         }
-      }
-      this.drawGround(ctx,ground);
+      }else{ctx.globalAlpha=1;this.drawShoveler(ctx)}
       ctx.fillStyle="#e4f1fb";ctx.globalAlpha=.86;
       for(const c of this.chunks){const r=clamp(Math.sqrt(c.mass)*.45,2,8);ctx.beginPath();ctx.arc(c.x,c.y,r,0,Math.PI*2);ctx.fill()}
-      ctx.globalAlpha=1;this.drawShoveler(ctx);ctx.restore();
+      ctx.restore();
     }
     tick(now){
       if(!this.enabled||document.visibilityState!=="visible"){this.last=0;return}
@@ -5044,7 +5226,13 @@ THE SOFTWARE.
       if(motionLevel()>0)this.step(dt,now);
       this.draw(motionLevel()>0);
     }
-    clear(){this.floor.fill(0);this.head.fill(0);this.villageGround.fill(0);this.villageRoad.fill(0);this.villageRoof.fill(0);this.chunks=[];this.shoveler=null;this.shovelNext=0;this.shovelFinished=-Infinity;this.meltedMass=0;this.clearedMass=0;this.sculptedMass=0;this.last=0;this.capAt=performance.now();this.cap.style.opacity="0";this.ctx?.clearRect(0,0,this.width,this.height)}
+    clear(){
+      this.floor.fill(0);this.head.fill(0);this.villageGround.fill(0);this.villageRoad.fill(0);this.villageRoof.fill(0);
+      this.chunks=[];this.shoveler=null;this.shovelNext=0;this.shovelFinished=-Infinity;
+      this.lastShovelWasVillage=false;this.nextVillageSurvey=0;this.previewVillageShovel=false;this.previewVillageSite=null;
+      this.meltedMass=0;this.clearedMass=0;this.sculptedMass=0;this.last=0;this.capAt=performance.now();
+      this.cap.style.opacity="0";this.ctx?.clearRect(0,0,this.width,this.height);
+    }
   }
   const winterSnow=new WinterSnow(winterSnowCanvas,winterCap);
   runtime.winterSnow=winterSnow;
@@ -5058,6 +5246,7 @@ THE SOFTWARE.
   $("clearSnow").addEventListener("click",()=>winterSnow.clear());
   $("previewShovel").addEventListener("click",()=>{
     if(!winterSnow.enabled||!facePreferences.surprises||!motionLevel()){showToast("Bitte Winter, Schneefall und Überraschungen mit Bewegung einschalten.");return}
+    if(winterGroundSceneActive())clearHalloween();
     if(!winterSnow.seedShovelPreview()){showToast("Hier fehlt Platz für die Räumrunde. Bitte die Ansicht vergrößern.");return}
     closeSettingsPanel();
   });
@@ -5084,6 +5273,7 @@ THE SOFTWARE.
     {id:"bells",label:"Schwingende Weihnachtsglocken",duration:11000},
     {id:"unwrap",label:"Geschenk auspacken",duration:12500},
     {id:"snowmanBuild",label:"Kinder bauen einen Schneemann",duration:22000},
+    {id:"snowballFight",label:"Schneeballschlacht im Dorf",duration:20000},
     {id:"wand",label:"Zauberstab & Sternenzauber",duration:11500,group:"magic"},
     {id:"levitate",label:"Schwebende Geschenke",duration:13000,group:"magic"},
     {id:"spellbook",label:"Fliegendes Zauberbuch",duration:12500,group:"magic"},
@@ -5100,6 +5290,23 @@ THE SOFTWARE.
     {start:.14,pickup:.22,stack:.37,end:.43,mass:.52,radius:.47},
     {start:.43,pickup:.49,stack:.61,end:.66,mass:.31,radius:.34},
     {start:.66,pickup:.71,stack:.78,end:.83,mass:.17,radius:.26}
+  ];
+  const snowmanPlaces=[
+    {id:"west-square",u:.24,depth:.51},
+    {id:"east-road",u:.76,depth:.73},
+    {id:"upper-road",u:.50,depth:.33},
+    {id:"east-bank",u:.73,depth:1},
+    {id:"west-bank",u:.28,depth:1}
+  ];
+  const snowFightTurns=[
+    {from:0,to:2,at:.19,duration:.095,hand:1},
+    {from:3,to:1,at:.265,duration:.086,hand:-1},
+    {from:1,to:3,at:.355,duration:.105,hand:1},
+    {from:2,to:0,at:.427,duration:.090,hand:-1},
+    {from:3,to:0,at:.527,duration:.082,hand:-1},
+    {from:0,to:3,at:.585,duration:.095,hand:1},
+    {from:1,to:2,at:.68,duration:.098,hand:1},
+    {from:2,to:1,at:.75,duration:.085,hand:-1}
   ];
   function snowmanPartSize(load,required,demonstration){
     if(demonstration)return 1;
@@ -5148,13 +5355,9 @@ THE SOFTWARE.
           const shade=this.glow(ctx,x,y,radius,magic?'#11183350':'#101d3250','#101d3200');
           if(shade){ctx.fillStyle=shade;ctx.fillRect(x-radius,y-radius,radius*2,radius*2)}
         }
-        for(const tree of layout.distantTrees)this.drawFir(ctx,tree.x,tree.y,tree.size,tree.seed,tree.distance);
-        const fogTop=Math.max(0,layout.ground-layout.plaza*3.1),fogBottom=layout.ground-layout.plaza*.85;
-        if(fogBottom>fogTop){
-          ctx.fillStyle=this.gradient(ctx,0,fogTop,0,fogBottom,[[0,'#89b7ce00'],[.76,'#abc8d235'],[1,'#57728800']]);
-          ctx.fillRect(0,fogTop,width,fogBottom-fogTop);
-        }
         this.drawGround(ctx,width,height,layout);
+        for(const tree of layout.distantTrees)this.drawFir(ctx,tree.x,tree.y,tree.size,tree.seed,tree.distance);
+        this.drawValleyMist(ctx,width,height,layout);
       }
       this.drawStreet(ctx,layout,tv);
       ctx.restore();
@@ -5166,7 +5369,10 @@ THE SOFTWARE.
       const top=Math.max(0,viewport.top),bottom=Math.max(top+1,Math.min(height,viewport.bottom));
       const span=right-left,depth=bottom-top;
       const base=Math.max(top+1,Math.min(bottom,ground));
-      const layout={bounds:{left,right,top,bottom},ground:base,plaza:Math.min(base-top,Math.max(20,Math.min(82,depth*.10))),houses:[],trees:[],distantTrees:[],chimneys:[],lanterns:[],windows:[],beacon:null,festivalTree:null,moon:null,snowfield:null};
+      const bounds={left,right,top,bottom};
+      const plaza=Math.min(base-top,Math.max(22,Math.min((base-top)*.34,span*.36)));
+      const terrain=forest||village?this.planTerrain(width,height,bounds,base,plaza,village):null;
+      const layout={bounds,ground:base,plaza,houses:[],trees:[],distantTrees:[],chimneys:[],lanterns:[],windows:[],beacon:null,festivalTree:null,moon:null,snowfield:null};
       const boxes=obstacles.filter(box=>[box?.left,box?.right,box?.top,box?.bottom].every(Number.isFinite)&&box.right>box.left&&box.bottom>box.top);
       const conflicts=(x,y,w,h,margin=7)=>boxes.some(box=>x+w/2+margin>box.left&&x-w/2-margin<box.right&&y+margin>box.top&&y-h-margin<box.bottom);
       const moonSize=Math.max(5,Math.min(24,span*.027,depth*.047));
@@ -5175,21 +5381,23 @@ THE SOFTWARE.
         if(!conflicts(x,y+moonSize,moonSize*2,moonSize*2,8)){layout.moon={x,y,size:moonSize};break}
       }
       if(base-top<40||span<78){
-        if(forest||village)layout.snowfield=this.planSnowfield(width,height,layout);
+        if(terrain)layout.snowfield=this.planSnowfield(width,layout,terrain);
         return layout;
       }
       if(forest){
-        // The cool, low contrast forest recedes behind the individually placed trees.
+        // The two tree belts follow the hillside and leave a gap where the track enters it.
         const count=Math.min(42,Math.max(12,Math.round(span/38)));
-        for(const [distance,countAtDepth,back,scale] of [[2,Math.ceil(count*.6),1.35,.75],[1,count,1.04,1]]){
+        for(const [distance,countAtDepth,back,scale] of [[2,Math.ceil(count*.8),.025,.62],[1,count,.11,1]]){
           for(let i=0;i<countAtDepth;i++){
             const offset=(i+.15+this.random(i+distance*19)*.70)/countAtDepth;
-            const slope=.11*Math.sin(offset*Math.PI*3.1)+.09*(this.random(i+7)-.5);
-            layout.distantTrees.push({x:left+offset*span,y:base-layout.plaza*(back+slope),size:depth*(.075+this.random(i+49)*.089)*scale,seed:i,distance});
+            const x=left+offset*span,d=back+.066*this.random(i+distance*74);
+            const lane=terrain.roadAt(d);
+            if(lane&&x>=lane.left-span*.021&&x<=lane.right+span*.021)continue;
+            layout.distantTrees.push({x,y:terrain.groundAt(x,d),size:depth*(.044+this.random(i+49)*.095)*scale,seed:i,distance,depth:d});
           }
         }
       }
-      const preferredHeight=Math.max(34,Math.min(158,depth*.203,span*.22,(base-top)*.29));
+      const preferredHeight=Math.max(34,Math.min(Math.max(100,span*.112),depth*.203,span*.22,(base-top)*.29));
       const occupied=[];
       const fits=(x,y,w,h)=>x-w/2>=left+2&&x+w/2<=right-2&&y-h>=top+4&&y<=base&&!conflicts(x,y,w,h)&&!occupied.some(item=>{
         if(y-h>item.y+2||item.y-item.h>y+2)return false;
@@ -5227,7 +5435,7 @@ THE SOFTWARE.
           const panes=kind===2?[[-.31,.27,.13,.16],[-.08,.27,.13,.16],[.215,.605,.17,.19]]:[[-.23,.36,.16,.17],[.23,.36,.16,.17],[-.08,.62,.12,.12]];
           for(const [offset,elevation,span,depth] of panes)layout.windows.push({x:x+w*offset,y:house.y-h*elevation,w:w*span,h:h*depth});
         });
-        const tree=place(.52,preferredHeight,.64,base-layout.plaza*.43);
+        const tree=place(.63,preferredHeight,.64,base-layout.plaza*.43);
         if(tree){layout.festivalTree={x:tree.x,y:tree.y,size:tree.h*.92};layout.beacon={x:tree.x,y:tree.y-tree.h*.92*.99,size:Math.max(2,tree.h*.072)}}
         for(const desired of [.35,.69,.13,.86]){
           const size=Math.min(57,preferredHeight*.50),lamp=place(desired,size,.33,base-layout.plaza*(desired>.5?.50:.12));
@@ -5242,47 +5450,56 @@ THE SOFTWARE.
         });
       }
       layout.houses.sort((a,b)=>a.x-b.x);
-      if(forest||village)layout.snowfield=this.planSnowfield(width,height,layout);
+      if(terrain)layout.snowfield=this.planSnowfield(width,layout,terrain);
       return layout;
     }
 
-    planSnowfield(width,height,{bounds,ground,plaza,houses,trees,distantTrees,festivalTree}){
-      const horizon=ground-plaza*1.12;
-      const horizonCurves=[
-        [0,horizon,width*.18,horizon-plaza*.43,width*.34,horizon+plaza*.14,width*.53,horizon+plaza*.01],
-        [width*.53,horizon+plaza*.01,width*.73,horizon-plaza*.19,width*.86,horizon-plaza*.19,width,horizon+plaza*.15]
-      ];
-      const cubic=(curve,offset,t)=>{
-        const remaining=1-t;
-        return curve[offset]*remaining**3+3*curve[offset+2]*remaining**2*t+3*curve[offset+4]*remaining*t*t+curve[offset+6]*t**3;
-      };
-      const count=128,profile=new Float32Array(count+1);
-      const column=x=>clamp(x/width*count,0,count);
-      for(let i=0;i<=count;i++){
-        const x=i/count*width,curve=horizonCurves[x>width*.53?1:0];
-        let lo=0,hi=1;
-        for(let stage=0;stage<12;stage++){
-          const middle=(lo+hi)*.5;
-          if(cubic(curve,0,middle)<x)lo=middle;else hi=middle;
-        }
-        profile[i]=cubic(curve,1,(lo+hi)*.5);
-      }
+    planTerrain(width,height,{left,right,top},ground,plaza,village){
+      const span=right-left,horizon=Math.max(top,ground-plaza*1.15);
+      // One softly undulating valley floor connects all the scenery and actors.
       const horizonAt=x=>{
-        const at=column(x),i=Math.floor(at),start=profile[i];
-        return start+((profile[i+1]??start)-start)*(at-i);
+        const fraction=clamp(x/width,0,1),valley=Math.sin(fraction*Math.PI)**2;
+        return Math.max(top,horizon+plaza*(-.27+.29*valley+.047*Math.sin(fraction*Math.PI*4.5)));
       };
       const groundAt=(x,depth)=>{
         const skyLine=horizonAt(x);
-        return skyLine+(ground-skyLine)*clamp(depth,0,1);
+        return skyLine+(ground-skyLine)*clamp(depth,0,1)**1.17;
       };
       const depthAt=(x,y)=>{
         const skyLine=horizonAt(x);
-        return clamp((y-skyLine)/Math.max(1,ground-skyLine),0,1);
+        return clamp((y-skyLine)/Math.max(1,ground-skyLine),0,1)**(1/1.17);
       };
+      const laneWidth=Math.min(span*.17,plaza*1.65);
+      const roadAt=depth=>{
+        if(!village)return null;
+        const t=clamp(depth,0,1);
+        const curve=t*(1.55-.55*t);
+        const x=left+span*(.52+.079*Math.sin(curve*Math.PI*1.78)-.037*t);
+        const half=laneWidth*(.037+.463*t**1.33);
+        return {x,y:groundAt(x,t),left:x-half,right:x+half};
+      };
+      const rim=Array.from({length:41},(_,i)=>[i*width/40,horizonAt(i*width/40)]);
+      const street=village?Array.from({length:33},(_,i)=>roadAt(i/32)):[];
+      if(street.length){
+        const start=street.at(-1),earlier=street.at(-5);
+        const lastY=Math.max(ground+plaza*.22,height+2),run=lastY-ground;
+        const x=clamp(start.x+run*(start.x-earlier.x)/Math.max(8,ground-earlier.y),left+laneWidth/2,right-laneWidth/2);
+        const widthAtEdge=(start.right-start.left)*1.28;
+        street.push({x,y:lastY,left:x-widthAtEdge*.5,right:x+widthAtEdge*.5});
+      }
+      const actorScale=depth=>.34+.66*clamp(depth,0,1)**1.05;
+      return {left,right,horizon,ground,groundAt,depthAt,roadAt,actorScale,rim,street};
+    }
+
+    planSnowfield(width,{bounds,houses,trees,distantTrees,festivalTree},terrain){
+      const {depthAt}=terrain;
+      const count=128,allShapes=[];
+      const column=x=>clamp(x/width*count,0,count);
       const shapes=Array.from({length:count+1},()=>[]),roofColumns=Array.from({length:count+1},()=>[]);
       const addShape=(depth,points)=>{
         const xs=points.map(point=>point[0]),ys=points.map(point=>point[1]);
         const shape={depth,points,left:Math.min(...xs),right:Math.max(...xs),top:Math.min(...ys),bottom:Math.max(...ys)};
+        allShapes.push(shape);
         for(let i=Math.floor(column(shape.left));i<=Math.floor(column(shape.right));i++)shapes[i].push(shape);
       };
       const addFir=(tree,depth)=>{
@@ -5290,7 +5507,7 @@ THE SOFTWARE.
           [12,-62],[10,-62],[21,-42],[16,-43],[27,-23],[22,-24],[31,-7],[3,-7],[3,0]];
         addShape(depth,profile.map(([x,y])=>[tree.x+x*tree.size*.01,tree.y+y*tree.size*.01]));
       };
-      for(const tree of distantTrees)addFir(tree,tree.distance===2?.04:.13);
+      for(const tree of distantTrees)addFir(tree,tree.depth);
       for(const tree of trees)addFir(tree,depthAt(tree.x,tree.y));
       if(festivalTree)addFir(festivalTree,depthAt(festivalTree.x,festivalTree.y));
       const roofs=[];
@@ -5347,28 +5564,19 @@ THE SOFTWARE.
         }
         return closest;
       };
-      const roadSlices=[];
-      let road=null;
-      if(houses.length||festivalTree){
-        const near=Math.max(ground+plaza*.22,Math.min(height,ground+plaza*1.10));
-        const center=festivalTree?.x??width*.52,laneWidth=Math.min(width*.11,plaza*1.65);
-        const far=Math.min(width*.67,Math.max(width*.36,center+width*.025)),end=center+width*.15;
-        const left=[far-laneWidth*.10,horizon-plaza*.02,center-plaza*.64,horizon+plaza*.57,center-laneWidth*.22,ground,end-laneWidth*.54,near];
-        const right=[far+laneWidth*.10,horizon-plaza*.02,center+plaza*.35,horizon+plaza*.55,center+laneWidth*.91,ground,end+laneWidth*.60,near];
-        road={center,left,right};
-        for(let i=0;i<=48;i++){
-          const desired=i/48;
-          let lo=0,hi=1;
-          for(let pass=0;pass<14;pass++){
-            const t=(lo+hi)*.5,x=(cubic(left,0,t)+cubic(right,0,t))*.5,y=(cubic(left,1,t)+cubic(right,1,t))*.5;
-            if(depthAt(x,y)<desired)lo=t;else hi=t;
+      const clipActor=(ctx,depth,left,top,right,bottom)=>{
+        for(const shape of allShapes){
+          if(depth+.025>=shape.depth||right<=shape.left||left>=shape.right||bottom<=shape.top||top>=shape.bottom)continue;
+          ctx.beginPath();ctx.moveTo(-2,-2);ctx.lineTo(width+2,-2);
+          ctx.lineTo(width+2,bounds.bottom+6);ctx.lineTo(-2,bounds.bottom+6);ctx.closePath();
+          for(let i=0;i<shape.points.length;i++){
+            const [x,y]=shape.points[i];
+            if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);
           }
-          const t=(lo+hi)*.5,a=cubic(left,0,t),b=cubic(right,0,t),x=(a+b)*.5,padding=(b-a)*.10;
-          roadSlices.push({x,y:groundAt(x,desired),left:a+padding,right:b-padding});
+          ctx.closePath();ctx.clip('evenodd');
         }
-      }
-      return {left:bounds.left,right:bounds.right,horizon,ground,groundAt,depthAt,occluded,roofs,roofAt,horizonCurves,road,
-        roadAt:depth=>roadSlices[Math.round(clamp(depth,0,1)*48)]??null};
+      };
+      return {...terrain,occluded,clipActor,roofs,roofAt};
     }
 
     drawStreet(ctx,layout,tv){
@@ -5425,7 +5633,7 @@ THE SOFTWARE.
     }
 
     drawSky(ctx,w,h,{bounds,moon},magic,tv){
-      ctx.fillStyle=this.gradient(ctx,0,0,0,h,magic?[[0,'#08162f'],[.43,'#14263b'],[.78,'#3a4663'],[1,'#17283b']]:[[0,'#07192b'],[.41,'#142b3e'],[.73,'#395666'],[1,'#1a3647']]);
+      ctx.fillStyle=this.gradient(ctx,0,0,0,h,magic?[[0,'#0a1429'],[.39,'#1b2c47'],[.69,'#566078'],[1,'#445672']]:[[0,'#09192d'],[.38,'#213d54'],[.67,'#5b7788'],[1,'#405e77']]);
       ctx.fillRect(0,0,w,h);
       const haze=this.glow(ctx,w*.50,h*.57,Math.max(w,h)*.51,magic?'#9287a12c':'#e0b38829','#7e99a400');
       if(haze){ctx.fillStyle=haze;ctx.fillRect(0,0,w,h)}
@@ -5458,86 +5666,120 @@ THE SOFTWARE.
       return gradient;
     }
 
-    drawMountains(ctx,w,h,{ground,plaza},tv){
-      const ridge=Math.max(0,Math.min(ground-plaza*1.15,h*.80));
-      // Limit vertical relief relative to horizontal room so the same ridge
-      // reads as alpine terrain on tall phones instead of needle-like spikes.
-      const relief=Math.min(h,w*.82);
-      const distant=Array.from({length:29},(_,i)=>{
-        const x=i/28;
-        const height=.14+.26*(Math.sin(x*Math.PI*4.2+.65)*.5+.5)+this.random(i+41)*.08;
-        return [x*w,Math.max(h*.13,ridge-height*relief)];
-      });
-      this.polygon(ctx,[...distant,[w,ground],[0,ground]],this.gradient(ctx,0,ridge-relief*.46,0,ridge,[[0,'#7291ab'],[.42,'#4e6f8b'],[1,'#436778']]));
-      const rises=[[[0,.08],[.06,.20],[.13,.28],[.155,.254],[.22,.09],[.267,.175],[.31,.33],[.334,.29],[.38,.16],[.44,.21],[.53,.08],[.60,.15],[.64,.25],[.67,.212],[.72,.13],[.79,.263],[.85,.36],[.88,.29],[.94,.18],[1,.25]],[[0,.13],[.07,.07],[.14,.17],[.23,.24],[.25,.201],[.31,.09],[.43,.14],[.52,.05],[.62,.13],[.72,.08],[.82,.22],[.847,.204],[.90,.10],[1,.16]]];
-      rises.forEach((series,layer)=>{
-        const points=series.map(([x,y])=>[x*w,Math.max(h*.20,ridge-y*relief*(layer? .80 : .94))]);
-        const fill=this.gradient(ctx,0,ridge-relief*.37,0,ridge,layer?[[0,'#344b62'],[.76,'#294c61'],[1,'#385d72']]:[[0,'#617f95'],[.68,'#3e5e75'],[1,'#517489']]);
-        this.polygon(ctx,[...points,[w,ground+plaza],[0,ground+plaza]],fill);
-        for(let i=1;i<points.length-1;i++){
-          const [x,y]=points[i];if(y>=points[i-1][1]||y>=points[i+1][1])continue;
-          const [a,b]=points[i-1],[c,d]=points[i+1];
-          this.polygon(ctx,[[a,b],[x,y],[x+(c-x)*.36,y+(d-y)*.50],[x+(c-x)*.05,ridge],[a+(x-a)*.16,ridge]],layer?'#223b5190':'#25445c6e');
-          const landing=y+Math.min(b-y,d-y)*.45;
-          this.polygon(ctx,[[a+(x-a)*.60,y+(b-y)*.40],[x,y],[x+(c-x)*.38,y+(d-y)*.38],[x+(c-x)*.15,landing],[x,landing-4],[x-(x-a)*.13,landing+3]],layer?'#67829773':'#90aabb96');
-          if(!tv){
-            this.stroke(ctx,[[x,y+1],[x-(x-a)*.095,landing],[x-(x-a)*.135,landing+(ridge-landing)*.59]],'#bad0de32',1);
-            for(let cut=1;cut<4;cut++){
-              const f=cut/5,px=x+(c-x)*f,py=y+(d-y)*f;
-              this.stroke(ctx,[[px,py+3],[px-(c-x)*.10,py+8],[px-(c-x)*.18,py+10+cut*3]],'#bdd5e424',.75);
-            }
+    drawMountains(ctx,w,h,{ground,plaza,snowfield},tv){
+      const {horizon}=snowfield,relief=Math.min(h,w*.73);
+      const ridges=[
+        {base:horizon-plaza*.21,color:['#748da7','#68859e','#7c9aab00'],peaks:[[.087,.13,.31],[.267,.13,.36],[.49,.12,.19],[.71,.15,.37],[.924,.13,.34]]},
+        {base:horizon, color:['#5c7c97','#3f607c','#577d9300'],peaks:[[.04,.18,.24],[.19,.18,.30],[.37,.13,.155],[.653,.14,.12],[.832,.15,.30],[1.04,.19,.28]]},
+        {base:horizon+plaza*.26,color:['#476d88','#355978','#62859800'],peaks:[[-.065,.30,.21],[.105,.18,.18],[.28,.14,.074],[.745,.15,.086],[.936,.18,.19],[1.08,.27,.15]]}
+      ];
+      ridges.forEach(({base,color,peaks},layer)=>{
+        const heightAt=f=>{
+          let height=0;
+          for(const [center,width,amplitude] of peaks){
+            const offset=Math.min(1,Math.abs((f-center)/width));
+            height=Math.max(height,amplitude*(1-offset)**.82);
+          }
+          const rocky=Math.sin(f*108+layer)*.008+Math.sin(f*37+layer)*.008;
+          return Math.max(h*.105,base-relief*(height+rocky));
+        };
+        const segments=tv?58:87;
+        const outline=Array.from({length:segments+1},(_,i)=>[i*w/segments,heightAt(i/segments)]);
+        const fade=ground+plaza*.26;
+        const slope=this.gradient(ctx,0,base-relief*.28,0,fade,[[0,color[0]],[.54,color[1]],[1,color[2]]]);
+        this.polygon(ctx,[...outline,[w,fade],[0,fade]],slope);
+        for(const [center,span,amplitude] of peaks){
+          if(center<0||center>1)continue;
+          const x=center*w,y=heightAt(center),a=(center-span*.72)*w,b=(center+span*.49)*w;
+          const ending=y+relief*(.19+amplitude*.34);
+          const tone=this.gradient(ctx,x,y,x,Math.min(fade,ending),[[0,'#9fb5c454'],[.42,'#82a0b33b'],[1,'#5d829500']]);
+          this.polygon(ctx,[[a,heightAt(a/w)],[x,y],[b,heightAt(b/w)],[x+span*w*.12,ending],[x-span*w*.10,ending*.99]],tone);
+          const capDepth=plaza*(layer===0?.37:.25)+relief*.025,limb=span*w*.15;
+          const cap=this.gradient(ctx,x,y,x,y+capDepth,[[0,'#c0d0da8a'],[.45,'#a7c0d369'],[1,'#7c9ab000']]);
+          this.polygon(ctx,[[x-limb,heightAt((x-limb)/w)],[x,y],[x+limb*1.19,heightAt((x+limb*1.19)/w)],[x+limb*.66,y+capDepth*.92],[x-limb*.15,y+capDepth*.70],[x-limb*1.04,y+capDepth]],cap);
+          if(!tv&&layer!==0)for(let groove=0;groove<3;groove++){
+            const off=(groove-1)*limb*.34,shallow=capDepth*(.52+groove*.17);
+            this.stroke(ctx,[[x+off,y+shallow],[x+off-limb*.27,y+capDepth*1.14],[x+off-limb*.36,Math.min(ending,y+capDepth*1.65)]],'#bdcfdd24',.86);
           }
         }
       });
     }
 
-    drawGround(ctx,w,h,{ground,plaza,houses,lanterns,snowfield}){
-      const {horizon,horizonCurves,road}=snowfield;
-      const near=Math.max(ground+plaza*.22,Math.min(h,ground+plaza*1.10));
-      ctx.save();
-      ctx.beginPath();ctx.moveTo(0,horizon);
-      for(const [, ,x1,y1,x2,y2,x3,y3] of horizonCurves)ctx.bezierCurveTo(x1,y1,x2,y2,x3,y3);
-      ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.clip();
-      ctx.fillStyle=this.gradient(ctx,0,horizon,0,near,[[0,'#537489'],[.20,'#567b90'],[.50,'#68899a'],[.73,'#557487'],[1,'#263f57']]);
-      ctx.fillRect(0,horizon-plaza, w,h-horizon+plaza);
-      const drifts=[[.33,.16,.08,.54],[.73,.46,.39,.84]];
-      for(const [a,b,c,d] of drifts){
-        ctx.beginPath();ctx.moveTo(0,horizon+plaza*b);
-        ctx.bezierCurveTo(w*.20,horizon+plaza*(c-.22),w*.49,horizon+plaza*d,w*.72,horizon+plaza*b);
-        ctx.quadraticCurveTo(w*.88,horizon+plaza*a,w,horizon+plaza*c);
-        ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();
-        ctx.fillStyle=this.gradient(ctx,0,horizon,0,near,[[0,'#9cc0cf04'],[.24,'#adccd731'],[.58,'#708da109'],[1,'#132b442a']]);ctx.fill();
-      }
-      if(road){
-        // The narrow distant lane widens and curves toward the viewer. Small
-        // tracks branch from it to lit doorways so the buildings share a floor.
-        const {center,left,right}=road;
-        ctx.beginPath();ctx.moveTo(left[0],left[1]);
-        ctx.bezierCurveTo(left[2],left[3],left[4],left[5],left[6],left[7]);
-        ctx.lineTo(right[6],right[7]);
-        ctx.bezierCurveTo(right[4],right[5],right[2],right[3],right[0],right[1]);
-        ctx.closePath();ctx.fillStyle=this.gradient(ctx,0,horizon,0,near,[[0,'#aac3cf0e'],[.47,'#c7d7d032'],[.73,'#bccec32e'],[1,'#536e7b0d']]);ctx.fill();
-        ctx.save();ctx.clip();
-        this.dustStreet(ctx,snowfield);
+    drawValleyMist(ctx,width,height,{plaza,snowfield}){
+      const lane=snowfield.roadAt(.12);
+      const x=lane?.x??width*.56,y=lane?.y??snowfield.horizon;
+      for(const [offset,heightOffset,spread,color] of [[-.20,-.27,.33,'#acc4d327'],[.02,-.04,.37,'#aacada37'],[.22,.07,.29,'#7fa7bb26']]){
+        ctx.save();ctx.translate(x+width*offset,y+plaza*heightOffset);ctx.scale(1,.19);
+        const mist=this.glow(ctx,0,0,Math.min(width*spread,Math.max(height,width)*.4),color,'#9ac0d300');
+        if(mist)this.disk(ctx,0,0,width*spread,mist);
         ctx.restore();
-        for(const house of houses){
-          const door=house.x+house.w*(house.kind===2?.22:-.07),stepY=Math.min(near,house.y+plaza*.32);
-          const direction=Math.sign(center-house.x);
-          this.polygon(ctx,[[door-house.w*.065,house.y-1],[door+house.w*.065,house.y-1],[door+direction*plaza*.30+house.w*.12,stepY],[door+direction*plaza*.30-house.w*.14,stepY]],
-            this.gradient(ctx,0,house.y,0,stepY+1,[[0,'#f8cb8970'],[.32,'#d7b88940'],[1,'#d7b88900']]));
+      }
+    }
+
+    traceTrack(ctx,street,from,to){
+      ctx.beginPath();
+      for(let i=0;i<street.length;i++){
+        const {left,right,y}=street[i],x=left+(right-left)*from;
+        if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+      }
+      for(let i=street.length-1;i>=0;i--){
+        const {left,right,y}=street[i];ctx.lineTo(left+(right-left)*to,y);
+      }
+      ctx.closePath();
+    }
+
+    drawGround(ctx,w,h,{ground,plaza,houses,lanterns,snowfield}){
+      const {horizon,rim,street,groundAt,roadAt,depthAt}=snowfield;
+      ctx.save();
+      ctx.beginPath();ctx.moveTo(rim[0][0],rim[0][1]);
+      for(let i=1;i<rim.length;i++)ctx.lineTo(rim[i][0],rim[i][1]);
+      ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.clip();
+      ctx.fillStyle=this.gradient(ctx,0,horizon-plaza*.38,0,Math.max(h,ground+plaza*.19),[[0,'#748d9f00'],[.13,'#6f8eab20'],[.36,'#7696adad'],[.57,'#7594ab'],[.84,'#537b96'],[1,'#2d4d69']]);
+      ctx.fillRect(0,horizon-plaza, w,h-horizon+plaza);
+      // The contours run downhill at both sides into the road, widening into the foreground.
+      for(const side of [-1,1])for(let row=0;row<3;row++){
+        const ridge=.13+row*.23,edge=side===1?w:0;
+        const left=side===1?.59+row*.015:.41-row*.015,centre=w*left;
+        const high=groundAt(edge,ridge),low=groundAt(centre,ridge+.18);
+        ctx.beginPath();ctx.moveTo(edge,high);
+        ctx.bezierCurveTo(edge+w*side*-.14,high-plaza*.14,centre+w*side*.17,low+plaza*.08,centre,low);
+        ctx.quadraticCurveTo(centre+w*side*.12,groundAt(centre,.92),edge,h);
+        ctx.closePath();
+        ctx.fillStyle=this.gradient(ctx,0,high,0,Math.max(low+4,high+plaza*.49),[[0,'#b4d2e296'],[.37,'#8eafc336'],[1,'#456f8b08']]);ctx.fill();
+      }
+      if(street.length){
+        // A broad compressed base, paired wheel marks and soft snow shoulders taper independently.
+        this.traceTrack(ctx,street,0,1);
+        ctx.fillStyle=this.gradient(ctx,0,horizon,0,Math.max(h,ground+1),[[0,'#79839100'],[.30,'#a9b5b239'],[.57,'#a9b7bc57'],[.77,'#bdd0d141'],[1,'#55708400']]);ctx.fill();
+        for(const portion of [[.25,.40],[.60,.75]]){
+          this.traceTrack(ctx,street,...portion);
+          ctx.fillStyle=this.gradient(ctx,0,horizon+plaza*.03,0,Math.max(h,ground+1),[[0,'#6d899a00'],[.38,'#4d698c25'],[.63,'#3956762b'],[1,'#31557700']]);ctx.fill();
         }
-        for(const lamp of lanterns){
-          const y=lamp.y+lamp.pole*.77,r=Math.max(6,lamp.pole*.57);
-          ctx.save();ctx.translate(lamp.x,y);ctx.scale(1,.32);
-          const light=this.glow(ctx,0,0,r,'#ffd1935f','#ffd19300');
-          if(light)this.disk(ctx,0,0,r,light);
-          ctx.restore();
+        this.dustStreet(ctx,snowfield);
+        for(const house of houses){
+          const x=house.x+house.w*(house.kind===2?.22:-.07),y=house.y-1;
+          const lane=roadAt(Math.min(.97,depthAt(x,y)+.095));
+          const side=x<lane.x?-1:1,edge=side===1?lane.right:lane.left;
+          const width=Math.max(1.7,house.w*.082);
+          ctx.beginPath();ctx.moveTo(x-width,y);
+          ctx.quadraticCurveTo(x+Math.sign(edge-x)*width*2.7,y+plaza*.14,edge,lane.y+width*.69);
+          ctx.lineTo(edge,lane.y-width*.69);
+          ctx.quadraticCurveTo(x+Math.sign(edge-x)*width*3.1,y+plaza*.073,x+width,y);
+          ctx.closePath();
+          ctx.fillStyle=this.gradient(ctx,x,y,edge,lane.y,[[0,'#efd1a35c'],[.28,'#b7b6ac47'],[.86,'#a1bcc144'],[1,'#a1b5b920']]);ctx.fill();
         }
       }
-      for(let i=0;i<Math.min(72,Math.round(w/20));i++){
-        const x=w*this.random(i+409),depth=this.random(i+529),y=horizon+plaza*(.17+depth*1.07);
-        const length=(2+this.random(i+603)*6)*(.35+depth);
-        this.stroke(ctx,[[x,y],[x+length,y-length*.14]],i%3?'#deeceb37':'#203b5055',.5+depth*.7);
+      for(const lamp of lanterns){
+        const y=lamp.y+lamp.pole*.77,r=Math.max(7,lamp.pole*.82);
+        ctx.save();ctx.translate(lamp.x,y);ctx.scale(1,.29);
+        const light=this.glow(ctx,0,0,r,'#ffce845e','#ffd19300');
+        if(light)this.disk(ctx,0,0,r,light);
+        ctx.restore();
+      }
+      for(let i=0;i<Math.min(112,Math.round(w/13));i++){
+        const x=w*this.random(i+409),depth=this.random(i+529),y=groundAt(x,depth);
+        const size=(1+this.random(i+603)*8)*(.35+depth),shade=i%4?'#dceef052':'#244d6e65';
+        ctx.beginPath();ctx.ellipse(x,y,size,.24+depth*.80,(this.random(i+793)-.5)*.24,0,Math.PI*2);ctx.fillStyle=shade;ctx.fill();
       }
       ctx.restore();
     }
@@ -6178,11 +6420,11 @@ THE SOFTWARE.
       ctx.restore();
     }
 
-    function winterChild(ctx,{x,y,size,direction,stride,bend,reach,wave,seconds,copper,lowPower}){
+    function winterChild(ctx,{x,y,size,direction,stride,bend,reach,wave,seconds,copper,lowPower,colors}){
       ctx.save();ctx.translate(x,y);ctx.scale(size*direction,size);
       ctx.lineCap="round";ctx.lineJoin="round";
-      const coat=copper?["#d99673","#8c4c54"]:["#7db7b7","#315e76"];
-      const scarf=copper?"#edc78d":"#df958f",cap=copper?"#78455f":"#3f7f80";
+      const coat=colors?.coat??(copper?["#d99673","#8c4c54"]:["#7db7b7","#315e76"]);
+      const scarf=colors?.scarf??(copper?"#edc78d":"#df958f"),cap=colors?.cap??(copper?"#78455f":"#3f7f80");
       const lift=Math.abs(stride)*.02;
       ellipse(ctx,0,-.008,.29,.055,"#27475e53");
       for(const side of [-1,1]){
@@ -6219,14 +6461,18 @@ THE SOFTWARE.
       ctx.restore();ctx.restore();
     }
 
-    function buildGroup(ctx,{area,progress,loads,finished,preview,now,reduced,lowPower,floorAt}){
-      const {x,y,size,needed}=area;
+    function buildGroup(ctx,{area,progress,loads,finished,preview,now,reduced,lowPower,floorAt,clipAt}){
+      const {x,y,size,needed,depth,field}=area;
       const p=reduced ? .88 : progress;
       const round=snowmanRounds.find(item=>p>=item.start&&p<item.end);
       const roundProgress=round?(p-round.start)/(round.end-round.start):0;
       const growth=snowmanRounds.map((item,index)=>p>=item.stack?snowmanPartSize(loads[index],needed*item.mass,preview||reduced):0);
-      if(!finished)snowman(ctx,{x,y:y-2,size,parts:growth,detail:festiveEase((p-.775)/.064),lowPower});
+      if(!finished){
+        ctx.save();clipAt?.(depth,x-size,y-size*2,x+size,y+size*.12);
+        snowman(ctx,{x,y:y-1,size,parts:growth,detail:festiveEase((p-.775)/.064),lowPower});ctx.restore();
+      }
       const walkingIn=1-festiveEase(p/.14),walkingOut=festiveEase((p-.86)/.134);
+      const walking=Math.max(walkingIn,walkingOut);
       const pickup=round?festiveEase((round.pickup-p)/(round.pickup-round.start)):0;
       const roll=round?festiveEase((p-round.pickup)/(round.stack-round.pickup)):0;
       const sideGap=round ? 1.18-.53*(pickup+roll) : .65;
@@ -6234,43 +6480,135 @@ THE SOFTWARE.
       const stride=reduced?0:Math.sin(now*.012)*(round?Math.sin(roundProgress*Math.PI)*(1-bent):Math.max(walkingIn,walkingOut));
       const celebrate=reduced ? .37 : Math.sin(Math.PI*festiveEase((p-.82)/.12));
       for(const side of [-1,1]){
-        const kidX=x+side*size*(sideGap+.65*Math.max(walkingIn,walkingOut));
-        const kidY=floorAt(kidX)-(side===1?4:1);
+        const kidX=x+side*size*(sideGap+.57*walking);
+        const kidDepth=field?clamp(depth-(side===1?.035:.005)-walking*.125,.06,1):depth;
+        const kidY=floorAt(kidX,kidDepth)-(side===1?2:1);
+        const kidSize=size*(side===1?.92:1)*(field?(field.actorScale?.(kidDepth)??1)/(field.actorScale?.(depth)??1):1);
+        ctx.save();clipAt?.(kidDepth,kidX-size*.6,kidY-size*1.35,kidX+size*.6,kidY+size*.12);
         if(!reduced&&!lowPower){
           const opacity=ctx.globalAlpha;
           ctx.globalAlpha*=.26*festiveEase(p/.27);
           for(let step=0;step<5;step++){
             const px=x+side*size*(.62+step*.16);
-            ellipse(ctx,px,Math.min(y,floorAt(px))-(step%2)*2,size*.046,size*.019,"#31546e");
+            const printDepth=field?clamp(depth-step*.024,.06,1):depth;
+            ellipse(ctx,px,Math.min(y,floorAt(px,printDepth))-(step%2)*2,size*.046,size*.019,"#31546e");
           }
           ctx.globalAlpha=opacity;
         }
-        winterChild(ctx,{x:kidX,y:kidY,size:size*(side===1?.92:1),direction:-side,stride:side*stride,bend:bent,reach:round?Math.sin(Math.PI*roundProgress):.25,wave:celebrate,seconds:now/1000,copper:side===-1,lowPower});
+        winterChild(ctx,{x:kidX,y:kidY,size:kidSize,direction:-side,stride:side*stride,bend:bent,reach:round?Math.sin(Math.PI*roundProgress):.25,wave:celebrate,seconds:now/1000,copper:side===-1,lowPower});
+        ctx.restore();
       }
       if(!reduced&&round&&p>=round.pickup&&p<round.stack){
         const index=snowmanRounds.indexOf(round);
         const r=round.radius*snowmanPartSize(loads[index],needed*round.mass,preview);
         if(r>0){
           const merge=festiveEase((roll-.20)/.63),seat=festiveEase((roll-.54)/.46);
-          const xFinal=x+(index===1?-.033*size:0),yFinal=y-2+size*snowballCenter(index,r);
+          const xFinal=x+(index===1?-.033*size:0),yFinal=y-1+size*snowballCenter(index,r);
           for(const side of [1,-1]){
             const portion=side===1 ? .56*(1-merge) : .48+merge*.52;
             const xRoll=xFinal+side*(1-roll)*size*.87;
-            const rollY=floorAt(xRoll)-size*r*portion*.84;
+            const rollY=floorAt(xRoll,depth)-size*r*portion*.84;
             const yRoll=rollY*(1-seat)+yFinal*seat;
-            ctx.save();ctx.translate(xRoll,yRoll);ctx.scale(size,size);snowball(ctx,0,0,r*portion,lowPower);ctx.restore();
+            ctx.save();clipAt?.(depth,xRoll-size,yRoll-size,xRoll+size,yRoll+size);ctx.translate(xRoll,yRoll);ctx.scale(size,size);snowball(ctx,0,0,r*portion,lowPower);ctx.restore();
           }
           const scatter=clamp((p-round.pickup)/.067,0,1);
           if(scatter<1)for(let i=0;i<(lowPower?4:8);i++){
             const side=i%2?1:-1,px=x+side*size*(1.16+Math.sin(i*2.67)*scatter*.32);
-            const py=floorAt(px)-size*(.03+Math.sin(scatter*Math.PI)*(.10+i%3*.065));
+            const py=floorAt(px,depth)-size*(.03+Math.sin(scatter*Math.PI)*(.10+i%3*.065));
             ellipse(ctx,px,py,(1.1+i%3*.7)*(1-.7*scatter),1,"#e9f4fdc4");
           }
         }
       }
     }
 
-    return {train, star, cookie, snowman, buildGroup};
+    const fightCoats=[
+      {coat:["#e49386","#903f52"],scarf:"#f4cb90",cap:"#873e68"},
+      {coat:["#dfba6d","#80633e"],scarf:"#ed848e",cap:"#936046"},
+      {coat:["#8dc7be","#3a7381"],scarf:"#f6c880",cap:"#386b79"},
+      {coat:["#a6a4d5","#5d577f"],scarf:"#e8c1ad",cap:"#5c5785"}
+    ];
+
+    function fightArc(arena,from,to,hand,t){
+      const startX=from.x+from.size*.39*hand,endX=to.x+to.size*.26*hand;
+      const x=startX+(endX-startX)*t,depth=from.depth+(to.depth-from.depth)*t;
+      const rise=from.size*(.70*(1-t)+.74*Math.sin(t*Math.PI));
+      return {x,y:arena.groundAt(x,depth)-rise,depth};
+    }
+
+    function snowFight(ctx,{arena,progress,loads,now,reduced,lowPower}){
+      const p=reduced ? .52 : progress;
+      const {slots,field,groundAt}=arena;
+      const alpha=ctx.globalAlpha;
+      const arrival=1-festiveEase(p/.15),leave=festiveEase((p-.87)/.13);
+      const indexOf=index=>Math.min(index,slots.length-1);
+      const figures=slots.map((slot,index)=>{
+        let bend=0,wave=0,reach=.15,dodge=0,holding=false;
+        if(!reduced){
+          for(const turn of snowFightTurns){
+            if(indexOf(turn.from)===index){
+              const gather=(p-(turn.at-.082))/.058;
+              if(gather>0&&gather<1){bend=Math.max(bend,Math.sin(gather*Math.PI)*.82);reach=Math.max(reach,.70)}
+              const throwing=(p-(turn.at-.026))/.061;
+              if(throwing>0&&throwing<1){wave=Math.max(wave,Math.sin(throwing*Math.PI));reach=.98}
+              if(p>=turn.at-.042&&p<turn.at)holding=true;
+            }
+            if(indexOf(turn.to)===index){
+              const step=(p-turn.at-turn.duration+.027)/.087;
+              if(step>0&&step<1){const dip=Math.sin(step*Math.PI);bend=Math.max(bend,dip*.65);dodge=Math.max(dodge,dip)}
+            }
+          }
+          wave=Math.max(wave,Math.sin(Math.PI*festiveEase((p-.84)/.14))*.52);
+        }else holding=index%2===0;
+        const entering=Math.max(arrival,leave);
+        const direction=leave>.35?-slot.side:slot.side;
+        const x=slot.x-slot.side*slot.size*(dodge*.28+entering*.35);
+        const depth=clamp(slot.depth-entering*.14,0,1);
+        const size=slot.size*(field?.actorScale?.(depth)??1)/(field?.actorScale?.(slot.depth)??1);
+        const y=groundAt(x,depth)-(reduced?0:Math.sin(wave*Math.PI)*size*.026);
+        const stride=reduced?0:Math.sin(now*.013+index*1.1)*Math.max(dodge*.72,entering);
+        return {x,y,size,depth,direction,stride,bend,wave,reach,holding,index};
+      }).sort((a,b)=>a.depth-b.depth);
+      for(const kid of figures){
+        const {x,y,size,depth,index,direction,holding}=kid;
+        ctx.save();
+        if(field?.clipActor)field.clipActor(ctx,depth,x-size*.72,y-size*1.34,x+size*.72,y+size*.10);
+        else if(field?.occluded(x,y-size*.64,depth)){ctx.restore();continue}
+        ctx.globalAlpha=alpha*(.78+depth*.22);
+        winterChild(ctx,{...kid,seconds:reduced?0:now/1000,copper:index%2===0,colors:fightCoats[index],lowPower});
+        if(holding)ellipse(ctx,x+direction*size*.43,y-size*.56,size*.076,size*.069,"#f1f8ff");
+        ctx.restore();
+      }
+      if(reduced)return;
+      for(const [index,turn] of snowFightTurns.entries()){
+        const progress=(p-turn.at)/turn.duration;
+        if(progress<0||progress>1.36)continue;
+        const from=slots[indexOf(turn.from)],to=slots[indexOf(turn.to)];
+        const radius=Math.max(1.7,from.size*(.063+Math.min(1,loads[index]/(from.size*.42))*.019));
+        if(progress<1){
+          for(const lag of lowPower?[0]:[.075,.035,0]){
+            if(progress<lag)continue;
+            const point=fightArc(arena,from,to,turn.hand,progress-lag);
+            if(field?.occluded(point.x,point.y,point.depth))continue;
+            ctx.globalAlpha=alpha*(lag ? .27 : .98)*(.75+point.depth*.25);
+            ellipse(ctx,point.x,point.y,radius*(lag ? .52 : 1),radius*(lag ? .45 : .9),"#f0f8ff");
+          }
+        }else{
+          const point=fightArc(arena,from,to,turn.hand,1);
+          if(field?.occluded(point.x,point.y-1,point.depth))continue;
+          const scatter=(progress-1)/.36;
+          ctx.globalAlpha=alpha*(1-scatter)*.8;
+          for(let grain=0;grain<(lowPower?4:8);grain++){
+            const angle=grain*2.399,indexed=radius*(1+grain*.29);
+            const x=point.x+Math.cos(angle)*indexed*(.35+scatter*1.65);
+            const y=point.y-Math.abs(Math.sin(angle))*indexed*Math.sin(Math.PI*scatter)*1.25;
+            ellipse(ctx,x,y,radius*(.36-scatter*.25),radius*(.29-scatter*.19),"#e5f2fb");
+          }
+        }
+      }
+      ctx.globalAlpha=alpha;
+    }
+
+    return {train, star, cookie, snowman, buildGroup, snowFight};
   })();
   // END CHRISTMAS MARKET
   class FestiveWorld{
@@ -6344,8 +6682,76 @@ THE SOFTWARE.
     skyY(y,r=40){return this.skyLane(y,r).y}
     groundX(x,r=35){const point=this.safePoint(x,this.groundY()-r,r,r);return point.x}
     groundY(){const floor=Math.min(this.height-6,sceneViewport.bottom);return typeof app!=="undefined"&&app.dataset.controlsHidden!=="true"?Math.min(this.dockTop??floor,this.timelineTop??floor,floor):floor}
-    snowmanWorkArea(needsSnow,preferredX=this.width*.66){
+    snowFightArena(preferredX=null,preferredDepth=null){
+      const {left,right,top}=sceneViewport;
+      const bottom=this.groundY()-2,span=right-left;
+      const field=winterSnow.sceneSnowfield();
+      const face=winterSnow.face;
+      const login=app.dataset.controlsHidden!=="true"&&app.classList.contains("disconnected")?connect.getBoundingClientRect():null;
+      const obstacles=this.sceneObstacles();
+      if(face)obstacles.push({left:face.left+face.width*.14,right:face.left+face.width*.86,top:face.top+face.height*.18,bottom:face.top+face.height*.72});
+      if(login?.width>0&&login.height>0)obstacles.push({left:login.left,right:login.left+login.width,top:login.top,bottom:login.top+login.height});
+      const clear=(l,t,r,b)=>l>left+3&&r<right-3&&t>top+3&&b<=bottom+1&&obstacles.every(box=>r<box.left-3||l>box.right+3||b<box.top-3||t>box.bottom+3);
+      const base=Math.min(56,this.height*.116,span*.115,(bottom-top)*.34);
+      const depths=field?new Set([preferredDepth??.60,.72,.84,.48,.92,1]):[1];
+      const groundAt=(x,depth)=>Math.min(bottom,field&&depth<1?field.groundAt(x,depth):this.floorAt(x)-1);
+      for(const count of [4,3]){
+        const offsets=count===4?[-1.85,-.78,.76,1.83]:[-1.25,-.25,1.10];
+        for(const shrink of [1,.84,.68,.54,.42])for(const depth of depths){
+          const lane=field?.roadAt(depth);
+          const size=base*shrink*(field?.actorScale?.(depth)??(.58+depth*.42));
+          if(size<12)continue;
+          const centers=[preferredX??lane?.x??left+span*.57,lane?.x??left+span*.55,left+span*.34,left+span*.69,left+span*.22,left+span*.82,left+span*.47];
+          for(const center of centers){
+            const x=clamp(center,left+size*2.7,right-size*2.7);
+            const slots=offsets.map((offset,index)=>{
+              const kidX=x+offset*size,kidDepth=depth===1?1:clamp(depth+[.09,-.09,-.06,.08][index],.31,.98);
+              const inherited=field?.actorScale?.(depth)??1,near=field?.actorScale?.(kidDepth)??1;
+              return {x:kidX,y:groundAt(kidX,kidDepth),depth:kidDepth,size:size*(near/inherited)*(index%2?.92:1),side:index<2?1:-1};
+            });
+            const l=slots[0].x-size*.80,r=slots.at(-1).x+size*.80;
+            const t=Math.min(...slots.map(slot=>slot.y-slot.size*1.35)),b=Math.max(...slots.map(slot=>slot.y));
+            if(!clear(l,t,r,b))continue;
+            if(field&&slots.some(slot=>field.occluded(slot.x,slot.y-slot.size*.56,slot.depth)))continue;
+            return {x,y:groundAt(x,depth),depth,size,slots,field,groundAt};
+          }
+        }
+      }
+      return null;
+    }
+    snowFightSite(fight){
+      const field=winterSnow.sceneSnowfield();
+      const key=this.snowmanAreaKey();
+      if(fight.layout!==key||fight.field!==field){
+        fight.arena=this.snowFightArena(fight.preferredX*this.width,fight.preferredDepth);
+        fight.layout=key;fight.field=field;
+      }
+      return fight.arena;
+    }
+    seedSnowFight(scene){
+      if(!scene.preview||!winterSnow.enabled||!motionLevel())return;
+      const arena=this.snowFightSite(scene.snowFight);
+      for(const slot of arena?.slots??[]){
+        const x=slot.x+slot.side*slot.size*.22,mass=slot.size*.9;
+        if(arena.field&&slot.depth<1)winterSnow.depositVillageSnow(x,slot.depth,mass,arena.field);
+        else winterSnow.deposit(x,mass);
+      }
+    }
+    advanceSnowFight(scene,cue){
+      if(!motionLevel())return;
+      const arena=this.snowFightSite(scene.snowFight);
+      if(!arena)return;
+      snowFightTurns.forEach((turn,index)=>cue("snow-fight-load-"+index,turn.at-.042,()=>{
+        const kid=arena.slots[Math.min(turn.from,arena.slots.length-1)];
+        const x=kid.x+kid.side*kid.size*.22,radius=kid.size*.52,mass=kid.size*.42;
+        scene.snowFight.loads[index]=arena.field&&kid.depth<1?winterSnow.takeVillageSnow(x,kid.depth,radius,mass):winterSnow.takeGroundSnow(x,radius,mass);
+      }));
+    }
+    snowmanPreference(area){return {id:area.id,u:area.x/area.width,depth:area.depth}}
+    snowmanWorkArea(needsSnow,preference=null){
       if(needsSnow&&(!winterSnow.enabled||!motionLevel()))return null;
+      if(!this.villageStamp&&this.enabled)this.drawVillage(performance.now(),effectivePerformance()==="tv");
+      const field=winterSnow.sceneSnowfield();
       const {left,right,top}=sceneViewport,ground=this.groundY()-1;
       const margin=6;
       const face=winterSnow.face;
@@ -6354,27 +6760,41 @@ THE SOFTWARE.
       const loginBounds=login?.width>0&&login.height>0?{left:login.left,right:login.left+login.width,top:login.top,bottom:login.top+login.height}:null;
       const obstacles=[...this.sceneObstacles(),faceFeatures,loginBounds].filter(Boolean);
       const baseSize=Math.min(77,this.height*.155,(right-left)*.13,(ground-top)*.48);
-      for(const sizeFactor of [1,.84,.69,.55,.44,.36]){
-        const size=baseSize*sizeFactor;
-        if(size<15||ground-size*1.93<=top+margin)continue;
-        let lanes=[[left+margin,right-margin]];
-        for(const box of obstacles){
-          if(box.bottom+margin<=ground-size*1.93||box.top-margin>=ground+2)continue;
-          lanes=lanes.flatMap(([l,r])=>box.right+margin<=l||box.left-margin>=r?[[l,r]]:[[l,Math.min(r,box.left-margin)],[Math.max(l,box.right+margin),r]]);
-        }
-        const room=size*1.75,radius=size*.34,needed=Math.max(110,size*6);
-        const candidates=[];
-        for(const [l,r] of lanes){
-          if(r-l<room*2)continue;
-          const min=l+room,max=r-room;
-          for(const x of new Set([clamp(preferredX,min,max),(min+max)/2,min,max])){
-            if(needsSnow&&[-1,1].some(side=>winterSnow.groundSnowMass(x+side*size*1.18,radius)<needed*.47))continue;
-            candidates.push({x,y:ground,size,needed,radius,width:this.width});
+      const places=snowmanPlaces.filter(place=>place.depth===1||field);
+      const prior=preference||this.lastSnowmanSite;
+      const start=places.findIndex(place=>place.id===prior?.id);
+      const first=preference?Math.max(0,start):(start+1)%places.length;
+      const ordered=[...places.slice(first),...places.slice(0,first)];
+      let repeat=null;
+      for(const place of ordered){
+        const depth=place.depth,terrain=depth<1?field:null;
+        const span=right-left,road=terrain?.roadAt(depth);
+        const preferredX=preference?.id===place.id?preference.u*this.width:
+          road&&(place.id==="east-road"||place.id==="upper-road")?road.x+span*(place.id==="east-road"?.14:0):left+span*place.u;
+        const groundAt=(x,at=depth)=>terrain?terrain.groundAt(x,at):ground;
+        const scale=terrain?(terrain.actorScale?.(depth)??(.46+depth*.54)):1;
+        for(const factor of [1,.84,.69,.55,.44,.36]){
+          const size=baseSize*scale*factor,room=size*1.78,radius=terrain?Math.max(size*.42,span/69):size*.34;
+          const needed=terrain?Math.max(24,size*.95):Math.max(110,size*6);
+          if(size<15||span<room*2+margin*2)break;
+          const low=left+margin+room,high=right-margin-room;
+          let found=null;
+          for(const offset of [0,-.045,.045,-.09,.09,-.16,.16,-.25,.25]){
+            const x=clamp(preferredX+span*offset,low,high);
+            const y=groundAt(x);
+            const groupTop=Math.min(y-size*1.93,groundAt(x-room,Math.max(.06,depth-.16))-size*1.13,groundAt(x+room,Math.max(.06,depth-.16))-size*1.13);
+            const groupBottom=Math.max(y,groundAt(x-room),groundAt(x+room))+2;
+            if(groupTop<=top+margin||obstacles.some(box=>x+room+margin>box.left&&x-room-margin<box.right&&groupBottom+margin>box.top&&groupTop-margin<box.bottom))continue;
+            if(terrain&&[[-.32,.42],[0,.88],[.32,.42],[-.92,.36],[.92,.36]].some(([dx,dy])=>terrain.occluded(x+dx*size,y-dy*size,depth)))continue;
+            const area={id:place.id,x,y,size,needed,radius,width:this.width,depth,field:terrain};
+            if(needsSnow&&[-1,1].some(side=>this.snowAtBuildSite(area,x+side*size*1.18)<needed*.48))continue;
+            if(preference?.id===place.id||!prior||Math.abs(x-prior.u*this.width)>=size*1.62||Math.abs(depth-prior.depth)>=.16)return area;
+            repeat??=area;found=area;break;
           }
+          if(found)break;
         }
-        if(candidates.length)return candidates.reduce((best,candidate)=>Math.abs(candidate.x-preferredX)<Math.abs(best.x-preferredX)?candidate:best);
       }
-      return null;
+      return repeat;
     }
     snowmanAreaKey(){
       const obstacles=this.sceneObstacles();
@@ -6383,18 +6803,23 @@ THE SOFTWARE.
     }
     snowmanSite(build){
       const key=this.snowmanAreaKey();
-      if(key!==build.layout){
-        build.workArea=this.snowmanWorkArea(false,build.preferredX*this.width);
+      if(key!==build.layout||winterSnow.sceneSnowfield()!==build.field){
+        build.workArea=this.snowmanWorkArea(false,build.preference);
         build.layout=key;
+        build.field=winterSnow.sceneSnowfield();
       }
       return build.workArea;
     }
+    snowAtBuildSite(area,x){return area.field?winterSnow.villageSnowMass(x,area.depth,area.radius):winterSnow.groundSnowMass(x,area.radius)}
+    takeBuildSnow(area,x,mass){return area.field?winterSnow.takeVillageSnow(x,area.depth,area.radius,mass):winterSnow.takeGroundSnow(x,area.radius,mass)}
     prepareSnowmanStory(scene,now){
       this.snowmanNextAt=now+180000;
-      this.props=this.props.filter(prop=>prop.type!=="builtSnowman");
       const build=scene.build,area=build.workArea;
+      this.lastSnowmanSite=build.preference;
+      this.props=this.props.filter(prop=>prop.type!=="builtSnowman"||prop.site.preference.id!==area.id);
       build.layout=this.snowmanAreaKey();
-      if(!scene.preview||!winterSnow.enabled||!motionLevel())return;
+      build.field=winterSnow.sceneSnowfield();
+      if(!scene.preview||!winterSnow.enabled||!motionLevel()||area.field)return;
       const cell=winterSnow.width/winterSnow.floor.length;
       for(const side of [-1,1]){
         const source=area.x+side*area.size*1.18;
@@ -6408,12 +6833,13 @@ THE SOFTWARE.
       const build=scene.build,area=this.snowmanSite(build);
       if(!area)return;
       snowmanRounds.forEach((round,index)=>cue("snowball"+index,round.pickup,()=>{
-        for(const side of [-1,1])build.loads[index]+=winterSnow.takeGroundSnow(area.x+side*area.size*1.18,area.radius,area.needed*round.mass/2);
+        for(const side of [-1,1])build.loads[index]+=this.takeBuildSnow(area,area.x+side*area.size*1.18,area.needed*round.mass/2);
       }));
       cue("snowman-finished",.86,()=>{
         if(!scene.preview&&snowmanRounds.some((round,index)=>build.loads[index]<area.needed*round.mass*.6))return;
         const parts=snowmanRounds.map((round,index)=>snowmanPartSize(build.loads[index],area.needed*round.mass,scene.preview));
-        this.addProp("builtSnowman",area.x/this.width,area.y,now,{size:area.size,parts,until:now+60000,site:{workArea:area,preferredX:build.preferredX,layout:build.layout}});
+        this.addProp("builtSnowman",area.x/this.width,area.y,now,{size:area.size,parts,until:now+60000,
+          site:{workArea:area,preference:build.preference,layout:build.layout,field:build.field}});
         build.finished=true;
       });
     }
@@ -6449,7 +6875,13 @@ THE SOFTWARE.
       if(feature?.type==="ambient"){this.previewFeature=id;this.previewUntil=performance.now()+12000;this.lastAmbient=-Infinity;return true}
       this.previewFeature=null;return beginWinter(id,performance.now(),true);
     }
-    start(scene){this.story=scene;scene.cues=new Set();scene.preview=!!scene.preview;this.previewFeature=null;if(scene.name==="elf"){this.brokenLight=.8125;this.elfNextAt=performance.now()+240000}if(scene.build)this.prepareSnowmanStory(scene,scene.start);this.lastPlow=0}
+    start(scene){
+      this.story=scene;scene.cues=new Set();scene.preview=!!scene.preview;this.previewFeature=null;
+      if(scene.name==="elf"){this.brokenLight=.8125;this.elfNextAt=performance.now()+240000}
+      if(scene.build)this.prepareSnowmanStory(scene,scene.start);
+      if(scene.snowFight)this.seedSnowFight(scene);
+      this.lastPlow=0;
+    }
     stop(){for(const prop of this.props)if(prop.enchanted){prop.enchanted=false;prop.landed=!motionLevel();prop.vy=0;if(prop.landed)prop.y=this.floorAt(prop.x*this.width)-1}this.story=null;this.brokenLight=-1;this.ctx?.clearRect(0,0,this.width,this.height)}
     clearResidue(){this.props=[];this.wipes=[];this.brokenLight=-1;this.waveAt=-Infinity}
     clear(){this.clearResidue();this.stop();this.last=0;this.previewFeature=null;this.bag=[];this.bg?.clearRect(0,0,this.width,this.height)}
@@ -6457,6 +6889,7 @@ THE SOFTWARE.
     floorAt(x){return this.groundY()-(winterSnow.floorBase()-winterSnow.floorY(Math.floor(x/winterSnow.width*winterSnow.floor.length)))}
     advance(scene,now){
       const p=clamp((now-scene.start)/(scene.end-scene.start),0,1),cue=(id,at,fn)=>{if(p>=at&&!scene.cues.has(id)){scene.cues.add(id);fn()}};
+      if(scene.snowFight)this.advanceSnowFight(scene,cue);
       if(scene.build)this.advanceSnowmanStory(scene,now,cue);
       if(scene.name==="gifts")for(let i=0;i<3;i++)cue('gift'+i,.08+i*.2,()=>this.addProp('gift',i%2?.91:.08+i*.05,-50,now,{size:22+i*4}));
       if(scene.name==="chimney")cue('present',.62,()=>{const point=this.safePoint(this.width*.17,this.height*.58,Math.min(90,this.width*.14)*1.35);this.addProp('gift',point.x/this.width,point.y-25,now,{size:25})});
@@ -6629,7 +7062,12 @@ THE SOFTWARE.
         if(prop.type==='angel'){ctx.strokeStyle="#a1c6d0aa";ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x-prop.size*.25,y-10,prop.size*.3,9,-.35,0,Math.PI*2);ctx.ellipse(x+prop.size*.25,y-10,prop.size*.3,9,.35,0,Math.PI*2);ctx.moveTo(x,y-25);ctx.lineTo(x,y-1);ctx.stroke()}
         if(prop.type==="builtSnowman"){
           const site=this.snowmanSite(prop.site);
-          if(site)ChristmasMarketStories.snowman(ctx,{x:site.x,y:site.y-2,size:site.size,parts:prop.parts,lowPower:effectivePerformance()==="tv"||this.height<460});
+          if(site){
+            const {x,y,size,depth,field}=site;
+            ctx.globalAlpha*=.78+.22*depth;
+            field?.clipActor?.(ctx,depth,x-size,y-size*2,x+size,y+size*.12);
+            ChristmasMarketStories.snowman(ctx,{x,y:y-1,size,parts:prop.parts,lowPower:effectivePerformance()==="tv"||this.height<460});
+          }
         }
         ctx.restore();
       }
@@ -6642,6 +7080,8 @@ THE SOFTWARE.
         const positions={star:[this.width*p,this.height*.2],reindeer:[this.width*(1-.18*envelope),this.height*.44],train:[this.width*(1.3*p-.15),this.height-80],elf:[this.width*.23,this.height*.17],gingerbread:[this.width*p,this.height-45],tree:[this.width*.1,this.height*.75],chimney:[this.width*.17,this.height*.52],constellation:[this.width*.35,this.height*.28],bells:[this.width*.5,this.height*.14],unwrap:[this.width*.24,this.height*.65],gifts:[this.width*.12,this.height*p]};
         const train=this.trainRoute(p);positions.train=[train.x,train.y-train.size*.5];
         positions.elf=[this.width*.8125,this.height*.17];
+        const fight=scene.snowFight&&this.snowFightSite(scene.snowFight);
+        if(fight)positions.snowballFight=[fight.x,fight.y-fight.size*.8];
         const build=scene.build&&this.snowmanSite(scene.build);
         if(build)positions.snowmanBuild=[build.x,build.y-build.size*.7];
         positions.wand=[this.width*(.25+.55*p),this.skyY(this.height*.28,this.height*.065+20)];positions.levitate=[this.width*.26,this.groundY()-100];const bookPosition=this.safePoint(this.width*.21,this.height*.43,Math.min(90,this.width*.14)*1.8);positions.spellbook=[bookPosition.x,bookPosition.y];positions.broom=[this.width*(-.12+1.24*p),this.skyY(this.height*.24,65)+Math.sin(Math.PI*p)*Math.min(22,this.height*.025)];
@@ -6689,7 +7129,10 @@ THE SOFTWARE.
       const w=this.width,h=this.height,raw=clamp((now-scene.start)/(scene.end-scene.start),0,1),p=motionLevel()?raw:.55,t=motionLevel()?(now-scene.start)/1000:0;
       const alpha=Math.min(1,raw*8,(1-raw)*8),size=Math.min(90,w*.14,(sceneViewport.bottom-sceneViewport.top)*.18);ctx.save();ctx.globalAlpha=alpha;
       const motion={now:t*1000,reduced:!motionLevel(),lowPower:effectivePerformance()==="tv"||h<460};
-      if(scene.name==='wand'){
+      if(scene.snowFight){
+        const arena=this.snowFightSite(scene.snowFight);
+        if(arena)ChristmasMarketStories.snowFight(ctx,{arena,progress:p,loads:scene.snowFight.loads,...motion});
+      }else if(scene.name==='wand'){
         const lane=this.skyLane(h*.28,h*.065+size*.6+20),s=size*lane.scale,spellLane=lane.y,x=w*.17,y=spellLane+s*.5,angle=-.6+Math.sin(t*.9)*.18;
         this.transform(ctx,x,y,1,()=>{ctx.lineCap='round';ctx.strokeStyle='#ad8d75';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-s*.35,s*.3);ctx.lineTo(s*.3,-s*.35);ctx.stroke();ctx.strokeStyle='#e6d9fa';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(s*.22,-s*.27);ctx.lineTo(s*.35,-s*.4);ctx.stroke()},angle);
         const count=effectivePerformance()==='tv'?24:42,progress=festiveEase(clamp((p-.1)/.7,0,1)),startX=x+s*.12,startY=spellLane;
@@ -6730,7 +7173,13 @@ THE SOFTWARE.
         ChristmasMarketStories.train(ctx,{...this.trainRoute(p),...motion});
       }else if(scene.build){
         const area=this.snowmanSite(scene.build);
-        if(area)ChristmasMarketStories.buildGroup(ctx,{area,progress:p,...scene.build,preview:scene.preview,...motion,floorAt:x=>this.floorAt(x)});
+        if(area){
+          const field=area.field;
+          ctx.globalAlpha*=.78+.22*area.depth;
+          ChristmasMarketStories.buildGroup(ctx,{area,progress:p,...scene.build,preview:scene.preview,...motion,
+            floorAt:(x,depth)=>field?field.groundAt(x,depth):this.floorAt(x),
+            clipAt:(depth,left,top,right,bottom)=>field?.clipActor?.(ctx,depth,left,top,right,bottom)});
+        }
       }else if(scene.name==='elf'){
         const s=size*.75,elfSpot=this.safePoint(sceneViewport.left+(sceneViewport.right-sceneViewport.left)*.8125,sceneViewport.top+Math.max(70,s*1.4)-s*.65,s*.6,s*.75),x=elfSpot.x,ceiling=elfSpot.y+s*.65,top=Math.max(ceiling,Math.min(180,h*.25));if(this.brokenLight>=0)this.brokenLight=(x-sceneViewport.left)/(sceneViewport.right-sceneViewport.left);this.drawLights(ctx,now,true);ctx.strokeStyle=festivePalette.wood;ctx.lineWidth=3;for(const dx of [-s*.2,s*.2]){ctx.beginPath();ctx.moveTo(x+dx,top+65);ctx.lineTo(x+dx,sceneViewport.top+27);ctx.stroke()}for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo(x-s*.2,top+50-i*Math.max(8,(top+23-sceneViewport.top)/5));ctx.lineTo(x+s*.2,top+50-i*22);ctx.stroke()}
         const yy=p<.3?top+65-(p/.3)*(top+65-ceiling):p<.7?ceiling:ceiling+(p-.7)/.3*(top+65-ceiling);festivePerson(ctx,x,yy,s,Math.sin(t*2)*.04,true);if(p>.6)for(let i=0;i<5;i++)festiveStar(ctx,x+Math.cos(i*1.3)*32,sceneViewport.top+27+Math.sin(i*1.3)*18,3);
@@ -8698,6 +9147,7 @@ THE SOFTWARE.
   $("previewWinter").addEventListener("click",()=>{
     const id=$("winterPreviewChoice").value;
     const shown=festiveWorld.preview(id&&id!=="random"?id:festiveWorld.choose());
+    if(!shown&&id==="snowballFight"){showToast("Für die Schneeballschlacht brauchen die Kinder eine freie Fläche. Vergrößere die Ansicht oder blende die Bedienung aus.");return}
     if(!shown&&id==="snowmanBuild"){showToast("Für die Schneemannszene fehlt am Boden Platz. Vergrößere die Ansicht oder blende die Bedienung aus.");return}
     closeSettingsPanel();
   });
