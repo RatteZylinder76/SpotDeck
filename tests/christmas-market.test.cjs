@@ -106,6 +106,27 @@ for(const {house,distance} of depthOrdered){
   groups[house.x<lane.x?"left":"right"]++;
 }
 assert(groups.left>=2&&groups.right>=2,"Houses read as small groups on both sides of the lane");
+const villageActors=compact.run(`(() => {
+  const field=festiveWorld.villageLayout.snowfield;
+  const projectedHeight=(depth,height)=>height/field.actorScale(depth);
+  const fight=festiveWorld.snowFightArena();
+  const build=festiveWorld.snowmanWorkArea(false);
+  const shovel=winterSnow.villageShovelSite(true);
+  return {
+    fight:fight?.slots.map(kid=>projectedHeight(kid.depth,kid.size*winterChildDrawingHeight)),
+    builder:build&&projectedHeight(build.depth,build.size*winterChildDrawingHeight),
+    snowman:build&&projectedHeight(build.depth,build.size*1.93),
+    shovel:shovel&&projectedHeight(shovel.site.depth,winterSnow.villageShovelScale(field,shovel.site.depth)*shovelChildDrawingHeight),
+    ledge:winterSnow.shovelLanes(winterSnow.floorBase()).map(lane=>lane.scale*shovelChildDrawingHeight)
+  };
+})()`);
+const cottageHeight=Math.min(...landscape.houses.filter(house=>house.kind!==2)
+  .map(house=>house.h/landscape.snowfield.actorScale(house.depth)));
+assert(villageActors.fight?.length>=3&&villageActors.builder>0&&villageActors.shovel>0&&villageActors.ledge.length,
+  "Children still have legal places to play and shovel in the compact village");
+assert([...villageActors.fight,villageActors.builder,villageActors.shovel,...villageActors.ledge].every(height=>height<=cottageHeight*.351),
+  "At equal depth, the children reach about one third of the nearby chalet height");
+assert(villageActors.snowman<cottageHeight*.58,"The finished snowman stays below cottage windows and roofs in scale");
 for(const [i,near] of depthOrdered.entries()){
   for(const far of depthOrdered.slice(0,i)){
     if(near.distance-far.distance<.13||far.house.kind===2||near.house.kind===2)continue;

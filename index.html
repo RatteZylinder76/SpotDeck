@@ -2154,7 +2154,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.03.8","releasedAt":"2026-12-03","sourceId":"81e62b026af53f82c3f2d37065968ffd50209b1bac8e48b777d6f28243cc8c6d"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.03.8","releasedAt":"2026-12-03","sourceId":"88cb0e38278490630c20d0897491cdcef4ba3b511272fcf8833df0759d1f23be"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -4545,6 +4545,7 @@ THE SOFTWARE.
   // Strength rises and falls over several seconds, leaving quiet stretches between fronts.
   const winterGustProfile=[[0,.10],[4,.07],[7,.31],[11,.88],[14,1],[18,.52],[22,.12],[26,.18],[30,.71],[33,.69],[36,.33],[43,.10]];
   const villageSnowColumns=36,villageRoadColumns=7,villageSnowRows=6,villageRoofColumns=8,villageRoofSlots=12;
+  const winterChildDrawingHeight=1.22,shovelChildDrawingHeight=84;
   const villageDepthJitter=(column,row)=>((column*13+row*7)%17)/17;
   const villageCellDepth=(column,row)=>(row+.16+villageDepthJitter(column,row)*.66)/villageSnowRows;
   const villageCellX=(surface,column,row,columns)=>surface.left+(column+.23+villageDepthJitter(column,row)*.55)/columns*(surface.right-surface.left);
@@ -4762,9 +4763,11 @@ THE SOFTWARE.
     }
     shovelLanes(ground){
       this.floorMask(ground);
-      if(this.lanesGeometry===this.floorGeometry)return this.lanes;
+      const scene=this.sceneSnowfield();
+      if(this.lanesGeometry===this.floorGeometry&&this.lanesScene===scene)return this.lanes;
       const {left,right,top,bottom}=sceneViewport;
-      const naturalScale=Math.min(.85,(bottom-top)*.20/82,(right-left)*.20/100),cell=this.width/this.floor.length;
+      const childScale=(scene?.childHeight?.(1)??Infinity)/shovelChildDrawingHeight;
+      const naturalScale=Math.min(.85,(bottom-top)*.20/82,(right-left)*.20/100,childScale),cell=this.width/this.floor.length;
       const obstacles=[...this.protected,this.floorGeometry.cover].filter(box=>box&&ground>box.top-6);
       const lanes=[];
       for(const side of [1,-1]){
@@ -4785,7 +4788,7 @@ THE SOFTWARE.
           break;
         }
       }
-      this.lanesGeometry=this.floorGeometry;this.lanes=lanes;
+      this.lanesGeometry=this.floorGeometry;this.lanesScene=scene;this.lanes=lanes;
       return lanes;
     }
     shovelTarget(side=null,preview=false){
@@ -4819,7 +4822,8 @@ THE SOFTWARE.
     }
     villageShovelScale(field,depth){
       const base=Math.min(.93,(sceneViewport.bottom-sceneViewport.top)*.24/82,(field.right-field.left)*.22/100);
-      return base*(field.actorScale?.(depth)??(.40+depth*.60));
+      const height=base*(field.actorScale?.(depth)??(.40+depth*.60));
+      return Math.min(height,(field.childHeight?.(depth)??Infinity)/shovelChildDrawingHeight);
     }
     villageShovelRoute(field,site){
       const entrance=field.roadAt(1);
@@ -4853,7 +4857,7 @@ THE SOFTWARE.
       let best=null;
       for(const depth of [.35,.51,.67,.77]){
         const road=field.roadAt(depth),scale=this.villageShovelScale(field,depth);
-        if(!road||scale<.20)continue;
+        if(!road||scale<(field.childHeight?.(depth)?9/shovelChildDrawingHeight:.20))continue;
         for(const offset of [0,-.05,.05,-.10,.10]){
           const x=road.x+offset*span,y=this.villageShovelFoot(field,x,depth);
           const width=42*scale,height=81*scale;
@@ -5704,7 +5708,11 @@ THE SOFTWARE.
           ctx.closePath();ctx.clip('evenodd');
         }
       };
-      return {...terrain,occluded,clipActor,roofs,roofAt};
+      const cottages=houses.filter(house=>house.kind!==2);
+      const referenceHeight=Math.min(...(cottages.length?cottages:houses).map(house=>house.h/terrain.actorScale(house.depth)));
+      // The visible roof height and the residents use the same perspective.
+      const childHeight=Number.isFinite(referenceHeight)?depth=>referenceHeight*.35*terrain.actorScale(depth):undefined;
+      return {...terrain,occluded,clipActor,roofs,roofAt,childHeight};
     }
 
     drawStreet(ctx,layout,tv){
@@ -6828,8 +6836,10 @@ THE SOFTWARE.
         const offsets=count===4?[-1.85,-.78,.76,1.83]:[-1.25,-.25,1.10];
         for(const shrink of [1,.84,.68,.54,.42])for(const depth of depths){
           const lane=field?.roadAt(depth);
-          const size=base*shrink*(field?.actorScale?.(depth)??(.58+depth*.42));
-          if(size<12)continue;
+          const perspective=field?.actorScale?.(depth)??(.58+depth*.42);
+          const houseScale=(field?.childHeight?.(depth)??Infinity)/winterChildDrawingHeight;
+          const size=Math.min(base*perspective,houseScale)*shrink;
+          if(size<(field?.childHeight?7:12))continue;
           const centers=[preferredX??lane?.x??left+span*.57,lane?.x??left+span*.55,left+span*.34,left+span*.69,left+span*.22,left+span*.82,left+span*.47];
           for(const center of centers){
             const x=clamp(center,left+size*2.7,right-size*2.7);
@@ -6902,10 +6912,11 @@ THE SOFTWARE.
           road&&(place.id==="east-road"||place.id==="upper-road")?road.x+span*(place.id==="east-road"?.14:0):left+span*place.u;
         const groundAt=(x,at=depth)=>terrain?terrain.groundAt(x,at):ground;
         const scale=terrain?(terrain.actorScale?.(depth)??(.46+depth*.54)):1;
+        const houseScale=(field?.childHeight?.(depth)??Infinity)/winterChildDrawingHeight;
         for(const factor of [1,.84,.69,.55,.44,.36]){
-          const size=baseSize*scale*factor,room=size*1.78,radius=terrain?Math.max(size*.42,span/69):size*.34;
+          const size=Math.min(baseSize*scale,houseScale)*factor,room=size*1.78,radius=terrain?Math.max(size*.42,span/69):size*.34;
           const needed=terrain?Math.max(24,size*.95):Math.max(110,size*6);
-          if(size<15||span<room*2+margin*2)break;
+          if(size<(field?.childHeight?7:15)||span<room*2+margin*2)break;
           const low=left+margin+room,high=right-margin-room;
           let found=null;
           for(const offset of [0,-.045,.045,-.09,.09,-.16,.16,-.25,.25]){
