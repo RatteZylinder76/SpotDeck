@@ -12,7 +12,7 @@ function close(actual, expected, message) {
 }
 
 // Trace the actual ground fill and its clip in the dependency-free canvas mock.
-function groundPaint(h) {
+function groundPaint(h, paint = 'winterSnow.floorGeometry=null;winterSnow.draw(false)') {
   const ctx = h.nodes.get('winterSnow').getContext();
   const original = {...ctx};
   const fills = [];
@@ -36,7 +36,7 @@ function groundPaint(h) {
     },
     fill() { fills.push({paths, clip, style: this.fillStyle, alpha: this.globalAlpha ?? 1}); }
   });
-  try { h.run('winterSnow.floorGeometry=null;winterSnow.draw(false)'); }
+  try { h.run(paint); }
   finally { Object.assign(ctx, original); }
   const colorAlpha = color => {
     if (/^#[\da-f]{8}$/i.test(color)) return parseInt(color.slice(-2), 16) / 255;
@@ -335,10 +335,15 @@ function villageSnowAtMultipleDepths() {
   assert(afterRoad > 0, 'A flake crossing the perspective road leaves snow on it');
   close(h.run('winterSnow.villageRoad.reduce((a,b)=>a+b,0)'), afterRoad, 'The same contact deposits directly in the road grid');
   assert.equal(h.run('winterSnow.floor.reduce((a,b)=>a+b,0)'), 0, 'A road landing does not teleport snow to the front ledge');
-  assert(settledMarks().some(point => {
-    const lane = field.roadAt(field.depthAt(point.x, point.y));
-    return lane && point.x >= lane.left && point.x <= lane.right;
-  }), 'Road snow is visibly painted over the curved lane after landing');
+  const streetPaint = groundPaint(h, 'winterSnow.drawSnowOnTerrain(winterSnow.ctx,winterSnow.sceneSnowfield(),true)');
+  const nearbyDepths = Array.from({length: 21}, (_,i) => road.depth + (i-10)*.012);
+  assert(nearbyDepths.some(depth => {
+    const lane = field.roadAt(depth);
+    return lane && [.25,.375,.5,.625,.75].some(fraction => {
+      const x = lane.left + (lane.right-lane.left)*fraction;
+      return streetPaint(x,field.groundAt(x,depth)) > .025;
+    });
+  }), 'A real road landing paints settled snow on the curved lane');
   land(flake(roofX, roof.yAt(roofX) - .15, 1, roof.depth, 2));
   assert(h.run('winterSnow.villageDepositMass()') > afterRoad, 'Snow also remains at roof height after a real roof collision');
   assert.equal(h.run('winterSnow.floor.reduce((a,b)=>a+b,0)'), 0, 'Roof snow and the interactive ledge remain separate');
@@ -369,6 +374,62 @@ function villageSnowAtMultipleDepths() {
   close(h.run('winterSnow.villageDepositMass()'), paintedDeposits, 'A foreground flake never gets stuck on the distant road surface');
   h.event(h.nodes.get('clearSnow'), 'click');
   assert.equal(h.run('winterSnow.villageDepositMass()'), 0, 'The existing snow reset also clears the street and roofs');
+}
+
+function neighbouringDepositsJoinAcrossTheSlope() {
+  const h = harness({width: 844, height: 390, preferences: winter});
+  const field = h.run(`(() => {
+    const groundAt=(x,depth)=>101+depth*206+(1-depth)*((x-422)/84)**2;
+    const roadAt=depth=>{
+      const x=444-52*depth,half=10+40*depth;
+      return {x,left:x-half,right:x+half,y:groundAt(x,depth)};
+    };
+    return {left:20,right:824,groundAt,roadAt,occluded:()=>false};
+  })()`);
+  h.context.snowSampleSlope = field;
+  const row = 3, first = 10, columns = h.run('villageSnowColumns'), rows = h.run('villageSnowRows');
+  h.run(`winterSnow.clear();winterSnow.villageGround.fill(28,${row*columns+first},${row*columns+first+3});`);
+  const mass = h.run('winterSnow.totalMass()');
+  const terrainPaint = groundPaint(h, 'winterSnow.drawSnowOnTerrain(winterSnow.ctx,snowSampleSlope,false)');
+  const worldX = column=>field.left + column/columns*(field.right-field.left);
+  const along = Array.from({length: 25}, (_,i) => worldX(first+.65+i/24*1.7));
+  const inRow = Array.from({length: 21}, (_,i) => (row+.18+i/20*.64)/rows);
+  assert(inRow.some(depth=>along.every(x=>terrainPaint(x,field.groundAt(x,depth))>.035)),
+    'Adjacent settled patches render one continuous layer along the sloping terrain');
+  const x = worldX(first+1.5);
+  const edgeProfile = Array.from({length: 140}, (_,i) => {
+    const depth = .24+i*.0048;
+    return terrainPaint(x,field.groundAt(x,depth));
+  });
+  const peak = Math.max(...edgeProfile);
+  assert(peak>.08 && edgeProfile.some(alpha=>alpha>peak*.1&&alpha<peak*.8),
+    'The snow layer fades at its margins instead of ending in a hard outline');
+  close(h.run('winterSnow.totalMass()'), mass, 'Smoothing the drawn snow does not create physical snow');
+
+  const roadColumns = h.run('villageRoadColumns');
+  h.run(`winterSnow.villageRoad.fill(28,${row*roadColumns},${(row+1)*roadColumns});`);
+  const roadPaint = groundPaint(h, 'winterSnow.drawSnowOnTerrain(winterSnow.ctx,snowSampleSlope,true)');
+  const roadOpacity = inRow.map(depth=>{
+    const lane=field.roadAt(depth);
+    return roadPaint(lane.x,field.groundAt(lane.x,depth));
+  });
+  assert(Math.max(...roadOpacity)>.035 && Math.max(...roadOpacity)<.7,
+    'Snow settles continuously on the road while its underlying track remains visible');
+  assert(inRow.every(depth=>{
+    const lane=field.roadAt(depth),left=lane.left-10,right=lane.right+10;
+    return roadPaint(left,field.groundAt(left,depth))===0&&roadPaint(right,field.groundAt(right,depth))===0;
+  }), 'The deposited road layer follows its narrow footprint');
+  const cached = h.run(`(() => {
+    winterSnow.drawSnowCover(winterSnow.ctx,snowSampleSlope);
+    const layer=winterSnow.terrainSnowLayer,calls=layer.ctx.calls,pixels=layer.canvas.width*layer.canvas.height;
+    for(let i=0;i<20;i++)winterSnow.drawSnowCover(winterSnow.ctx,snowSampleSlope);
+    const repeat=layer.ctx.calls-calls;
+    winterSnow.clear();
+    return {pixels,repeat,released:layer.canvas.width*layer.canvas.height};
+  })()`);
+  assert(cached.pixels > 1 && cached.pixels <= 560000, 'The terrain coating uses a bounded canvas');
+  assert.equal(cached.repeat, 0, 'Unchanged snow uses the cached coating between animation frames');
+  assert.equal(cached.released, 1, 'Clearing the snow releases the coating buffer');
 }
 
 function childClearsTheVillageRoad() {
@@ -465,6 +526,7 @@ visibleGroundAndRotation();
 snowfallBudget();
 stormFrontsAndSnowCollection();
 villageSnowAtMultipleDepths();
+neighbouringDepositsJoinAcrossTheSlope();
 childFinishesAndAdapts();
 childClearsTheVillageRoad();
-console.log('PASS storm and responsive snow budgets, village occlusion and surface landings, rotation, and complete adaptive shoveling.');
+console.log('PASS storm and responsive snow budgets, continuous ground cover, village surface landings, rotation, and complete adaptive shoveling.');

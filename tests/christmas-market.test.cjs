@@ -74,6 +74,45 @@ for(const {width,height,dpr,cover,meta,face} of formats){
   assert.equal(h.frames.size,1);
 }
 
+// Approximate the connected phone in Party mode, including the cover and the
+// three lyrics lines that leave only two useful building areas by the track.
+const compact=harness({width:844,height:390,dpr:3,preferences:{season:"winter",performance:"quality",ambient:true,homeLyrics:true,party:true,surprises:false,tempoLookup:false}});
+const compactObstacles={
+  ".art-wrap":[65,124,240,282],
+  ".meta":[257,133,493,246],
+  ".home-lyrics":[580,266,741,326],
+  ".vibe-face":[561,89,763,236],
+  ".mini-actions":[614,10,799,51]
+};
+compact.window.getComputedStyle=()=>({});
+compact.nodes.get("sceneSafeArea").getBoundingClientRect=box([42,10,805,378]).getBoundingClientRect;
+compact.document.querySelector=selector=>compactObstacles[selector]?box(compactObstacles[selector]):null;
+compact.run('app.classList.remove("disconnected");app.dataset.controlsHidden="true";sceneViewport.measure();festiveWorld.measureCover();festiveWorld.drawVillage(100,false)');
+const landscape=compact.run("festiveWorld.villageLayout");
+assert(landscape.houses.length>=4&&landscape.houses.length<=5,"The compact village has room for a few readable houses");
+assert(landscape.houses.filter(house=>house.kind===2).length<=1,"A single clock tower is enough to anchor the village");
+const groups={left:0,right:0};
+const depthOrdered=landscape.houses.map(house=>({house,distance:landscape.snowfield.depthAt(house.x,house.y)})).sort((a,b)=>a.distance-b.distance);
+assert(depthOrdered.at(-1).distance-depthOrdered[0].distance>=.2,"The hamlet extends from the foreground to the far bank");
+for(const {house,distance} of depthOrdered){
+  const left=house.x-house.w*.5,right=house.x+house.w*.5,top=house.y-house.h;
+  assert(house.h>=27&&house.h<=390*.24,"Houses stay recognizable at phone scale while remaining secondary to playback");
+  assert(left>=landscape.bounds.left&&right<=landscape.bounds.right,"Both sides leave space for the phone's safe insets");
+  for(const [x1,y1,x2,y2] of Object.values(compactObstacles).slice(0,4)){
+    assert(right<=x1||left>=x2||house.y<=y1||top>=y2,"Houses preserve the cover, metadata, lyrics and Vibe Face");
+  }
+  const lane=landscape.snowfield.roadAt(distance);
+  assert(right<lane.x||left>lane.x,"Houses leave the centre of the village road open for the shoveller and children");
+  groups[house.x<lane.x?"left":"right"]++;
+}
+assert(groups.left>=2&&groups.right>=2,"Houses read as small groups on both sides of the lane");
+for(const [i,near] of depthOrdered.entries()){
+  for(const far of depthOrdered.slice(0,i)){
+    if(near.distance-far.distance<.13||far.house.kind===2||near.house.kind===2)continue;
+    assert(near.house.h>=far.house.h*.94,"Cottages in front do not shrink below comparable cottages in the distance");
+  }
+}
+
 const smoke=harness();
 const smokePositions=wind=>smoke.run(`(() => {
   const ctx=festiveWorld.bg,positions=[],ellipse=ctx.ellipse;
@@ -105,4 +144,4 @@ assert.equal(progress.getAttribute("aria-valuenow"),"75","Paused playback freeze
 player.run("showPartyControls();renderPlayback(null)");
 assert.equal(player.nodes.get("app").dataset.controlsHidden,"false");
 assert.equal(progress.hidden,true,"A track with no duration has no progress bar");
-console.log("PASS layered Christmas village on four formats, protected player areas, static render budget, and Party playback progress.");
+console.log("PASS layered Christmas village, grouped cottages in phone landscape, protected player areas, static render budget, and Party playback progress.");
