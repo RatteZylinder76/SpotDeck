@@ -107,6 +107,8 @@ Choose **Abendlicht** under **Einstellungen → Party & Jahreszeiten → Theme**
 
 **Mitternachtswerkstatt** uses a dark workbench with blue instruments and warm task lighting. Four scenes follow a prototype from holographic design and robotic assembly through core power-up and a drone test flight. The smiley looks toward the workbench and wears a translucent visor during assembly. With **Automatische Überraschungen** enabled, the first scene starts after about 14 visible seconds and the sequence continues according to the selected frequency. **Werkstattszene zeigen** previews a scene directly. **Ambient-Hintergrund** controls the room. Reduced motion uses a still from each scene.
 
+**Silvester · Mitternacht am Winterhafen** brings a winter village, a ten-second countdown and a firework finale. The default schedule celebrates every midnight in Berlin time. The immediate preview runs without Spotify playback. German PTB time is available directly in the browser, and a separately hosted time bridge can use a custom NTP server. [Silvester setup and time sources](docs/silvester.md)
+
 ### Jarvis voice controls
 
 Use the microphone button or **Einstellungen → Jarvis-Sprachsteuerung → Mit Jarvis sprechen**, then say **„Pretty Ugly von Zara Larsson“**, **„Mach Stressed Out an“**, or **„Pack One More Time von Daft Punk in die Warteschlange“**. SpotDeck displays the recognized wording, opens the microphone again once for a spoken follow-up, and lets you correct the text when it cannot find a match. **Was kann ich zu Jarvis sagen?** lists playback, navigation, queue and volume commands. Playback requires the existing Spotify Premium session. Volume works on Spotify devices that support it.

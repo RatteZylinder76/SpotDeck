@@ -1034,6 +1034,26 @@
     .app[data-season="workshop"] .meta{text-shadow:0 2px 16px #02060dd9}
     .app[data-season="workshop"] .controls{background:linear-gradient(135deg,#1e2b36f5,#111a23f5);border-color:#9ac4d749;box-shadow:0 8px 32px #02060d80}
     .app[data-season="workshop"] .ctrl.primary{background:#ffbd8b;color:#281c19}
+    #newYearCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+    #newYearCanvas[data-overlay="true"]{z-index:0}
+    .app[data-season="newyear"]{--bg:#08182c;--accent:#f6cb83;--glass:#12233df2;--glass-clear:#8399c023;--glass2:#101e32fa;--glass-edge:#a5bade45}
+    .app[data-season="newyear"] :is(.bg,.shade){visibility:hidden}
+    .app[data-season="newyear"] .tint{background:radial-gradient(ellipse at 42% 76%,#354e6e,transparent 58%),linear-gradient(180deg,#0b1429,#182b48)}
+    .app[data-season="newyear"] :is(.meta,.home-lyrics){text-shadow:0 2px 6px #030c19,0 1px 16px #030c19}
+    .app[data-season="newyear"] .ctrl.primary{background:#ffdb9d;color:#181827}
+    .app[data-season="newyear"] :is(#barInner,#partyProgressFill){background:#f6d09a}
+    .app[data-season="newyear"] .face-orb{opacity:.42}
+    #newYearBanner{position:fixed;top:calc(var(--safe-t) + 60px);left:50%;transform:translateX(-50%);z-index:2;display:grid;justify-items:center;gap:3px;width:max-content;max-width:min(70vw,580px);text-align:center;pointer-events:none;color:#fff4db;text-shadow:0 2px 10px #020913,0 0 22px #0f2039;border:0}
+    .app[data-controls-hidden="true"] #newYearBanner{top:calc(var(--safe-t) + clamp(13px,5vh,48px))}
+    #newYearLabel{font-size:clamp(11px,1.8vmin,19px);font-weight:690;line-height:1.04;letter-spacing:.015em}
+    #newYearDigits{font-size:clamp(28px,min(7.7vw,10vh),112px);font-weight:720;letter-spacing:-.05em;line-height:.96;color:#ffe0a2;font-variant-numeric:tabular-nums}
+    #newYearBanner[data-phase="build"] #newYearDigits,#newYearBanner[data-phase="after"] #newYearDigits{font-size:clamp(16px,min(4vw,5vh),43px)}
+    #newYearFaceHat{display:none;position:absolute;inset:1% auto auto 37%;width:26%;height:34%;z-index:3;pointer-events:none;transform:rotate(-12deg)}
+    #newYearFaceHat::before{content:"";position:absolute;inset:10% 12% 0;clip-path:polygon(55% 0,100% 100%,0 87%);background:repeating-linear-gradient(169deg,#bd754c 0 14%,#ffd486 15% 29%,#fff0c1 31% 33%,#d2925a 34% 50%);filter:drop-shadow(0 3px 4px #121a2b)}
+    #newYearFaceHat::after{content:"";position:absolute;inset:0 auto auto 49%;width:17%;aspect-ratio:1;border-radius:50%;background:#ffe3a0}
+    .vibe-face[data-new-year-face="true"] #newYearFaceHat{display:block}
+    @media(max-height:460px) and (orientation:landscape){#newYearBanner{top:calc(var(--safe-t) + 52px);gap:2px;max-width:48vw}#newYearDigits{font-size:clamp(24px,9vh,42px)}}
+    @media(max-width:520px) and (orientation:portrait){#newYearBanner{top:calc(var(--safe-t) + 50px)}#newYearDigits{font-size:clamp(22px,6.4vw,34px)}}
     .app[data-season="workshop"] :is(#barInner,#partyProgressFill){background:linear-gradient(90deg,#72c4d8,#ffbd8b)}
     .app:not([data-season="workshop"]) .workshop-controls{display:none}
     .jarvis-panel{position:fixed;z-index:45;top:calc(var(--safe-t) + 68px);right:max(12px,var(--safe-r));width:min(360px,calc(100% - 24px));max-height:calc(100dvh - 86px);overflow:auto;padding:14px;border:1px solid #83ccdc45;border-radius:16px;background:#10202ff5;box-shadow:0 10px 34px #050b15a0}
@@ -1092,6 +1112,7 @@
   <canvas id="eveningBackdrop" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="eveningRain" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="workshopBackdrop" aria-hidden="true" hidden width="1" height="1"></canvas>
+  <canvas id="newYearCanvas" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="festiveAmbient" aria-hidden="true" hidden></canvas>
   <canvas id="viceAmbient" aria-hidden="true" hidden></canvas>
   <div id="sceneSafeArea" aria-hidden="true"></div>
@@ -1102,6 +1123,7 @@
   <canvas id="festiveStory" aria-hidden="true" hidden></canvas>
   <canvas id="workshopStory" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="viceStory" aria-hidden="true" hidden></canvas>
+  <div id="newYearBanner" hidden><span id="newYearLabel" role="status" aria-live="polite"></span><span id="newYearDigits" role="timer" aria-live="off"></span></div>
   <button class="glass glass-clear" id="showExit" aria-label="Show-Modus beenden und Bedienung anzeigen" hidden>×</button>
   <button class="glass glass-clear" id="partyExit" aria-label="Party-Modus beenden" hidden>Party-Modus beenden</button>
 
@@ -1169,6 +1191,7 @@
 
         <aside class="face-panel" aria-label="Vibe Face">
           <div class="vibe-face paused" id="vibeFace" role="button" tabindex="0" aria-label="Animiertes Musikgesicht">
+            <span id="newYearFaceHat" aria-hidden="true"></span>
             <div class="face-orb" aria-hidden="true"></div>
             <div class="face-eye left" id="faceEyeLeft"></div>
             <div class="face-eye right" id="faceEyeRight"></div>
@@ -1349,12 +1372,12 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.04.1" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.04.2" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
         <h3 id="partyTitle">Party &amp; Jahreszeiten</h3>
-        <label class="label" for="seasonSetting">Theme</label><select class="setting-field" id="seasonSetting"><option value="winter">Weihnachten &amp; Winter</option><option value="halloween">Halloween</option><option value="off">Standard</option><option value="vice">Vice Nights · GTA-inspiriert</option><option value="evening">Abendlicht</option><option value="workshop">Mitternachtswerkstatt</option></select>
+        <label class="label" for="seasonSetting">Theme</label><select class="setting-field" id="seasonSetting"><option value="winter">Weihnachten &amp; Winter</option><option value="newyear">Silvester · Mitternacht am Winterhafen</option><option value="halloween">Halloween</option><option value="off">Standard</option><option value="vice">Vice Nights · GTA-inspiriert</option><option value="evening">Abendlicht</option><option value="workshop">Mitternachtswerkstatt</option></select>
         <p class="setting-note evening-controls">Sanftes Wippen und keine Überraschungsszenen. Über „Ambient-Hintergrund“ kannst du Regen und Lichtreflexe ausblenden.</p>
         <div class="workshop-controls">
           <label class="label" for="workshopPreviewChoice">Werkstattszene</label>
@@ -1393,6 +1416,30 @@
         <label class="label" for="dancePattern">Tanzmuster</label>
         <select class="setting-field" id="dancePattern"><option value="auto">Abwechslungsreich</option><option value="bounce">Hopsen &amp; Landen</option><option value="sway">Schwingen</option><option value="shuffle">Kleine Seitenschritte</option></select>
         <p class="setting-note">Normal/Lebhaft und reduzierte Bewegung bleiben oben unter „Vibe-Face-Bewegung“ einstellbar. Das Gesicht nutzt die verfügbare Taktquelle; ohne passende Beat- oder Tempodaten bewegt es sich frei.</p>
+      </section>
+      <section class="party-section" aria-labelledby="newYearTitle">
+        <h3 id="newYearTitle">Silvester</h3>
+        <label class="label" for="newYearCelebration">Countdown um Mitternacht</label>
+        <select class="setting-field" id="newYearCelebration"><option value="daily">Jede Nacht</option><option value="annual">Nur zum Jahreswechsel</option><option value="off">Aus</option></select>
+        <label class="setting-row"><span>Show auch in anderen Themes</span><input type="checkbox" id="newYearAcross"></label>
+        <label class="label" for="newYearIntensity">Feuerwerk</label>
+        <select class="setting-field" id="newYearIntensity"><option value="quiet">Ruhig</option><option value="party">Feier</option><option value="festival">Festival</option></select>
+        <label class="setting-row"><span>Leiser Mitternachtsgong</span><input type="checkbox" id="newYearChime"></label>
+        <p class="setting-note">Der Gong spielt nach einer Interaktion mit SpotDeck. Er nutzt die Lautsprecher dieses Geräts.</p>
+        <button type="button" class="setting-action glass glass-clear" id="newYearPreview">Countdown und Feuerwerk testen</button>
+        <details class="advanced-settings"><summary>Zeitzone und Zeitserver</summary>
+          <label class="label" for="newYearZone">Zeitzone des Countdowns</label>
+          <select class="setting-field" id="newYearZone"><option value="Europe/Berlin">Berlin · MEZ/MESZ</option><option value="local">Zeitzone des Geräts</option></select>
+          <label class="label" for="newYearTimeSource">Zeitquelle</label>
+          <select class="setting-field" id="newYearTimeSource"><option value="ptb">PTB · deutsche Zeit</option><option value="device">Geräteuhr</option><option value="custom">Eigener Zeitserver</option></select>
+          <div id="newYearCustom" hidden>
+            <label class="label" for="newYearEndpoint">Adresse der Zeitbrücke</label>
+            <input id="newYearEndpoint" class="setting-field" type="url" maxlength="512" placeholder="https://zeit.example.org/time" autocomplete="off" spellcheck="false" aria-describedby="newYearEndpointHelp">
+            <p class="setting-note" id="newYearEndpointHelp">Für einen eigenen NTP-Server brauchst du eine HTTPS-Zeitbrücke. Auch ein sicherer WebSocket mit dem WST-Zeitprotokoll funktioniert.</p>
+          </div>
+          <button type="button" class="setting-action glass glass-clear" id="newYearSync">Uhr jetzt abgleichen</button>
+          <p class="setting-note" id="newYearTimeStatus" role="status">Zeitzone Berlin. Gerätezeit bis zum ersten Abgleich.</p>
+        </details>
       </section>
       <section class="party-section" aria-labelledby="stageLightingTitle">
         <h3 id="stageLightingTitle">Bühnenlicht</h3>
@@ -1481,7 +1528,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.04.1</strong>
+        <strong id="appVersion">Version 2026.12.04.2</strong>
         <span id="appReleaseDate">Stand: 04.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2165,7 +2212,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.04.1","releasedAt":"2026-12-04","sourceId":"6dd6a75c1b185fb7b6891bb6338fd3f69cc38916c8c20e5f5f304118d370bb1c"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.04.2","releasedAt":"2026-12-04","sourceId":"11443def8ea6845980f03f66d3a0ec467b90e1157b3f7c2196f9f22f2be7863d"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -2331,6 +2378,7 @@ THE SOFTWARE.
   function readFacePreferences(){
     const defaults={articulationLanguage:"auto",motion:"system",sound:false,size:"large",transparency:"system",halloween:false,season:"winter",party:false,effects:"normal",ambient:true,surprises:true,magicMode:false,winterStorm:false,winterCycleMode:"manual",viceCycleMode:"manual",viceMood:"sunset",viceIntensity:"party",viceAction:true,viceAccessories:true,viceDisabled:[],showMode:false,homeLyrics:false,dance:"auto",manualBpm:0,beatOffset:0,lyricsOffset:0,tempoFactor:"auto",tempoLookup:true,performance:"auto",festiveDisabled:[]};
     Object.assign(defaults,{stageLighting:false,stageLightingIntensity:"stage",stageLightingDisabled:[],stageShowStyle:"mainstage"});
+    Object.assign(defaults,{newYearCelebration:"daily",newYearIntensity:"party",newYearZone:"Europe/Berlin",newYearTimeSource:"ptb",newYearEndpoint:"",newYearAcross:false,newYearChime:false});
     try{
       const saved=JSON.parse(localStorage.getItem("spotdeck.facePreferences") || "{}");
       if(!saved||typeof saved!=="object")return defaults;
@@ -2338,7 +2386,7 @@ THE SOFTWARE.
       for(const key of ["sound","party","ambient","surprises","tempoLookup","magicMode","winterStorm","showMode","homeLyrics","viceAction","viceAccessories"])if(typeof saved[key]==="boolean")defaults[key]=saved[key];
       for(const [key,a,b]of [["manualBpm",30,400],["beatOffset",-2000,2000],["lyricsOffset",-5000,5000]])if(typeof saved[key]==="number"&&Number.isFinite(saved[key])&&saved[key]>=a&&saved[key]<=b)defaults[key]=saved[key];
       if([.5,2,"original"].includes(saved.tempoFactor))defaults.tempoFactor=saved.tempoFactor;
-      if(["winter","halloween","off","vice","evening","workshop"].includes(saved.season))defaults.season=saved.season;
+      if(["winter","halloween","off","vice","evening","workshop","newyear"].includes(saved.season))defaults.season=saved.season;
       defaults.halloween=defaults.season==="halloween";
       const festiveKeys=["aurora","lights","star","gifts","reindeer","train","elf","baubles","frost","gingerbread","tree","chimney","forest","village","globe","constellation","angel","candy","bells","unwrap","snowmanBuild","snowballFight","wand","levitate","spellbook","broom","candles","wizardlook"];
       if(Array.isArray(saved.festiveDisabled))defaults.festiveDisabled=[...new Set(saved.festiveDisabled.filter(key=>festiveKeys.includes(key)))];
@@ -2347,6 +2395,12 @@ THE SOFTWARE.
       if(typeof saved.stageLighting==="boolean")defaults.stageLighting=saved.stageLighting;
       if(Object.hasOwn(stageLightLevels,saved.stageLightingIntensity))defaults.stageLightingIntensity=saved.stageLightingIntensity;
       if(stageShowStyles.includes(saved.stageShowStyle))defaults.stageShowStyle=saved.stageShowStyle;
+      for(const [key,choices] of Object.entries({newYearCelebration:["daily","annual","off"],newYearIntensity:["quiet","party","festival"],newYearZone:["Europe/Berlin","local"],newYearTimeSource:["ptb","device","custom"]})){
+        if(choices.includes(saved[key]))defaults[key]=saved[key];
+      }
+      defaults.newYearEndpoint=cleanNewYearEndpoint(saved.newYearEndpoint);
+      defaults.newYearAcross=saved.newYearAcross===true;
+      defaults.newYearChime=saved.newYearChime===true;
       if(Array.isArray(saved.stageLightingDisabled)){
         defaults.stageLightingDisabled=stageLightUnits.filter(unit=>saved.stageLightingDisabled.includes(unit.id)).map(unit=>unit.id);
       }
@@ -3101,6 +3155,7 @@ THE SOFTWARE.
       }
       if(sceneViewport.dirty)refreshSceneGeometry();
       timedSection("audio-analysis",()=>{analyseOwnedAudio(now);analyseLiveBeat(now)});
+      timedSection("new-year",()=>runtime.newYear?.tick(now));
       // Facial cues and scene transforms share the body cadence; metadata stays throttled.
       timedSection("vocal",()=>updateVibeVocalReaction(pos));
       timedSection("effects",()=>{tickThemeCycle(now);tickEffects(now)});
@@ -4164,6 +4219,8 @@ THE SOFTWARE.
     const scene=effects.active;
     const scenePose=scene?.kind==="workshop"?workshopFacePose(scene,now):scene?.kind==="vice"?viceWorld.facePose(scene,now):winterMotion(now);
     targetX+=scenePose.x;targetY+=scenePose.y||0;targetRotate+=scenePose.rotate;
+    const newYearPose=runtime.newYear?.facePose(now);
+    if(newYearPose){targetY+=newYearPose.y;targetRotate+=newYearPose.tilt}
     targetRotate+=vibeExpressionPose.tilt;
     const motionScale=evening?Math.min(1.6,faceMotionScale):faceMotionScale;
     targetX*=level*motionScale;targetY*=level*motionScale;targetRotate*=level;
@@ -4498,7 +4555,7 @@ THE SOFTWARE.
   const partyPresentation={value:0,from:0,target:0,start:0};
   let partyWakeKey=null;
   const effects={queue:[],active:null,hiddenAt:null,viceDueSince:null,surprisesEnabled:null,nextAt:performance.now()+60000,last:new Map(),lastKind:"",lastWordKey:""};
-  function activeSeason(){return facePreferences.halloween?"halloween":["winter","vice","evening","workshop"].includes(facePreferences.season)?facePreferences.season:"off"}
+  function activeSeason(){return facePreferences.halloween?"halloween":["winter","vice","evening","workshop","newyear"].includes(facePreferences.season)?facePreferences.season:"off"}
   const winterLayer=$("winterLayer"),winterSnowCanvas=$("winterSnow"),winterCap=$("winterSnowCap");
   const winterKinds=["sleigh","hat","scarf","freeze","snowman","shake"];
   const winterVisuals={
@@ -8283,6 +8340,911 @@ THE SOFTWARE.
     if(effects.active?.kind==="workshop")clearHalloween();
     if(beginWorkshop(name,performance.now(),true))closeSettingsPanel();
   });
+  // New Year's Eve uses a separate wall clock. It never adjusts Spotify or the device clock.
+  const ptbWebTime="wss://uhr.ptb.de/time";
+  function cleanNewYearEndpoint(value){
+    if(typeof value!=="string"||value.length>512)return "";
+    try{
+      const url=new URL(value.trim());
+      return ["https:","wss:"].includes(url.protocol)&&!url.username&&!url.password&&!url.search&&!url.hash?url.href:"";
+    }catch{return ""}
+  }
+  function makeNewYearTimeSample(epoch,started,received,uncertainty=0){
+    const rtt=received-started;
+    if(!Number.isFinite(epoch)||epoch<Date.UTC(2020,0,1)||epoch>=Date.UTC(2121,0,1)||
+      rtt<0||rtt>2400||!Number.isFinite(uncertainty)||uncertainty<0||uncertainty>1000)return null;
+    return {epoch:epoch+rtt*.5,tick:received,uncertainty:rtt*.5+uncertainty,rtt};
+  }
+  function readWebTime(endpoint,signal){
+    return new Promise((resolve,reject)=>{
+      const socket=new window.WebSocket(endpoint,"time");
+      let candidate=null,nonce="",started=0,count=0,finished=false;
+      const done=()=>{
+        if(finished)return;
+        finished=true;signal.removeEventListener("abort",done);
+        socket.onopen=socket.onmessage=socket.onerror=socket.onclose=null;
+        try{socket.close()}catch{}
+        if(candidate&&!signal.aborted)resolve(candidate);else reject(new Error("Zeitserver nicht erreichbar"));
+      };
+      const query=()=>{
+        count++;
+        nonce=`${count}-${Math.random().toString(36).slice(2,12)}`;
+        started=performance.now();
+        try{socket.send(JSON.stringify({c:nonce}))}catch{done()}
+      };
+      socket.onopen=query;socket.onerror=done;socket.onclose=done;
+      socket.onmessage=event=>{
+        if(typeof event.data!=="string"||event.data.length>1024){done();return}
+        let value;
+        try{value=JSON.parse(event.data)}catch{done();return}
+        if(!value||value.c!==nonce||typeof value.s!=="string"||!/^\d{13}(?:\.\d{1,6})?$/.test(value.s)){done();return}
+        const sample=makeNewYearTimeSample(Number(value.s),started,performance.now(),value.e===undefined?0:Number(value.e));
+        if(sample&&(!candidate||sample.uncertainty<candidate.uncertainty))candidate=sample;
+        if(count<3)query();else done();
+      };
+      signal.addEventListener("abort",done,{once:true});
+      if(signal.aborted)done();
+    });
+  }
+  async function readNewYearBridge(endpoint,signal){
+    const started=performance.now();
+    const response=await fetch(endpoint,{signal,credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",cache:"no-store"});
+    if(!response.ok)throw new Error("Zeitbrücke nicht erreichbar");
+    const raw=await response.text();
+    if(raw.length>1024)throw new Error("Ungültige Zeitantwort");
+    const {unixMs,uncertaintyMs=0}=JSON.parse(raw)||{};
+    const result=makeNewYearTimeSample(unixMs,started,performance.now(),uncertaintyMs);
+    if(!result)throw new Error("Ungültige Zeitantwort");
+    return result;
+  }
+  class NewYearClock{
+    constructor(renderStatus){
+      this.renderStatus=renderStatus;this.mode="device";this.url="";this.next=0;this.status="Gerätezeit";
+    }
+    configure(mode,url){
+      if(mode===this.mode&&url===this.url)return;
+      this.cancel();this.sample=null;this.next=0;
+      this.mode=mode;this.url=url;
+      this.setStatus(mode==="device"?"Gerätezeit":mode==="custom"&&!url?"Gerätezeit · Adresse der Zeitbrücke fehlt":"Gerätezeit · wartet auf Zeitabgleich");
+    }
+    setStatus(status){this.status=status;this.renderStatus(status)}
+    cancel(){
+      if(this.request&&!this.sample)this.next=0;
+      this.request?.abort();this.request=null;
+    }
+    time(now){
+      if(this.sample){
+        const age=now-this.sample.tick;
+        if(age>=0&&age<3600000&&Math.abs(Date.now()-this.sample.wall-age)<3500)return this.sample.epoch+age;
+        this.sample=null;this.next=0;
+        this.setStatus("Gerätezeit · Zeitabgleich wird erneuert");
+      }
+      return Date.now();
+    }
+    async sync(now,manual=false){
+      const endpoint=this.mode==="ptb"?ptbWebTime:this.mode==="custom"?this.url:"";
+      if(!endpoint||this.request||!manual&&now<this.next||document.visibilityState!=="visible")return false;
+      const request=new AbortController();this.request=request;
+      const deadline=setTimeout(()=>request.abort(),5500);
+      this.next=now+120000;
+      const source=this.mode==="ptb"?"PTB-Webzeit":"Eigener Zeitserver";
+      this.setStatus(`${source} · Abgleich läuft …`);
+      try{
+        const sample=await (endpoint.startsWith("wss:")?readWebTime(endpoint,request.signal):readNewYearBridge(endpoint,request.signal));
+        if(this.request!==request||request.signal.aborted)return false;
+        const tick=performance.now();
+        this.sample={...sample,epoch:sample.epoch+tick-sample.tick,tick,wall:Date.now()};
+        this.next=tick+15*60000;
+        this.setStatus(`${source} · abgeglichen (±${Math.max(1,Math.ceil(sample.uncertainty))} ms geschätzt)`);
+        return true;
+      }catch{
+        if(this.request===request){
+          const fallback=this.sample?"letzter Abgleich bleibt aktiv":"Gerätezeit aktiv";
+          this.setStatus(`${source} · nicht erreichbar, ${fallback}`);
+        }
+        return false;
+      }finally{
+        clearTimeout(deadline);
+        if(this.request===request)this.request=null;
+      }
+    }
+  }
+  // BEGIN NEW YEAR SCHEDULER
+  const newYearState=(()=>{
+    const buildLead=60,countdownLength=10,finaleLength=30,afterLength=240,previewFinale=16;
+    const dayCache={local:null,"Europe/Berlin":null};
+    const yearCache={local:null,"Europe/Berlin":null};
+    let berlinClock;
+
+    function berlinParts(epoch){
+      berlinClock??=new Intl.DateTimeFormat("en-GB-u-ca-gregory-nu-latn",{
+        timeZone:"Europe/Berlin",year:"numeric",month:"2-digit",day:"2-digit",
+        hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"
+      });
+      const parts={};
+      for(const {type,value} of berlinClock.formatToParts(epoch)){
+        if(type!=="literal")parts[type]=Number(value);
+      }
+      return parts;
+    }
+
+    function midnight(year,month,day,zone){
+      if(zone==="local")return new Date(year,month-1,day).getTime();
+      const desired=Date.UTC(year,month-1,day);
+      let estimate=desired;
+      // Resolve the UTC offset at this particular Berlin midnight. In particular,
+      // tomorrow's offset can differ from today's during the DST transitions.
+      for(let attempt=0;attempt<3;attempt++){
+        const parts=berlinParts(estimate);
+        const labelled=Date.UTC(parts.year,parts.month-1,parts.day,parts.hour,parts.minute,parts.second);
+        const corrected=estimate+desired-labelled;
+        if(corrected===estimate)break;
+        estimate=corrected;
+      }
+      return estimate;
+    }
+
+    function calendarDay(now,zone){
+      const local=zone==="local"?new Date(now):null;
+      const offset=local?.getTimezoneOffset();
+      const saved=dayCache[zone];
+      if(saved&&saved.offset===offset&&now>=saved.start&&now<saved.next)return saved;
+      const {year,month,day}=local?{year:local.getFullYear(),month:local.getMonth()+1,day:local.getDate()}:berlinParts(now);
+      const tomorrow=new Date(Date.UTC(year,month-1,day+1));
+      const nextYear=tomorrow.getUTCFullYear();
+      return dayCache[zone]={year,nextYear,offset,start:midnight(year,month,day,zone),
+        next:midnight(nextYear,tomorrow.getUTCMonth()+1,tomorrow.getUTCDate(),zone)};
+    }
+
+    function calendarYear(day,zone){
+      const saved=yearCache[zone];
+      if(saved?.year===day.year&&saved.offset===day.offset)return saved;
+      return yearCache[zone]={year:day.year,nextYear:day.year+1,offset:day.offset,
+        start:midnight(day.year,1,1,zone),next:midnight(day.year+1,1,1,zone)};
+    }
+
+    function phaseAt(since,finale,anchor,year,preview,eveningElapsed){
+      const phase=since>=finale?"after":since>=0?"finale":since>=-countdownLength?"countdown":since>=-buildLead?"build":"evening";
+      const elapsed=phase==="after"?since-finale:phase==="finale"?since:
+        phase==="countdown"?since+countdownLength:phase==="build"?since+buildLead:eveningElapsed;
+      return {phase,elapsed,remaining:Math.max(0,-since),preview,year,anchor};
+    }
+
+    return function newYearState(nowEpochMs,{celebration="annual",zone="local",previewElapsed=null}={}){
+      zone=zone==="Europe/Berlin"?zone:"local";
+      const day=calendarDay(nowEpochMs,zone);
+      const period=celebration==="daily"?day:calendarYear(day,zone);
+      const sinceStart=(nowEpochMs-period.start)/1000;
+      const current=sinceStart<finaleLength+afterLength;
+      const year=current?period.year:period.nextYear;
+      if(Number.isFinite(previewElapsed)){
+        const since=Math.max(0,previewElapsed)-countdownLength;
+        return phaseAt(since,previewFinale,nowEpochMs-since*1000,year,true,0);
+      }
+      const anchor=current?period.start:period.next;
+      return phaseAt((nowEpochMs-anchor)/1000,finaleLength,anchor,year,false,Math.max(0,sinceStart-finaleLength-afterLength));
+    };
+  })();
+  // END NEW YEAR SCHEDULER
+  // BEGIN NEW YEAR SCENE
+  class NewYearScene {
+    constructor(canvas){
+      this.canvas=canvas;
+      this.ctx=canvas.getContext('2d');
+      this.backdrop=null;
+      this.viewportKey='';
+      this.backdropKey='';
+      const random=this.random(41721);
+      this.snow=Array.from({length:44},()=>({x:random(),y:random(),speed:.013+random()*.032,size:.5+random()*1.15,phase:random()*Math.PI*2}));
+      this.confetti=Array.from({length:58},(_,i)=>({x:random(),y:random(),spin:random()*Math.PI*2,speed:.115+random()*.13,side:i%2===0?-1:1,color:i%4}));
+      this.bursts=[
+        {at:-.45,x:.19,y:.19,size:.112,color:[252,202,123],shape:'willow'},
+        {at:.32,x:.82,y:.22,size:.123,color:[235,160,169],shape:'peony'},
+        {at:1.55,x:.29,y:.29,size:.076,color:[179,209,252],shape:'ring'},
+        {at:2.08,x:.74,y:.15,size:.098,color:[254,218,162],shape:'willow'},
+        {at:3.72,x:.15,y:.24,size:.098,color:[182,205,252],shape:'peony'},
+        {at:4.84,x:.87,y:.17,size:.103,color:[246,167,155],shape:'willow'},
+        {at:6.35,x:.22,y:.21,size:.136,color:[255,220,149],shape:'ring'},
+        {at:6.82,x:.79,y:.24,size:.127,color:[255,198,124],shape:'peony'},
+        {at:7.41,x:.70,y:.12,size:.073,color:[222,211,255],shape:'ring'}
+      ].map((burst,index)=>({...burst,sparks:this.makeSparks(burst.shape,index+197)}));
+    }
+
+    random(seed){
+      return ()=>{
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        return seed/4294967296;
+      };
+    }
+
+    clamp(value,min=0,max=1){return Math.max(min,Math.min(max,value))}
+    color(rgb,opacity){return `rgba(${rgb.join(',')},${this.clamp(opacity)})`}
+
+    makeSparks(shape,seed){
+      const random=this.random(seed);
+      const rotation=random()*Math.PI*2;
+      return Array.from({length:44},(_,i)=>{
+        const angle=i/44*Math.PI*2+rotation+(random()-.5)*.11;
+        const reach=shape==='ring' ? .85+random()*.15 : .45+random()*.55;
+        return {x:Math.cos(angle)*reach,y:Math.sin(angle)*reach,trail:.10+random()*.18,light:.60+random()*.40};
+      });
+    }
+
+    resize(width,height,dpr,lowPower){
+      const ratio=Math.min(dpr||1,lowPower?1:1.75,Math.sqrt((lowPower?900000:2950000)/(width*height)));
+      const backingWidth=Math.max(1,Math.round(width*ratio)),backingHeight=Math.max(1,Math.round(height*ratio));
+      const key=[width,height,backingWidth,backingHeight,lowPower].join(':');
+      if(key===this.viewportKey)return;
+      this.viewportKey=key;
+      this.canvas.width=backingWidth;
+      this.canvas.height=backingHeight;
+      this.ctx.setTransform(backingWidth/width,0,0,backingHeight/height,0,0);
+      const compact=height<470||width<570;
+      const unit=Math.min(height,width*.94),shore=height*(compact?.79:.76);
+      this.layout={
+        width,height,unit,shore,compact,lowPower,
+        iceBottom:height-Math.min(height*.045,unit*.056),
+        tower:{x:width*(width<570?.126:.112),y:shore+unit*.025,s:Math.min(height*(compact?.135:.17),width*.14)/100}
+      };
+    }
+
+    prepareBackdrop(){
+      if(this.backdropKey===this.viewportKey)return;
+      const {width,height}=this.layout;
+      this.backdrop??=(this.canvas.ownerDocument||document).createElement('canvas');
+      this.backdrop.width=this.canvas.width;
+      this.backdrop.height=this.canvas.height;
+      const background=this.backdrop.getContext('2d');
+      background.setTransform(this.canvas.width/width,0,0,this.canvas.height/height,0,0);
+      this.drawBackdrop(background,this.layout);
+      this.backdropKey=this.viewportKey;
+    }
+
+    hide(){
+      this.canvas.hidden=true;
+      if(!this.viewportKey)return;
+      this.viewportKey='';
+      this.backdropKey='';
+      this.canvas.width=this.canvas.height=1;
+      if(this.backdrop)this.backdrop.width=this.backdrop.height=1;
+    }
+
+    render(now,state,{width,height,dpr=1,lowPower=false,reduced=false,intensity=1,beat=0,overlay=false}){
+      if(!this.ctx||!state||!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1)return;
+      this.resize(width,height,dpr,lowPower);
+      this.canvas.hidden=false;
+      const ctx=this.ctx,layout=this.layout;
+      const elapsed=Math.max(0,Number(state.elapsed)||0),energy=this.clamp(Number(intensity)||0);
+      const time=reduced?0:Math.max(0,now/1000);
+      if(overlay){
+        ctx.clearRect(0,0,width,height);
+        if(state.phase==='finale')this.drawFinale(ctx,layout,elapsed,energy,this.clamp(Number(beat)||0),reduced,true);
+        return;
+      }
+      this.prepareBackdrop();
+      ctx.drawImage(this.backdrop,0,0,width,height);
+      if(state.phase==='build'||state.phase==='countdown'||state.phase==='finale'){
+        this.drawLanternWave(ctx,layout,state,elapsed,energy,reduced);
+      }
+      if(state.phase==='finale'){
+        this.drawAfterglow(ctx,layout,0,energy,reduced,this.clamp((elapsed-8)/5));
+        this.drawFinale(ctx,layout,elapsed,energy,this.clamp(Number(beat)||0),reduced);
+      }
+      if(state.phase==='after')this.drawAfterglow(ctx,layout,elapsed,energy,reduced);
+      this.drawClock(ctx,layout.tower,state,elapsed,reduced);
+      this.drawVillagers(ctx,layout,state,time,reduced);
+      if(!reduced){
+        this.drawSnow(ctx,layout,time,energy);
+        if(state.phase==='finale')this.drawConfetti(ctx,layout,elapsed,energy);
+        if(state.phase==='after')this.drawConfetti(ctx,layout,16,energy,1-this.clamp(elapsed/19));
+      }
+    }
+
+    polygon(ctx,color,points){
+      ctx.fillStyle=color;
+      ctx.beginPath();
+      for(let i=0;i<points.length;i++){
+        const [x,y]=points[i];
+        if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ellipse(ctx,color,x,y,rx,ry){
+      if(rx<=0||ry<=0)return;
+      ctx.fillStyle=color;
+      ctx.beginPath();
+      ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+      ctx.fill();
+    }
+
+    halo(ctx,x,y,radius,color,opacity,stretch=1){
+      if(opacity<=.002||radius<=0)return;
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(1,stretch);
+      const glow=ctx.createRadialGradient(0,0,0,0,0,radius);
+      glow.addColorStop(0,this.color(color,opacity));
+      glow.addColorStop(.32,this.color(color,opacity*.48));
+      glow.addColorStop(1,this.color(color,0));
+      ctx.fillStyle=glow;
+      ctx.fillRect(-radius,-radius,2*radius,2*radius);
+      ctx.restore();
+    }
+
+    drawBackdrop(ctx,layout){
+      const {width:w,height:h,unit,shore,iceBottom,lowPower,tower}=layout;
+      const random=this.random(844891);
+      const sky=ctx.createLinearGradient(0,0,0,shore);
+      sky.addColorStop(0,'#080e20');
+      sky.addColorStop(.58,'#121d35');
+      sky.addColorStop(1,'#383445');
+      ctx.fillStyle=sky;
+      ctx.fillRect(0,0,w,h);
+      this.halo(ctx,w*.14,h*.61,unit*.63,[150,140,199],.13,.53);
+      this.halo(ctx,w*.86,h*.68,unit*.49,[251,168,113],.11,.48);
+      this.drawStars(ctx,layout,random);
+
+      const moonR=Math.max(5,unit*.019),moonX=w*.886,moonY=h*.125;
+      this.halo(ctx,moonX,moonY,moonR*4.4,[159,203,255],.15);
+      this.ellipse(ctx,'#b3c2d4',moonX,moonY,moonR,moonR);
+      this.ellipse(ctx,'#10182d',moonX+moonR*.42,moonY-moonR*.30,moonR*.84,moonR*.90);
+
+      const ridges=[{top:.61,shade:'#222a43',step:.047},{top:.673,shade:'#1a263c',step:.024},{top:.711,shade:'#162238',step:.016}];
+      for(const [index,ridge] of ridges.entries()){
+        const points=[];
+        for(let i=0;i<=24;i++){
+          const fraction=i/24;
+          const side=Math.abs(fraction-.5)*2;
+          const swell=Math.sin(fraction*Math.PI*3.1+index*.8)*ridge.step;
+          points.push([fraction*w,h*(ridge.top+ridge.step*random()+swell-.075*side)]);
+        }
+        this.polygon(ctx,ridge.shade,[...points,[w,shore+unit*.03],[0,shore+unit*.03]]);
+      }
+      for(let i=0;i<(lowPower?34:66);i++){
+        const x=w*random(),weight=Math.abs(x/w-.5)*2;
+        const size=unit*(.017+random()*.043)*(.54+weight*.65);
+        const y=shore-unit*(.006+random()*.035);
+        this.drawFir(ctx,x,y,size,weight>.55?'#213047':'#1c2a43',random()>.47);
+      }
+      this.drawWaterfront(ctx,layout,random);
+      this.drawCottages(ctx,layout,random);
+      this.drawTower(ctx,tower);
+      this.drawPromenade(ctx,layout);
+
+      ctx.fillStyle='#849ab244';
+      ctx.fillRect(0,iceBottom,w,Math.max(1,unit*.002));
+      ctx.beginPath();
+      ctx.moveTo(0,iceBottom-unit*.026);
+      ctx.bezierCurveTo(w*.18,iceBottom-unit*.014,w*.22,h,w*.53,h-unit*.006);
+      ctx.bezierCurveTo(w*.77,h-unit*.003,w*.88,iceBottom-unit*.023,w,iceBottom-unit*.013);
+      ctx.lineTo(w,h);
+      ctx.lineTo(0,h);
+      ctx.closePath();
+      const drift=ctx.createLinearGradient(0,iceBottom-unit*.031,0,h);
+      drift.addColorStop(0,'#667f9b');
+      drift.addColorStop(.35,'#526b88');
+      drift.addColorStop(1,'#293c59');
+      ctx.fillStyle=drift;
+      ctx.fill();
+    }
+
+    drawStars(ctx,{width,height,unit,lowPower},random){
+      for(let i=0;i<(lowPower?54:96);i++){
+        const x=random()*width,y=random()*height*.61;
+        const edgeWeight=Math.min(1,Math.abs(x/width-.5)*2+(1-y/height)*.23);
+        const point=Math.max(.31,unit*.00068)*(1+random());
+        this.ellipse(ctx,this.color([209,228,255],(.14+random()*.41)*edgeWeight),x,y,point,point*.88);
+      }
+    }
+
+    drawFir(ctx,x,y,h,shade,snow){
+      this.polygon(ctx,shade,[[x-h*.28,y],[x-h*.17,y-h*.28],[x-h*.22,y-h*.27],[x-h*.12,y-h*.52],[x-h*.15,y-h*.50],[x,y-h],[x+h*.15,y-h*.50],[x+h*.12,y-h*.52],[x+h*.22,y-h*.27],[x+h*.17,y-h*.28],[x+h*.28,y]]);
+      if(snow)this.polygon(ctx,'#6f8da165',[[x-h*.15,y-h*.53],[x,y-h],[x+h*.11,y-h*.62],[x+h*.027,y-h*.71],[x-h*.058,y-h*.58]]);
+    }
+
+    drawWaterfront(ctx,{width:w,height:h,unit,shore,iceBottom,lowPower},random){
+      const gradient=ctx.createLinearGradient(0,shore,0,h);
+      gradient.addColorStop(0,'#1b2b44');
+      gradient.addColorStop(.42,'#263b58');
+      gradient.addColorStop(1,'#18273f');
+      ctx.fillStyle=gradient;
+      ctx.fillRect(0,shore,w,h-shore);
+      ctx.lineCap='round';
+      for(let i=0;i<(lowPower?34:79);i++){
+        const x=random()*w,fraction=random(),y=shore+(iceBottom-shore)*fraction;
+        ctx.lineWidth=.4+fraction*.6;
+        ctx.strokeStyle=this.color([144,184,218],.065+random()*.11);
+        ctx.beginPath();
+        ctx.moveTo(x,y);
+        ctx.lineTo(x+(.03+random()*.09)*w*(.35+fraction*.65),y+unit*.001);
+        ctx.stroke();
+      }
+      for(let chain=0;chain<5;chain++){
+        const side=chain%2===0?.12:.87;
+        let x=w*(side+(random()-.5)*.12),y=iceBottom-random()*unit*.035;
+        ctx.lineWidth=.55;
+        ctx.strokeStyle='#97b9d947';
+        ctx.beginPath();
+        ctx.moveTo(x,y);
+        for(let segment=0;segment<4;segment++){
+          x+=(random()-.5)*unit*.07;
+          y-=unit*(.005+random()*.008);
+          ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+      }
+      ctx.fillStyle='#7695b12c';
+      ctx.fillRect(0,shore+unit*.028,w,Math.max(1,unit*.0028));
+    }
+
+    drawCottages(ctx,{width:w,unit,shore,compact,lowPower},random){
+      const houses=lowPower?7:compact?9:13;
+      for(let i=0;i<houses;i++){
+        const sector=i%2===0?0:1;
+        const lane=Math.floor(i/2)/Math.ceil(houses/2);
+        const x=w*(sector===0?.03+lane*.32:.975-lane*.28)+(random()-.5)*unit*.023;
+        const s=Math.min(unit*(.025+random()*.030),w*.065);
+        const y=shore+unit*(.012+random()*.013);
+        ctx.save();
+        ctx.translate(x,y);
+        const body=['#283a55','#433b51','#30374f','#3b3e50'][i%4];
+        ctx.fillStyle=body;
+        ctx.fillRect(-s*.48,-s*.59,s*.96,s*.60);
+        this.polygon(ctx,'#171f35',[[-s*.59,-s*.55],[0,-s*.99],[s*.59,-s*.55]]);
+        this.polygon(ctx,'#879cb7b5',[[-s*.60,-s*.58],[0,-s*1.025],[s*.61,-s*.585],[s*.47,-s*.58],[0,-s*.91],[-s*.47,-s*.54]]);
+        ctx.fillStyle='#7898b050';
+        ctx.fillRect(-s*.48,-s*.05,s*.96,s*.07);
+        ctx.fillStyle='#1b283f';
+        ctx.fillRect(-s*.093,-s*.32,s*.186,s*.32);
+        for(const offset of [-.31,.31]){
+          ctx.fillStyle=random()>.23?'#c7936399':'#8ba6c46e';
+          ctx.fillRect(s*(offset-.083),-s*.45,s*.166,s*.23);
+          ctx.fillStyle='#362b3baf';
+          ctx.fillRect(s*offset,-s*.45,Math.max(.5,s*.017),s*.23);
+          ctx.fillRect(s*(offset-.081),-s*.35,s*.163,Math.max(.5,s*.018));
+        }
+        ctx.restore();
+      }
+    }
+
+    drawTower(ctx,{x,y,s}){
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(s,s);
+      this.polygon(ctx,'#242f49',[[-19,0],[-19,-65],[-14,-65],[-14,-86],[14,-86],[14,-65],[19,-65],[19,0]]);
+      this.polygon(ctx,'#3b4860',[[-19,-65],[-14,-65],[-14,-84],[-8,-84],[-8,0],[-19,0]]);
+      this.polygon(ctx,'#171f34',[[-18,-83],[0,-109],[18,-83]]);
+      this.polygon(ctx,'#a4b9d5a5',[[-19,-83],[0,-110],[18,-83],[13,-84],[0,-103],[-14,-83]]);
+      ctx.strokeStyle='#a98968';
+      ctx.lineWidth=1.2;
+      ctx.beginPath();
+      ctx.moveTo(0,-106);
+      ctx.lineTo(0,-119);
+      ctx.stroke();
+      this.ellipse(ctx,'#d7b186',0,-119,1.8,1.9);
+      ctx.fillStyle='#9fb4cb81';
+      ctx.fillRect(-20,-8,40,2);
+      ctx.fillRect(-20,-37,40,1.3);
+      ctx.fillRect(-20,-63,40,1.5);
+      for(const offset of [-9,9]){
+        ctx.fillStyle='#ac794b94';
+        ctx.fillRect(offset-2,-30,4,10);
+      }
+      this.ellipse(ctx,'#b89778',0,-51,12,12);
+      this.ellipse(ctx,'#27354c',0,-51,10.4,10.4);
+      ctx.restore();
+    }
+
+    drawPromenade(ctx,{width:w,unit,shore,lowPower}){
+      const count=lowPower?11:17,y=shore+unit*.023;
+      ctx.lineWidth=Math.max(1,unit*.002);
+      ctx.strokeStyle='#98adc690';
+      ctx.beginPath();
+      ctx.moveTo(0,y);
+      ctx.lineTo(w,y);
+      ctx.stroke();
+      for(let i=0;i<count;i++){
+        const x=w*(i+.55)/count;
+        const size=unit*(.017+Math.abs(x/w-.5)*.013);
+        ctx.fillStyle='#5e708a';
+        ctx.fillRect(x-size*.055,y-size,size*.11,size);
+        this.ellipse(ctx,'#cd9c748c',x,y-size,size*.115,size*.16);
+        this.halo(ctx,x,y+size*.92,size*1.58,[209,159,117],.11,1.38);
+      }
+    }
+
+    drawClock(ctx,{x,y,s},state,elapsed,reduced){
+      const remaining=Number.isFinite(state.remaining)?state.remaining:10;
+      const lastSeconds=state.phase==='countdown';
+      const announced=state.phase==='finale'||state.phase==='after';
+      const minute=announced?0:lastSeconds?this.clamp(1-remaining/60)*Math.PI*2:Math.PI*1.65;
+      const hand=announced?0:Math.PI*1.91;
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(s,s);
+      if(lastSeconds||announced)this.halo(ctx,0,-51,23,[255,210,144],announced?.45:.31+(reduced?0:Math.sin(elapsed*1.7)*.07));
+      this.ellipse(ctx,announced?'#e1c59c':'#a98f78',0,-51,9.25,9.25);
+      this.ellipse(ctx,'#313b51',0,-51,8.52,8.52);
+      for(let i=0;i<12;i++){
+        const angle=i*Math.PI/6;
+        this.ellipse(ctx,'#ddc6a9',Math.sin(angle)*7.02,-51-Math.cos(angle)*7.02,i%3===0?.56:.35,i%3===0?.56:.35);
+      }
+      ctx.strokeStyle='#f0cca0';
+      ctx.lineCap='round';
+      ctx.lineWidth=1.05;
+      for(const [angle,length] of [[hand,4.0],[minute,6.1]]){
+        ctx.beginPath();
+        ctx.moveTo(0,-51);
+        ctx.lineTo(Math.sin(angle)*length,-51-Math.cos(angle)*length);
+        ctx.stroke();
+      }
+      this.ellipse(ctx,'#ecdaba',0,-51,.95,.95);
+      ctx.restore();
+    }
+
+    drawLanternWave(ctx,{width:w,unit,shore,lowPower},state,elapsed,energy,reduced){
+      const count=lowPower?11:17;
+      const progress=state.phase==='countdown'?this.clamp((10-(Number.isFinite(state.remaining)?state.remaining:10))/10):state.phase==='build' ? this.clamp(elapsed/12) : 1;
+      const fade=state.phase==='finale'?1-this.clamp((elapsed-1.5)/4.3):1;
+      const y=shore+unit*.023;
+      for(let i=0;i<count;i++){
+        const fraction=(i+.55)/count,x=fraction*w;
+        const distance=Math.abs(fraction-.5)*2;
+        const lit=this.clamp((progress-distance)*6+.43);
+        if(lit<=0)continue;
+        const pulse=reduced?1:.86+.14*Math.sin(elapsed*1.7-distance*7);
+        const size=unit*(.017+distance*.013);
+        const opacity=lit*(.35+.44*energy)*pulse*fade;
+        this.halo(ctx,x,y-size,Math.max(3,unit*.022),[249,177,106],opacity*.48);
+        this.ellipse(ctx,this.color([255,224,175],opacity),x,y-size,size*.13,size*.17);
+        this.halo(ctx,x,y+size*.83,size*1.5,[251,184,121],opacity*.25,1.64);
+      }
+    }
+
+    drawFinale(ctx,layout,elapsed,energy,beat,reduced,overlay=false){
+      const {width:w,height:h,unit}=layout;
+      const quietRamp=this.clamp(elapsed/1.3)*(1-this.clamp(elapsed/11));
+      const band=reduced?quietRamp:Math.sin(Math.PI*this.clamp(elapsed/3.6));
+      const opacity=band*(.13+.20*energy);
+      if(opacity>0){
+        const focus=reduced?.5:.23+.54*this.clamp(elapsed/3.6);
+        this.halo(ctx,w*focus,h*.255,Math.min(w*.62,unit*1.34),[250,187,115],opacity,.30);
+      }
+      if(reduced){
+        const glow=quietRamp;
+        this.halo(ctx,w*.17,h*.21,unit*.18,[244,195,121],glow*.23);
+        this.halo(ctx,w*.82,h*.23,unit*.18,[224,168,206],glow*.20);
+        if(!overlay){
+          this.reflect(ctx,layout,w*.19,unit*.17,[231,178,132],glow*.16,0);
+          this.reflect(ctx,layout,w*.82,unit*.16,[188,166,224],glow*.15,0);
+        }
+        return;
+      }
+      for(const burst of this.bursts){
+        const age=elapsed-burst.at;
+        const life=burst.shape==='willow'?3.15:2.4;
+        if(age<-.64||age>life)continue;
+        const radius=Math.min(unit*burst.size,w*.153,h*.137);
+        const x=burst.x*w,y=Math.max(radius*.84+5,burst.y*h);
+        if(age<0)this.drawLauncher(ctx,layout,x,y,-age,burst.color,energy,overlay);
+        else this.drawBurst(ctx,layout,burst,x,y,radius,age/life,energy,beat,overlay);
+      }
+    }
+
+    drawLauncher(ctx,{width,height,unit,shore},x,y,until,color,energy,overlay){
+      const age=1-until/.64;
+      const progress=1-(1-age)**2.1;
+      const x0=x+(x<width*.5?-1:1)*unit*.047;
+      const originY=overlay?height*.51:shore;
+      const px=x0+(x-x0)*progress,py=originY+(y-originY)*progress;
+      ctx.strokeStyle=this.color(color,Math.sin(age*Math.PI)*(.23+.35*energy));
+      ctx.lineWidth=Math.max(.7,height*.0016);
+      ctx.beginPath();
+      ctx.moveTo(px,py);
+      ctx.quadraticCurveTo(px+(x0-x)*.12,py+unit*.027,px+(x0-x)*.22,py+unit*.058);
+      ctx.stroke();
+      this.ellipse(ctx,this.color(color,age*.83),px,py,Math.max(1,unit*.0025),Math.max(1,unit*.0028));
+    }
+
+    drawBurst(ctx,layout,burst,x,y,radius,phase,energy,beat,overlay){
+      const {unit,lowPower}=layout;
+      const {shape,color,sparks}=burst;
+      const advance=1-Math.exp(-phase*4.5);
+      const release=shape==='willow'?1.14:.81;
+      const brightness=Math.sin(Math.PI*this.clamp(phase*1.03))**.45*(1-phase*.71)*(.57+.43*energy);
+      const softGlow=brightness*(.19+beat*.052);
+      this.halo(ctx,x,y,Math.max(radius*.43,radius*advance*1.65),color,softGlow);
+      if(!overlay)this.reflect(ctx,layout,x,radius*1.04,color,softGlow,phase);
+      ctx.lineWidth=Math.max(.65,unit*.00125)*(.85+energy*.18);
+      ctx.lineCap='round';
+      for(let i=0;i<sparks.length;i+=lowPower?2:1){
+        const spark=sparks[i];
+        const trailPhase=Math.max(0,phase-spark.trail*(shape==='ring'?.50:1));
+        const trailEnd=1-Math.exp(-trailPhase*4.5);
+        const fromX=x+spark.x*radius*trailEnd,fromY=y+spark.y*radius*trailEnd+radius*trailPhase**2*release;
+        const toX=x+spark.x*radius*advance,toY=y+spark.y*radius*advance+radius*phase**2*release;
+        ctx.strokeStyle=this.color(color,brightness*spark.light*(shape==='willow'?.82:.61));
+        ctx.beginPath();
+        ctx.moveTo(fromX,fromY);
+        ctx.quadraticCurveTo((fromX+toX)*.5,(fromY+toY)*.5-unit*.002,toX,toY);
+        ctx.stroke();
+        const r=Math.max(.53,unit*.00165)*(1-phase*.61)*(shape==='ring'?1.11:1);
+        this.ellipse(ctx,this.color(color,brightness*spark.light),toX,toY,r,r*.75);
+      }
+    }
+
+    reflect(ctx,{width,height,shore,iceBottom,lowPower},x,radius,color,opacity,phase){
+      if(opacity<=.003)return;
+      const run=iceBottom-shore;
+      this.halo(ctx,x,shore+run*.51,radius*1.57,color,opacity*.55,Math.min(.83,run/Math.max(radius,1)));
+      for(let i=0;i<(lowPower?5:10);i++){
+        const depth=(i+.5)/(lowPower?5:10),y=shore+run*(.17+.77*depth);
+        const offset=Math.sin(i*2.6+phase*6)*radius*.22;
+        const length=radius*(.21+depth*.59)*(.65+.35*Math.cos(i*1.9));
+        ctx.fillStyle=this.color(color,opacity*(1-depth*.61)*.59);
+        ctx.fillRect(this.clamp(x+offset-length*.5,0,width),y,length,Math.max(.6,height*.0016)*(.65+depth*.77));
+      }
+    }
+
+    drawAfterglow(ctx,layout,elapsed,energy,reduced,fadeIn=1){
+      if(fadeIn<=0)return;
+      const {width:w,height:h,unit,shore}=layout;
+      const glow=fadeIn*(.045+.135*(1-this.clamp(elapsed/36)));
+      this.halo(ctx,w*.82,h*.52,unit*.58,[246,170,114],glow*(.5+.5*energy),.55);
+      this.reflect(ctx,layout,w*.79,unit*.11,[245,193,142],glow*.51,reduced?0:elapsed*.034);
+      this.halo(ctx,w*.14,shore,unit*.24,[134,176,224],glow*.66,.41);
+    }
+
+    drawSnow(ctx,{width:w,height:h,unit,compact,lowPower},seconds,energy){
+      const count=lowPower?18:compact?30:this.snow.length;
+      const alpha=.24+.29*energy;
+      ctx.save();
+      ctx.fillStyle=this.color([220,238,254],alpha);
+      ctx.beginPath();
+      for(let i=0;i<count;i++){
+        const flake=this.snow[i];
+        const p=(flake.y+seconds*flake.speed)%1;
+        const sway=Math.sin(seconds*.58+flake.phase+p*4.1)*unit*.018;
+        const x=((flake.x*w+sway)%w+w)%w,y=p*h;
+        const r=flake.size*this.clamp(unit/740,.63,1.25);
+        ctx.moveTo(x+r,y);
+        ctx.arc(x,y,r,0,Math.PI*2);
+      }
+      ctx.fill();
+      ctx.restore();
+    }
+
+    drawVillagers(ctx,{width,unit,shore},state,time,reduced){
+      const {phase,elapsed}=state,finale=phase==='finale';
+      const gathering=phase==='countdown'?this.clamp(elapsed/6):finale?1:phase==='after'?1-this.clamp(elapsed/12):0;
+      const scale=this.clamp(unit*.0009,.24,.82);
+      const residents=[{x:.148,y:1,s:.93,coat:'#b36671',hat:'#769ca5'},
+        {x:.803,y:1.28,s:1.13,coat:'#766b9f',hat:'#e0a461'},
+        {x:.855,y:1.55,s:.9,coat:'#548d88',hat:'#d38f95'}];
+      for(let index=0;index<residents.length;index++){
+        const kid=residents[index],side=index===0?1:-1;
+        const walk=reduced?0:Math.sin(time*8+index)*gathering*(1-gathering)*13;
+        const shove=index===0&&!gathering&&!reduced?Math.max(0,Math.sin(time*1.25))**4:0;
+        const cheer=finale&&!reduced?Math.sin(elapsed*3.35+index*1.4)*Math.max(0,1-elapsed/13):0;
+        const x=width*(kid.x+side*gathering*.035),y=shore+unit*(.059+kid.y*.022);
+        ctx.save();ctx.translate(x,y);ctx.scale(scale*kid.s*side,scale*kid.s);
+        this.ellipse(ctx,'#27354c54',1,0,13,3.8);
+        ctx.lineCap='round';ctx.strokeStyle='#2e3b51';ctx.lineWidth=4.8;ctx.beginPath();
+        ctx.moveTo(-3,-10);ctx.lineTo(-4+walk,-1);ctx.moveTo(3,-10);ctx.lineTo(5-walk,-1);ctx.stroke();
+        this.polygon(ctx,kid.coat,[[-7,-23],[5,-24],[9,-9],[-8,-9]]);
+        this.ellipse(ctx,'#e1ba9c',.4,-30,5.4,6.8);this.ellipse(ctx,kid.hat,0,-34,6.4,5.6);
+        ctx.strokeStyle='#e7c288';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-6,-24);ctx.lineTo(6,-23);ctx.stroke();
+        ctx.strokeStyle=kid.coat;ctx.lineWidth=3.1;ctx.beginPath();ctx.moveTo(5,-20);ctx.lineTo(9,-15-11*cheer);ctx.stroke();
+        if(index===0){
+          ctx.strokeStyle='#bc9a7a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(9,-17);ctx.lineTo(14+shove*5,-1);ctx.stroke();
+          this.polygon(ctx,'#9cc0cf',[[11+shove*5,-4],[20+shove*5,-2],[18+shove*5,1],[12+shove*5,0]]);
+        }
+        ctx.restore();
+      }
+    }
+
+    drawConfetti(ctx,layout,elapsed,energy,fade=1){
+      const {width:w,height:h,unit,iceBottom,lowPower}=layout;
+      if(elapsed<1.6||fade<=0)return;
+      const colors=['#f0c283','#daa3b5','#a4bedb','#eadbd2'];
+      const count=lowPower?24:layout.compact?36:this.confetti.length;
+      for(let i=0;i<count;i++){
+        const strip=this.confetti[i],t=elapsed-1.6-strip.y*2.8;
+        if(t<0)continue;
+        const length=Math.max(2,unit*.008)*(strip.x*.65+.55);
+        const flight=this.clamp(t*strip.speed);
+        const y=(iceBottom+length)*flight-length;
+        const stopTime=1/strip.speed;
+        const sway=Math.sin(strip.spin+Math.min(t,stopTime)*2.1)*unit*.023*(1-flight*.47);
+        const edge=.036+strip.x*.26;
+        const x=w*(strip.side===-1?edge:1-edge)+sway;
+        ctx.save();
+        ctx.globalAlpha=(.28+.46*energy)*fade;
+        ctx.translate(x,y);
+        ctx.rotate(strip.spin+Math.min(t,stopTime)*2.7);
+        ctx.fillStyle=colors[strip.color];
+        ctx.fillRect(-length*.50,-length*.14,length,Math.max(1,length*.20));
+        ctx.restore();
+      }
+    }
+
+  }
+  // END NEW YEAR SCENE
+  const newYearIntensities={quiet:.38,party:.72,festival:1};
+  class NewYearPresentation{
+    constructor(){
+      this.canvas=$("newYearCanvas");this.scene=new NewYearScene(this.canvas);
+      this.banner=$("newYearBanner");this.label=$("newYearLabel");this.digits=$("newYearDigits");
+      this.clock=new NewYearClock(status=>setText($("newYearTimeStatus"),status));
+      this.previewAt=null;this.lastDraw=-Infinity;this.state=null;this.reservesSky=false;
+      this.celebrated=null;this.nearSyncAnchor=null;
+      this.scene.hide();this.banner.hidden=true;
+    }
+    configure(seasonChanged=false){
+      if(seasonChanged)this.previewAt=null;
+      const {newYearTimeSource:source,newYearEndpoint:endpoint}=facePreferences;
+      this.clock.configure(source,source==="custom"?endpoint:"");
+      if(!this.scheduled())this.clock.cancel();
+      this.lastDraw=-Infinity;
+    }
+    scheduled(){
+      return facePreferences.newYearCelebration!=="off"&&(activeSeason()==="newyear"||facePreferences.newYearAcross);
+    }
+    preview(now=performance.now()){
+      this.previewAt=now;this.lastDraw=-Infinity;
+      this.unlockChime();startProgressAnimation();
+    }
+    suspend(){
+      this.clock.cancel();
+      this.previewAt=null;this.lastDraw=-Infinity;this.state=null;this.reservesSky=false;
+      this.scene.hide();this.banner.hidden=true;vibeFace.dataset.newYearFace="false";
+    }
+    unlockChime(){
+      if(!facePreferences.newYearChime||!this.scheduled()&&this.previewAt===null)return;
+      try{
+        const Audio=window.AudioContext||window.webkitAudioContext;
+        if(!Audio)return;
+        this.chimeContext??=new Audio();
+        if(this.chimeContext.state==="suspended")void this.chimeContext.resume().catch(()=>{});
+      }catch{}
+    }
+    ringChime(){
+      const audio=this.chimeContext;
+      if(!facePreferences.newYearChime||audio?.state!=="running")return;
+      const at=audio.currentTime;
+      for(const [frequency,volume,duration] of [[523.25,.04,1.3],[1047,.015,.76],[1569,.006,.56]]){
+        const tone=audio.createOscillator(),gain=audio.createGain();
+        tone.frequency.value=frequency;tone.connect(gain);gain.connect(audio.destination);
+        gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(volume,at+.018);
+        gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+        tone.onended=()=>{tone.disconnect();gain.disconnect()};tone.start(at);tone.stop(at+duration+.01);
+      }
+    }
+    stableState(state){
+      if(state.preview){
+        if(state.phase==="finale"&&this.state?.preview&&this.state.phase==="countdown"&&state.elapsed<1)this.ringChime();
+        return state;
+      }
+      const previous=this.celebrated;
+      if(state.phase==="finale"&&previous?.anchor!==state.anchor){
+        this.celebrated={anchor:state.anchor,elapsed:state.elapsed,ended:false};
+        if(this.state?.anchor===state.anchor&&!this.state.preview&&this.state.phase==="countdown"&&state.elapsed<1)this.ringChime();
+        return state;
+      }
+      if(previous?.anchor!==state.anchor)return state;
+      if(state.phase==="finale"&&!previous.ended){
+        previous.elapsed=Math.max(previous.elapsed,state.elapsed);
+        return {...state,elapsed:previous.elapsed};
+      }
+      if(state.phase==="after")previous.ended=true;
+      if(["build","countdown","finale"].includes(state.phase))return {...state,phase:"after",elapsed:240};
+      return state;
+    }
+    tick(now){
+      const themed=activeSeason()==="newyear";
+      if(this.previewAt!==null&&now-this.previewAt>=38000)this.previewAt=null;
+      const preview=this.previewAt!==null,scheduled=this.scheduled();
+      if(!themed&&!scheduled&&!preview){if(this.state||!this.canvas.hidden)this.suspend();return}
+      const clockNow=performance.now(),epoch=this.clock.time(clockNow);
+      let state=newYearState(epoch,{celebration:preview?"annual":facePreferences.newYearCelebration,zone:facePreferences.newYearZone,
+        previewElapsed:preview?(now-this.previewAt)/1000:null});
+      if(!preview&&scheduled&&state.remaining>12){
+        const lead=state.remaining<=100&&this.nearSyncAnchor!==state.anchor;
+        if(lead)this.nearSyncAnchor=state.anchor;
+        void this.clock.sync(clockNow,lead&&(!this.clock.sample||clockNow-this.clock.sample.tick>30000));
+      }
+      if(!preview&&!scheduled)state={...state,phase:"evening",elapsed:0};
+      const dialog=[settings,library,lyrics].some(panel=>panel.classList.contains("open"));
+      const visibleStage=!dialog&&state.phase!=="evening";
+      state=visibleStage?this.stableState(state):state;
+      const subsequent=this.state?.phase!==state.phase||this.state?.preview!==state.preview;
+      this.state=state;
+      this.reservesSky=visibleStage&&["countdown","finale"].includes(state.phase);
+      this.paintBanner(state,visibleStage);
+      const reduced=reducedFaceMotion.matches||motionLevel()===0;
+      const hat=!reduced&&visibleStage&&state.phase==="finale"&&state.elapsed<10;
+      const hatValue=String(hat);
+      if(vibeFace.dataset.newYearFace!==hatValue)vibeFace.dataset.newYearFace=hatValue;
+      const backdrop=themed&&(facePreferences.ambient||preview);
+      if(!backdrop&&!visibleStage){if(!this.canvas.hidden)this.scene.hide();return}
+      const width=window.innerWidth,height=window.innerHeight,dpr=window.devicePixelRatio||1;
+      const lowPower=effectivePerformance()==="tv";
+      const overlay=!backdrop;
+      const unchanged=this.width===width&&this.height===height&&this.overlay===overlay&&this.reduced===reduced&&this.lowPower===lowPower&&this.dpr===dpr;
+      const interval=reduced?120:lowPower?48:state.phase==="evening"?42:32;
+      if(unchanged&&!subsequent&&now-this.lastDraw<interval)return;
+      this.lastDraw=now;this.width=width;this.height=height;this.dpr=dpr;this.overlay=overlay;this.reduced=reduced;this.lowPower=lowPower;
+      if(this.canvas.dataset.overlay!==String(overlay))this.canvas.dataset.overlay=String(overlay);
+      const beat=playback?.is_playing&&beatEngine.bpm?Math.exp(-beatEngine.state(now,true).phase*7)*
+        (beatEngine.source==="catalog-grid"?1:.54):0;
+      this.scene.render(now,dialog?{...state,phase:"evening"}:state,
+        {width,height,dpr,lowPower,reduced,intensity:newYearIntensities[facePreferences.newYearIntensity],beat,overlay});
+    }
+    paintBanner(state,visible){
+      const show=visible&&(state.phase!=="after"||state.elapsed<12);
+      if(this.banner.hidden===show)this.banner.hidden=!show;
+      if(!show)return;
+      if(this.banner.dataset.phase!==state.phase)this.banner.dataset.phase=state.phase;
+      const isNewYear=state.preview||Math.abs(state.anchor-Date.UTC(state.year,0,1))<18*3600000;
+      const celebration=isNewYear?"Frohes neues Jahr":"Mitternacht";
+      const seconds=Math.ceil(state.remaining);
+      const count=`${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`;
+      const label=state.preview?(state.phase==="finale"?`${celebration} · Vorschau`:"Silvester-Vorschau"):
+        state.phase==="finale"||state.phase==="after"?celebration:"Countdown bis Mitternacht";
+      setText(this.label,label);
+      setText(this.digits,state.phase==="finale"&&isNewYear?String(state.year):state.phase==="finale"||state.phase==="after"?"00:00":count);
+    }
+    facePose(now){
+      const state=this.state;
+      if(!state||!this.reservesSky||this.reduced||now<vibeTapReactionUntil)return null;
+      const age=state.elapsed;
+      const finale=state.phase==="finale";
+      if(finale&&age>12)return null;
+      const focus=finale?Math.min(1,age*3)*Math.max(0,1-age/12):Math.min(1,age*.6);
+      const gaze=finale?Math.sin(age*1.25)*4.5:-3;
+      setFaceProperty("--gaze-x",`${((vibeExpressionPose.x+gaze*focus)*faceMotionScale).toFixed(2)}px`);
+      setFaceProperty("--gaze-y",`${((vibeExpressionPose.y-4.9*focus)*faceMotionScale).toFixed(2)}px`);
+      const hop=finale&&age<1.6?Math.sin(Math.PI*age/1.6)*6:0;
+      return {y:-hop,tilt:gaze*.35*focus};
+    }
+  }
+  const newYearPresentation=new NewYearPresentation();
+  runtime.newYear=newYearPresentation;
+  const newYearFields={
+    newYearCelebration:["daily","annual","off"],newYearIntensity:["quiet","party","festival"],
+    newYearZone:["Europe/Berlin","local"],newYearTimeSource:["ptb","device","custom"]
+  };
+  function syncNewYearControls(seasonChanged=false){
+    for(const key of Object.keys(newYearFields))$(key).value=facePreferences[key];
+    for(const key of ["newYearAcross","newYearChime"])$(key).checked=facePreferences[key];
+    $("newYearEndpoint").value=facePreferences.newYearEndpoint;
+    $("newYearCustom").hidden=facePreferences.newYearTimeSource!=="custom";
+    $("newYearSync").disabled=facePreferences.newYearTimeSource==="device"||
+      facePreferences.newYearTimeSource==="custom"&&!facePreferences.newYearEndpoint;
+    newYearPresentation.configure(seasonChanged);
+  }
+  for(const [key,choices] of Object.entries(newYearFields))$(key).addEventListener("change",()=>{
+    const value=$(key).value;
+    if(!choices.includes(value))return;
+    facePreferences[key]=value;syncNewYearControls();persistPartyPreferences();
+  });
+  for(const key of ["newYearAcross","newYearChime"])$(key).addEventListener("change",()=>{
+    facePreferences[key]=$(key).checked;
+    if(key==="newYearChime"&&facePreferences[key])newYearPresentation.unlockChime();
+    syncNewYearControls();persistPartyPreferences();
+  });
+  $("newYearEndpoint").addEventListener("change",()=>{
+    const field=$("newYearEndpoint"),url=cleanNewYearEndpoint(field.value);
+    if(!url&&field.value.trim())showToast("Gib eine HTTPS- oder WSS-Adresse ohne Zugangsdaten ein.");
+    facePreferences.newYearEndpoint=url;syncNewYearControls();persistPartyPreferences();
+  });
+  $("newYearSync").addEventListener("click",()=>{void newYearPresentation.clock.sync(performance.now(),true)});
+  $("newYearPreview").addEventListener("click",()=>{closeSettingsPanel();newYearPresentation.preview()});
+  for(const event of ["pointerdown","keydown"])document.addEventListener(event,()=>newYearPresentation.unlockChime(),{passive:true});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible")newYearPresentation.suspend()});
+  window.addEventListener("pagehide",()=>newYearPresentation.suspend());
   const stageLightPalettes={
     off:{primary:"#59d9f4",secondary:"#9177ff",accent:"#86edbf",warm:"#ffd497"},
     winter:{primary:"#45c7ff",secondary:"#a884fd",accent:"#83e9e3",warm:"#ffcc81"},
@@ -8290,6 +9252,7 @@ THE SOFTWARE.
     halloween:{primary:"#e08447",secondary:"#a982f1",accent:"#77d7aa",warm:"#ffbb6d"},
     evening:{primary:"#dfa472",secondary:"#969bd6",accent:"#cba3a5",warm:"#ffd0a3"},
     workshop:{primary:"#6bd7f5",secondary:"#6fa5fa",accent:"#f6b97e",warm:"#ffca8c"},
+    newyear:{primary:"#9dc8f6",secondary:"#c29ce7",accent:"#f3bf83",warm:"#ffdb95"},
     vice:{primary:"#f570b8",secondary:"#52e1de",accent:"#c380f4",warm:"#ffc18c"},
     viceNight:{primary:"#e966e4",secondary:"#65d8fd",accent:"#8f86f9",warm:"#f6afbc"},
     viceDawn:{primary:"#fda583",secondary:"#86e6cf",accent:"#f6a8ca",warm:"#ffd0a1"}
@@ -8728,7 +9691,7 @@ THE SOFTWARE.
         if(this.status.textContent!==label)this.status.textContent=label;
       }
       if(!visible)this.director.reset();
-      const strobing=regular&&this.strobeEnabled&&!preview&&playing&&!reduced&&!reducedFaceMotion.matches&&
+      const strobing=regular&&this.strobeEnabled&&!preview&&playing&&!reduced&&!reducedFaceMotion.matches&&!runtime.newYear?.reservesSky&&
         (cue.source==="audio"||cue.source==="grid"||cue.source==="tempo"&&beatEngine.source==="catalog-tempo")&&
         beatEngine.bpm&&beatEngine.source!=="none"&&typeof this.strobe.animate==="function";
       if(strobing)this.tickStrobe(now,clock,track,cue);
@@ -8771,7 +9734,7 @@ THE SOFTWARE.
       const nextLevel=targetLevel+(this.level-targetLevel)*Math.exp(-elapsed/240);
       this.level=reduced||Math.abs(nextLevel-targetLevel)<.001?targetLevel:nextLevel;
       this.accentLevel=reduced ? 0 : this.accentLevel+(Number(playing)-this.accentLevel)*(1-Math.exp(-elapsed/320));
-      const sceneTarget=effects.active||now<vibeEggUntil ? .74 : 1;
+      const sceneTarget=runtime.newYear?.reservesSky ? .48 : effects.active||now<vibeEggUntil ? .74 : 1;
       this.sceneLevel=reduced?1:this.sceneLevel+(sceneTarget-this.sceneLevel)*(1-Math.exp(-elapsed/680));
       this.lastFrame=now;
       const intensity=stageLightLevels[facePreferences.stageLightingIntensity];
@@ -10101,6 +11064,7 @@ THE SOFTWARE.
     app.dataset.season=activeSeason();$("seasonSetting").value=activeSeason();
     configureEvening();
     configureWorkshop();
+    syncNewYearControls(seasonChanged);
     if(seasonChanged&&activeSeason()==="evening"){
       resetVibeLyrics();
       if(vibeSingleTapTimer)clearTimeout(vibeSingleTapTimer);
