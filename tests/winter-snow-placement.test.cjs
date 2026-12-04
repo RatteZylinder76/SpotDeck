@@ -2,6 +2,8 @@ const assert = require('node:assert/strict');
 const {harness, html} = require('./spotdeck.test.cjs');
 
 const winter = {season: 'winter', ambient: true, surprises: false, tempoLookup: false};
+const villageSnowCapacity = 36;
+const calmVillageLandingMass = 4 * 4.2;
 
 function rect(left, top, width, height) {
   return {left, top, width, height, right: left + width, bottom: top + height};
@@ -332,7 +334,7 @@ function villageSnowAtMultipleDepths() {
   const streetY = field.groundAt(road.lane.x, road.depth);
   land(flake(road.lane.x, streetY - .15, 1, road.depth, 2));
   const afterRoad = h.run('winterSnow.villageDepositMass()');
-  assert(afterRoad > 0, 'A flake crossing the perspective road leaves snow on it');
+  close(afterRoad, calmVillageLandingMass, 'A flake crossing the perspective road leaves a full new deposit');
   close(h.run('winterSnow.villageRoad.reduce((a,b)=>a+b,0)'), afterRoad, 'The same contact deposits directly in the road grid');
   assert.equal(h.run('winterSnow.floor.reduce((a,b)=>a+b,0)'), 0, 'A road landing does not teleport snow to the front ledge');
   const streetPaint = groundPaint(h, 'winterSnow.drawSnowOnTerrain(winterSnow.ctx,winterSnow.sceneSnowfield(),true)');
@@ -363,7 +365,8 @@ function villageSnowAtMultipleDepths() {
   assert.equal(h.run('winterSnow.villageGround'), buffers[0], 'The ground buffer is reused across repeated landings');
   assert.equal(h.run('winterSnow.villageRoad'), buffers[1], 'The road buffer is reused across repeated landings');
   assert.equal(h.run('winterSnow.villageRoof'), buffers[2], 'The roof buffer is reused across repeated landings');
-  close(h.run('winterSnow.totalMass()') - before, 80 * 12, 'A saturated patch still accounts for every flake');
+  close(h.run('winterSnow.totalMass()') - before, 80 * calmVillageLandingMass, 'A saturated patch still accounts for every flake');
+  close(h.run('Math.max(...winterSnow.villageRoad)'), villageSnowCapacity, 'The road holds a deeper but bounded snow layer');
   assert(h.run('winterSnow.meltedMass') > 0, 'Street patches cap buildup during sustained snowfall');
   const paintedDeposits = h.run('winterSnow.villageDepositMass()');
   h.run('winterSnow.draw(false);winterSnow.draw(false)');
@@ -388,7 +391,7 @@ function neighbouringDepositsJoinAcrossTheSlope() {
   })()`);
   h.context.snowSampleSlope = field;
   const row = 3, first = 10, columns = h.run('villageSnowColumns'), rows = h.run('villageSnowRows');
-  h.run(`winterSnow.clear();winterSnow.villageGround.fill(28,${row*columns+first},${row*columns+first+3});`);
+  h.run(`winterSnow.clear();winterSnow.villageGround.fill(${villageSnowCapacity},${row*columns+first},${row*columns+first+3});`);
   const mass = h.run('winterSnow.totalMass()');
   const terrainPaint = groundPaint(h, 'winterSnow.drawSnowOnTerrain(winterSnow.ctx,snowSampleSlope,false)');
   const worldX = column=>field.left + column/columns*(field.right-field.left);
@@ -404,7 +407,7 @@ function neighbouringDepositsJoinAcrossTheSlope() {
   const core = edgeProfile.filter(alpha=>alpha>.24).length;
   assert(core>8 && Math.max(...edgeProfile)<.35 && edgeProfile[0]===0 && edgeProfile.at(-1)===0,
     'The coat stays attached to the terrain and retains surface shadows and texture');
-  h.run(`winterSnow.villageGround.fill(28,${(row+1)*columns+first},${(row+1)*columns+first+3});`);
+  h.run(`winterSnow.villageGround.fill(${villageSnowCapacity},${(row+1)*columns+first},${(row+1)*columns+first+3});`);
   const joined = groundPaint(h,'winterSnow.drawSnowOnTerrain(winterSnow.ctx,snowSampleSlope,false)');
   for(let i=0;i<31;i++){
     const depth=(row+.52+i/30*.95)/rows;
@@ -414,13 +417,13 @@ function neighbouringDepositsJoinAcrossTheSlope() {
   close(h.run('winterSnow.totalMass()'), mass, 'Smoothing the drawn snow does not create physical snow');
 
   const roadColumns = h.run('villageRoadColumns');
-  h.run(`winterSnow.villageRoad.fill(28,${row*roadColumns},${(row+1)*roadColumns});`);
+  h.run(`winterSnow.villageRoad.fill(${villageSnowCapacity},${row*roadColumns},${(row+1)*roadColumns});`);
   const roadPaint = groundPaint(h, 'winterSnow.drawSnowOnTerrain(winterSnow.ctx,snowSampleSlope,true)');
   const roadOpacity = inRow.map(depth=>{
     const lane=field.roadAt(depth);
     return roadPaint(lane.x,field.groundAt(lane.x,depth));
   });
-  assert(Math.max(...roadOpacity)>.16 && Math.max(...roadOpacity)<.25,
+  assert(Math.max(...roadOpacity)>.38 && Math.max(...roadOpacity)<.60,
     'Snow settles continuously on the road while its underlying track remains visible');
   assert(inRow.every(depth=>{
     const lane=field.roadAt(depth),left=lane.left-10,right=lane.right+10;
@@ -456,7 +459,7 @@ function terrainSnowEasesBetweenCacheUpdates() {
   const canvas = h.run('winterSnow.terrainSnowLayer.canvas');
   h.run(`(() => {
     const depth=.56,field=winterSnow.sceneSnowfield();
-    winterSnow.depositVillageSnow(field.roadAt(depth).x,depth,28,field);
+    winterSnow.depositVillageSnow(field.roadAt(depth).x,depth,${villageSnowCapacity},field);
   })()`);
   const physical = h.run('winterSnow.villageDepositMass()');
   assert(physical > 0);
@@ -494,7 +497,7 @@ function childClearsTheVillageRoad() {
     const preview = winterSnow.seedShovelPreview();
     const total = winterSnow.totalMass(), deposited = winterSnow.villageDepositMass();
     const scales = [], walked = [];
-    let pickup = null, exit = null;
+    let pickup = null, exit = null, loadAtExit = 0;
     for(let i=0;i<1300;i++){
       const before = winterSnow.shoveler;
       winterSnow.stepShoveler(.05,10000+i*50);
@@ -504,8 +507,9 @@ function childClearsTheVillageRoad() {
       scales.push(child.scale);
       walked.push(child.depth);
       if(child.load&&!pickup)pickup={depth:child.depth,amount:child.load,spent:deposited-winterSnow.villageDepositMass()};
+      loadAtExit=child.load;
     }
-    return {preview,total,deposited,pickup,exit,scales,walked,cleared:winterSnow.clearedMass,
+    return {preview,total,deposited,pickup,loadAtExit,exit,scales,walked,cleared:winterSnow.clearedMass,
       floor:winterSnow.floor.reduce((a,b)=>a+b,0),now:winterSnow.totalMass(),child:winterSnow.shoveler};
   })()`);
   assert(result.preview && result.deposited > 0);
@@ -514,10 +518,114 @@ function childClearsTheVillageRoad() {
   assert(result.pickup?.depth < .8 && result.pickup?.amount > 0, 'The shovel fills from a distant bank');
   close(result.pickup.spent, result.pickup.amount, 'Collecting uses the actual snow at the location');
   assert(result.exit < 0 || result.exit > 844, 'The load clears the physical edge before disappearing');
-  close(result.cleared, result.pickup.amount, 'The trip clears the full load');
+  close(result.cleared, result.loadAtExit, 'The trip clears the full load');
   close(result.total, result.now, 'The load is accounted for once');
   assert.equal(result.floor, 0, 'The village trip never clears the front bank');
   assert.equal(result.child, null);
+}
+
+function villageRoadClearingExpandsAndSnowsOver() {
+  const h = harness({width: 844, height: 390, preferences: {...winter, surprises: true}});
+  let time = 0;
+  h.context.performance.now = () => time;
+  h.run(`(() => {
+    festiveWorld.drawVillage(performance.now(),false);
+    winterSnow.clear();winterSnow.flakes=[];
+    const field=winterSnow.sceneSnowfield();
+    for(let row=1;row<villageSnowRows;row++){
+      const depth=(row+.5)/villageSnowRows,road=field.roadAt(depth);
+      for(let column=0;column<villageRoadColumns;column++){
+        const x=road.left+(road.right-road.left)*(column+.5)/villageRoadColumns;
+        winterSnow.depositVillageSnow(x,depth,${villageSnowCapacity},field);
+      }
+    }
+    winterSnow.villageGround[4]=14;
+    winterSnow.villageRoof[0]=11;
+  })()`);
+  const advancePaint = (frames=1) => {
+    for(let i=0;i<frames;i++){
+      time += 100;
+      h.run('winterSnow.drawSnowCover(winterSnow.ctx,winterSnow.sceneSnowfield())');
+    }
+  };
+  advancePaint(25);
+  const paintRoad = () => groundPaint(h,'winterSnow.drawSnowOnTerrain(winterSnow.ctx,winterSnow.sceneSnowfield(),true,winterSnow.terrainRoadVisual)');
+  const filled = paintRoad();
+  const trip = h.run(`(() => {
+    const initial=Array.from(winterSnow.villageRoad),total=winterSnow.totalMass(),cuts=[];
+    const covered=winterSnow.villageDepositMass();
+    let remaining=covered,massError=0,exit=null;
+    for(let i=0;i<1600;i++){
+      const previous=winterSnow.shoveler;
+      winterSnow.stepShoveler(.05,10000+i*50);
+      const child=winterSnow.shoveler;
+      massError=Math.max(massError,Math.abs(winterSnow.totalMass()-total));
+      if(!child){exit=previous?.x;break}
+      const after=winterSnow.villageDepositMass();
+      if(remaining-after>.001){
+        const cells=initial.flatMap((mass,index)=>mass-winterSnow.villageRoad[index]>1?[index]:[]);
+        cuts.push({tick:i,cells,load:child.load});
+        remaining=after;
+      }
+    }
+    const shoulders=initial.filter((mass,index)=>index%villageRoadColumns===0||index%villageRoadColumns===villageRoadColumns-1);
+    const outside=Array.from(winterSnow.villageRoad).filter((mass,index)=>index%villageRoadColumns===0||index%villageRoadColumns===villageRoadColumns-1);
+    return {cuts,exit,massError,cleared:winterSnow.clearedMass,loss:covered-winterSnow.villageDepositMass(),
+      edgesHeld:shoulders.every((mass,index)=>mass===outside[index]),otherSnow:[winterSnow.villageGround[4],winterSnow.villageRoof[0]]};
+  })()`);
+  assert(trip.cuts.length>=2, 'The path is shoveled in separate passes as the child moves');
+  const first = trip.cuts[0], last = trip.cuts.at(-1);
+  assert(last.tick>first.tick && last.cells.length>first.cells.length, 'Later scoops extend the clear area along the road');
+  assert(last.load>first.load, 'The same child carries the snow collected in several scoops');
+  const columns = h.run('villageRoadColumns'), rows = h.run('villageSnowRows');
+  const clearedRows = new Set(last.cells.map(index=>Math.floor(index/columns)));
+  assert(clearedRows.size>=2 && [...clearedRows].some(row=>clearedRows.has(row+1)), 'Clearing reaches adjoining stretches of the road');
+  assert(trip.edgesHeld && trip.otherSnow[0]===14 && trip.otherSnow[1]===11, 'The road shoulders and unrelated snow stay in place');
+  assert(trip.exit<0 || trip.exit>844, 'The combined load is carried out of the picture');
+  close(trip.massError,0,'Each pickup and the exit conserve the existing snow ledger');
+  close(trip.loss,trip.cleared,'The snow removed across the whole path equals the combined load at exit');
+
+  time += 10000;
+  advancePaint(25);
+  const swept = paintRoad(), field = h.run('winterSnow.sceneSnowfield()');
+  const sample = last.cells.map(index=>{
+    const depth=(Math.floor(index/columns)+.5)/rows,lane=field.roadAt(depth);
+    const x=lane.left+(lane.right-lane.left)*(index%columns+.5)/columns;
+    return {index,depth,x,y:field.groundAt(x,depth)};
+  }).find(point=>filled(point.x,point.y)-swept(point.x,point.y)>.07 && !field.occluded(point.x,point.y,point.depth));
+  assert(sample, 'The wider cleared path is visible on the projected snow cover');
+  const depositAt = () => h.run(`winterSnow.villageRoad[${sample.index}]`);
+  const visibleAt = () => h.run(`winterSnow.terrainRoadVisual[${sample.index}]`);
+  const before = depositAt(), beforePaint = visibleAt();
+  h.context.refillFlake = {x:sample.x,y:sample.y-.15,depth:1,perspective:sample.depth,r:2,v:50,vx:0,phase:0};
+  h.run('facePreferences.surprises=false;winterSnow.flakes=[refillFlake];winterSnow.step(.05,performance.now());winterSnow.flakes=[]');
+  assert(h.context.refillFlake.y<0 && depositAt()>before, 'An actual flake deposits snow back onto a cleared part of the path');
+  advancePaint();
+  assert(visibleAt()>beforePaint && visibleAt()<depositAt(), 'The renewed cover blends in over successive rendered frames');
+  advancePaint(24);
+  close(visibleAt(),depositAt(),'The renewed cover settles onto the physical deposit');
+}
+
+function stormBlowsSnowBackAcrossTheRoad() {
+  const h = harness({width: 844, height: 390, preferences: winter});
+  const result = h.run(`(() => {
+    festiveWorld.drawVillage(performance.now(),false);
+    winterSnow.clear();winterSnow.flakes=[];
+    const road=winterSnow.villageRoad,center=2*villageRoadColumns+3;
+    road[center-1]=${villageSnowCapacity};road[center]=2;
+    const before=winterSnow.totalMass();
+    for(let i=0;i<30;i++)winterSnow.step(.05,1000+i*50);
+    const calm=road[center];
+    facePreferences.winterStorm=true;winterSnow.configure();winterSnow.flakes=[];
+    winterSnow.stormAge=11;
+    for(let i=0;i<30;i++)winterSnow.step(.05,3000+i*50);
+    return {before,after:winterSnow.totalMass(),calm,gust:road[center],upwind:road[center-1],
+      valid:[...road].every(mass=>mass>=0&&mass<=${villageSnowCapacity}),particles:winterSnow.chunks.length};
+  })()`);
+  assert.equal(result.calm,2,'Without snowfall or gusts, the road stays clear');
+  assert(result.gust>result.calm && result.upwind<villageSnowCapacity,'A gust transfers settled snow from a bank into the cleared road');
+  close(result.after,result.before,'Wind redistribution adds no new mass');
+  assert(result.valid&&result.particles===0,'Road snow shifts within the capped grid without spawning chunks');
 }
 
 function childFinishesAndAdapts() {
@@ -584,4 +692,6 @@ neighbouringDepositsJoinAcrossTheSlope();
 terrainSnowEasesBetweenCacheUpdates();
 childFinishesAndAdapts();
 childClearsTheVillageRoad();
-console.log('PASS storm and responsive snow budgets, continuous ground cover, village surface landings, rotation, and complete adaptive shoveling.');
+villageRoadClearingExpandsAndSnowsOver();
+stormBlowsSnowBackAcrossTheRoad();
+console.log('PASS storm and responsive snow budgets, continuous ground cover, village surface landings, expanding shovel routes, and path refill.');
