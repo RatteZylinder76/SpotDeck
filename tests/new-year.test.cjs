@@ -31,9 +31,18 @@ function stateAt(h, epoch, options) {
 }
 
 function newYearCanvas(h) {
+  const paintLayer = node => {
+    const paint = node.getContext();
+    paint.createRadialGradient = paint.createLinearGradient;
+    return node;
+  };
+  const createElement = h.document.createElement;
+  h.document.createElement = tag => {
+    const node = createElement(tag);
+    return tag === 'canvas' ? paintLayer(node) : node;
+  };
   const canvas = h.nodes.get('newYearCanvas');
-  canvas.getContext().createRadialGradient = canvas.getContext().createLinearGradient;
-  return canvas;
+  return paintLayer(canvas);
 }
 
 test('Berlin annual schedule is precise and derives the current phase after any jump', () => {
@@ -88,8 +97,52 @@ test('Daily celebrations use calendar days through DST and the device zone', () 
   }
 });
 
+test('Hourly celebrations use actual clock hours including the repeated Berlin hour', () => {
+  const h = harness();
+  const hourly = {zone:'Europe/Berlin',celebration:'hourly'};
+  const spring = Date.UTC(2027, 2, 28, 1);
+  const firstBerlinTwo = Date.UTC(2027, 9, 31, 0);
+  const secondBerlinTwo = Date.UTC(2027, 9, 31, 1);
+  for (const boundary of [spring,firstBerlinTwo,secondBerlinTwo]) {
+    const countdown = stateAt(h,boundary-10000,hourly);
+    assert.equal(countdown.phase,'countdown');
+    assert.equal(countdown.remaining,10);
+    assert.equal(countdown.anchor,boundary);
+    const finale = stateAt(h,boundary,hourly);
+    assert.equal(finale.phase,'finale');
+    assert.equal(finale.elapsed,0);
+    assert.equal(finale.anchor,boundary);
+    assert.equal(stateAt(h,boundary+290000,hourly).anchor,boundary+3600000);
+  }
+  const localBoundary = new Date(2027,3,15,14).getTime();
+  const local = {zone:'local',celebration:'hourly'};
+  assert.equal(stateAt(h,localBoundary-10000,local).anchor,localBoundary);
+  assert.equal(stateAt(h,localBoundary,local).phase,'finale');
+});
+
+test('Device-time hourly schedule distinguishes the local repeated hour on rollback', () => {
+  const savedZone = process.env.TZ;
+  process.env.TZ = 'America/Los_Angeles';
+  try {
+    const h = harness();
+    const options = {zone:'local',celebration:'hourly'};
+    const firstOne = Date.UTC(2027,10,7,8);
+    const secondOne = Date.UTC(2027,10,7,9);
+    for (const boundary of [firstOne,secondOne]) {
+      assert.equal(new Date(boundary).getHours(),1);
+      assert.equal(stateAt(h,boundary-10000,options).anchor,boundary);
+      assert.equal(stateAt(h,boundary,options).anchor,boundary);
+    }
+  } finally {
+    if (savedZone === undefined) delete process.env.TZ;
+    else process.env.TZ = savedZone;
+  }
+});
+
 test('Settings migrate safely and persist independent New Year preferences', () => {
   assert.match(html, /id="seasonSetting"[^>]*>[^\n]*<option value="newyear">/);
+  const choices = html.match(/<select\b[^>]*id="newYearCelebration"[^>]*>([\s\S]*?)<\/select>/)?.[1];
+  assert.match(choices ?? '', /<option value="hourly">/);
   const h=harness({preferences:{season:'winter',newYearCelebration:'weekly',newYearZone:'UTC+20',newYearIntensity:'bright',newYearTimeSource:'ntp',newYearEndpoint:'https://user:pw@example.org/time#sensitive',newYearAcross:'true'}});
   assert.equal(h.nodes.get('newYearCelebration').value,'daily');
   assert.equal(h.nodes.get('newYearZone').value,'Europe/Berlin');
@@ -99,20 +152,20 @@ test('Settings migrate safely and persist independent New Year preferences', () 
   assert.equal(h.nodes.get('newYearAcross').checked,false);
   change(h,'newYearTimeSource','device');
   change(h,'seasonSetting','newyear');
-  change(h,'newYearCelebration','annual');
+  change(h,'newYearCelebration','hourly');
   change(h,'newYearIntensity','quiet');
   change(h,'newYearZone','local');
   change(h,'newYearAcross',true);
   const saved=JSON.parse(h.store.get(preferenceKey));
   assert.equal(saved.season,'newyear');
-  assert.equal(saved.newYearCelebration,'annual');
+  assert.equal(saved.newYearCelebration,'hourly');
   assert.equal(saved.newYearIntensity,'quiet');
   assert.equal(saved.newYearZone,'local');
   assert.equal(saved.newYearTimeSource,'device');
   assert.equal(saved.newYearAcross,true);
   const restored=harness({storage:{[preferenceKey]:JSON.stringify(saved)}});
   assert.equal(restored.nodes.get('seasonSetting').value,'newyear');
-  assert.equal(restored.nodes.get('newYearCelebration').value,'annual');
+  assert.equal(restored.nodes.get('newYearCelebration').value,'hourly');
   assert.equal(restored.nodes.get('newYearAcross').checked,true);
 });
 
@@ -191,6 +244,7 @@ test('Preview shares the animation loop and never changes the active Spotify tra
   const canvas=newYearCanvas(h);
   setWallClock(h,annualMidnight-3600000);
   h.run('renderPlayback({item:{type:"track",id:"newyear-fixture",duration_ms:180000},progress_ms:30000,is_playing:true,device:{id:"speaker"}})');
+  const settingsBefore = h.store.get(preferenceKey);
   const preview=h.nodes.get('newYearPreview');
   h.event(preview,'click');
   h.step(200);
@@ -201,12 +255,19 @@ test('Preview shares the animation loop and never changes the active Spotify tra
   assert.equal(h.frames.size,1);
   h.step(10000);
   assert.equal(h.run('runtime.newYear.state.phase'),'finale');
+  assert.equal(h.nodes.get('newYearDigits').textContent,'00:00');
   assert.equal(h.run('playback.item.id'), 'newyear-fixture');
   assert.equal(h.run('playback.device.id'), 'speaker');
   assert.equal(h.run('playback.is_playing'), true);
   assert.equal(h.run('activeSeason()'), 'winter');
   assert.equal(h.requests.filter(({options})=>['PUT','POST','DELETE'].includes(options.method)).length,0);
   assert.equal(h.frames.size,1);
+  h.step(10000,500);
+  assert.equal(h.nodes.get('newYearBanner').dataset.display,'welcome');
+  assert.equal(h.nodes.get('newYearLabel').textContent,'Welcome to 2027');
+  assert.match(h.nodes.get('newYearDigits').textContent,/^\d{2}:\d{2}:\d{2}$/);
+  assert.equal(h.store.get(preferenceKey),settingsBefore);
+  assert(h.run('runtime.newYear.confetti.length>0&&runtime.newYear.confetti.every(round=>round.preview)'));
   h.document.visibilityState='hidden';
   h.event(h.document,'visibilitychange');
   assert.equal(h.frames.size,0);
@@ -217,6 +278,92 @@ test('Preview shares the animation loop and never changes the active Spotify tra
   h.step(100);
   assert.equal(h.nodes.get('newYearBanner').hidden,true);
   assert.equal(h.frames.size,1);
+});
+
+test('Hourly show counts up before returning to the persistent clock and bounds old paper rounds', () => {
+  const h = harness({width:844,height:390,preferences:{
+    season:'newyear',newYearCelebration:'hourly',newYearTimeSource:'device',tempoLookup:false
+  }});
+  const canvas = newYearCanvas(h);
+  const hour = 3600000;
+  const anchor = Date.UTC(2026, 11, 4, 17);
+  const jump = setWallClock(h,anchor-14000);
+  const banner = h.nodes.get('newYearBanner');
+  const digits = h.nodes.get('newYearDigits');
+  const label = h.nodes.get('newYearLabel');
+  const rounds = () => JSON.parse(h.run(`
+    JSON.stringify(runtime.newYear.confetti.map(({anchor,seed,preview})=>({anchor,seed,preview})))
+  `));
+  h.run(`{
+    const scene=runtime.newYear.scene;
+    const render=scene.render.bind(scene);
+    scene.render=(now,state,options)=>{
+      globalThis.newYearPaintedPapers=options.confetti;
+      render(now,state,options);
+    };
+  }`);
+
+  h.step(1000,1000);
+  assert.equal(banner.hidden,false);
+  assert.equal(banner.dataset.display,'clock');
+  assert.equal(digits.textContent,'17:59:47');
+  h.step(3000,1000);
+  assert.equal(banner.dataset.display,'countdown');
+  assert.equal(label.textContent,'Wir zählen runter');
+  assert.equal(digits.textContent,'00:10');
+  h.step(9000,1000);
+  assert.equal(digits.textContent,'00:01');
+  h.step(1000,1000);
+  assert.equal(banner.dataset.display,'countup');
+  assert.equal(digits.textContent,'00:00');
+  h.step(9000,1000);
+  assert.equal(digits.textContent,'00:09');
+  assert.deepEqual(rounds().map(({anchor,preview})=>({anchor,preview})),[{anchor,preview:false}]);
+  assert(Number.isFinite(rounds()[0].seed));
+  assert.equal(h.run('newYearPaintedPapers[0].seed'),rounds()[0].seed);
+  assert.equal(h.run('newYearPaintedPapers[0].age'),9);
+  h.step(1000,1000);
+  assert.equal(banner.dataset.display,'welcome');
+  assert.equal(label.textContent,'Welcome to 2027');
+  assert.equal(digits.textContent,'18:00:10');
+
+  const firstRound = rounds()[0];
+  jump(-12300);
+  h.step(100,100);
+  jump(2100);
+  h.step(150,150);
+  assert.deepEqual(rounds(),[firstRound],'Correcting the clock through the same hour does not launch a new round');
+
+  for (const boundary of [anchor+hour,anchor+2*hour]) {
+    jump(boundary-h.context.Date.now()-10000);
+    h.step(10000,1000);
+    const active = rounds();
+    assert(active.length<=2);
+    assert(active.some(round=>round.anchor===boundary&&!round.preview));
+  }
+  assert.equal(rounds().some(round=>round.anchor===anchor),false);
+  h.step(300000,300000);
+  assert.equal(banner.hidden,false);
+  assert.equal(banner.dataset.display,'welcome');
+  assert.equal(digits.textContent,'20:05:00');
+  assert(h.run('newYearPaintedPapers.length')<=2);
+  assert(h.run('newYearPaintedPapers.some(({age})=>age>10)'),'Settled paper stays in the scene after the count-up');
+  const ground = h.run('runtime.newYear.scene.confettiLayer');
+  assert.equal(ground.width,canvas.width);
+  assert(ground.height>1&&ground.height<canvas.height/2,'Only the ground is painted into the settled layer');
+  const groundPaints = ground.getContext().calls;
+  assert(groundPaints>0);
+  h.step(1000,1000);
+  assert.equal(ground.getContext().calls,groundPaints,'Settled paper is composited without fresh particle painting');
+  assert.equal(digits.textContent,'20:05:01');
+
+  const reloaded = harness({storage:Object.fromEntries(h.store)});
+  newYearCanvas(reloaded);
+  setWallClock(reloaded,h.context.Date.now());
+  reloaded.step(100,100);
+  assert.equal(reloaded.nodes.get('newYearLabel').textContent,'Welcome to 2027');
+  assert.equal(reloaded.nodes.get('newYearDigits').textContent,'20:05:01');
+  assert.equal(reloaded.run('runtime.newYear.confetti.length'),0,'Paper does not accumulate in browser storage');
 });
 
 test('Daily countdown over the Winter theme respects Show mode, reduced motion and opt-out', () => {
@@ -246,6 +393,9 @@ test('Daily countdown over the Winter theme respects Show mode, reduced motion a
   assert.equal(h.nodes.get('app').dataset.controlsHidden, 'true');
   assert.equal(h.run('activeSeason()'), 'winter');
   assert.equal(h.nodes.get('showExit').hidden, false);
+
+  h.step(300000,300000);
+  assert.equal(banner.hidden,true,'Clock remains exclusive to the New Year theme');
 
   change(h, 'newYearCelebration', 'off');
   h.step(100);
