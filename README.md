@@ -107,7 +107,7 @@ Choose **Abendlicht** under **Einstellungen → Party & Jahreszeiten → Theme**
 
 **Mitternachtswerkstatt** uses a dark workbench with blue instruments and warm task lighting. Four scenes follow a prototype from holographic design and robotic assembly through core power-up and a drone test flight. The smiley looks toward the workbench and wears a translucent visor during assembly. With **Automatische Überraschungen** enabled, the first scene starts after about 14 visible seconds and the sequence continues according to the selected frequency. **Werkstattszene zeigen** previews a scene directly. **Ambient-Hintergrund** controls the room. Reduced motion uses a still from each scene.
 
-**Silvester · Mitternacht am Winterhafen** brings a winter village, a ten-second countdown and a firework finale. The default schedule celebrates every midnight in Berlin time. The immediate preview runs without Spotify playback. German PTB time is available directly in the browser, and a separately hosted time bridge can use a custom NTP server. [Silvester setup and time sources](docs/silvester.md)
+**Silvester · Mitternacht am Winterhafen** brings a winter village with a live clock, fireworks and confetti cannons. Use the show every hour, every midnight (the default) or at New Year. The clock counts down for ten seconds and then counts up for ten seconds before moving beneath the welcome message. The immediate preview runs without Spotify playback. German PTB time is available directly in the browser, and a separately hosted time bridge can use a custom NTP server. [Silvester setup and time sources](docs/silvester.md)
 
 ### Jarvis voice controls
 
