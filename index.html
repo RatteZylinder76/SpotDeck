@@ -1372,7 +1372,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.04.2" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.04.3" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1528,7 +1528,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.04.2</strong>
+        <strong id="appVersion">Version 2026.12.04.3</strong>
         <span id="appReleaseDate">Stand: 04.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2212,7 +2212,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.04.2","releasedAt":"2026-12-04","sourceId":"11443def8ea6845980f03f66d3a0ec467b90e1157b3f7c2196f9f22f2be7863d"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.04.3","releasedAt":"2026-12-04","sourceId":"fb16fe284d0145a3478d797307024e0adbcb0b10009aed521ba2fe4b24ff95bc"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -8358,7 +8358,7 @@ THE SOFTWARE.
   function readWebTime(endpoint,signal){
     return new Promise((resolve,reject)=>{
       const socket=new window.WebSocket(endpoint,"time");
-      let candidate=null,nonce="",started=0,count=0,finished=false;
+      let candidate=null,nonce=0,started=0,count=0,finished=false;
       const done=()=>{
         if(finished)return;
         finished=true;signal.removeEventListener("abort",done);
@@ -8368,8 +8368,9 @@ THE SOFTWARE.
       };
       const query=()=>{
         count++;
-        nonce=`${count}-${Math.random().toString(36).slice(2,12)}`;
         started=performance.now();
+        // The PTB web client uses a numeric echo. Keep it exact in both JSON forms.
+        nonce=Math.floor(started*1000)*4+count;
         try{socket.send(JSON.stringify({c:nonce}))}catch{done()}
       };
       socket.onopen=query;socket.onerror=done;socket.onclose=done;
@@ -8377,8 +8378,9 @@ THE SOFTWARE.
         if(typeof event.data!=="string"||event.data.length>1024){done();return}
         let value;
         try{value=JSON.parse(event.data)}catch{done();return}
-        if(!value||value.c!==nonce||typeof value.s!=="string"||!/^\d{13}(?:\.\d{1,6})?$/.test(value.s)){done();return}
-        const sample=makeNewYearTimeSample(Number(value.s),started,performance.now(),value.e===undefined?0:Number(value.e));
+        if(!value||value.c!==nonce&&value.c!==String(nonce)){done();return}
+        const stamp=typeof value.s==="number"||typeof value.s==="string"&&/^\d{13}(?:\.\d{1,6})?$/.test(value.s)?Number(value.s):NaN;
+        const sample=Number(value.l)===3?null:makeNewYearTimeSample(stamp,started,performance.now(),value.e===undefined?0:Number(value.e));
         if(sample&&(!candidate||sample.uncertainty<candidate.uncertainty))candidate=sample;
         if(count<3)query();else done();
       };

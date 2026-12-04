@@ -137,8 +137,10 @@ test('PTB sync validates its echoes and chooses the least uncertain sample', asy
   for(const [i,rtt] of [85,15,32].entries()){
     assert.equal(socket.sent.length,i+1);
     assert.deepEqual(Object.keys(socket.sent[i]),['c']);
+    assert(Number.isSafeInteger(socket.sent[i].c));
     h.step(rtt);
-    socket.onmessage({data:JSON.stringify({c:socket.sent[i].c,s:String(epochs[i]),e:2})});
+    const c=i===0?String(socket.sent[i].c):socket.sent[i].c;
+    socket.onmessage({data:JSON.stringify({c,s:i===0?String(epochs[i]):epochs[i],e:2,l:0})});
   }
   assert.equal(await synced,true);
   assert(socket.closed);
