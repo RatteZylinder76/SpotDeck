@@ -389,6 +389,66 @@ test('Mainstage has a phased trajectory, Club has its own look, and unmeasured s
   assert.equal(estimated.h.run('stageLighting.cue.source'), 'tempo');
 });
 
+test('Techno Bunker carries lasers through the build and raises the white fan on the drop', () => {
+  const rig = createStage({ width: 844, height: 390, preferences: { stageLighting: true, stageShowStyle: 'club' } });
+  const { h, enabledUnit, emit, showStyle } = rig;
+  h.run(`{
+    const lighting = stageLighting;
+    globalThis.ravePaint = {};
+    const tick = lighting.tick;
+    lighting.tick = function(...args) {
+      ravePaint = {};
+      return tick.apply(this,args);
+    };
+    for (const [label, method] of [['white', 'drawRaveWhiteFan'], ['lasers', 'drawRaveLasers'], ['arena', 'drawRaveArena']]) {
+      const render = lighting[method];
+      if (typeof render !== 'function') throw new Error('Missing ' + method);
+      lighting[method] = function(ctx, scene, intensity) {
+        ravePaint[label] = intensity ?? ctx.globalAlpha;
+        if (label === 'arena') ravePaint.arenaBlend = ctx.globalCompositeOperation;
+        return render.call(this, ctx, scene, intensity);
+      };
+    }
+  }`);
+  const sample = (ms, cue) => {
+    h.step(ms, 50);
+    assert.equal(h.run('stageLighting.cue.name'), cue);
+    return JSON.parse(h.run('JSON.stringify(ravePaint)'));
+  };
+  const setUnit = (id, checked) => {
+    const input = enabledUnit(id);
+    input.checked = checked;
+    emit(input, 'change');
+  };
+
+  rig.setPlaying(true, 0, 'rave-set', true);
+  setBeatGrid(h);
+  const groove = sample(10000, 'groove');
+  const build = sample(8000, 'build');
+  const drop = sample(7000, 'drop');
+  for (const frame of [groove, build, drop]) {
+    assert(frame.arena > 0);
+    assert.equal(frame.arenaBlend, 'destination-over', 'The dark hall sits behind the protected player and beams');
+    assert(frame.lasers > 0, 'Red lasers remain visible in each active cue');
+  }
+  assert(drop.white > Math.max(groove.white ?? 0, build.white ?? 0), 'The white fan is most intense on the drop');
+
+  setUnit('moving-heads', false);
+  const withoutHeads = sample(150, 'drop');
+  assert.equal(withoutHeads.white, undefined);
+  assert(withoutHeads.lasers > 0);
+  setUnit('moving-heads', true);
+  setUnit('laser-fans', false);
+  const withoutLasers = sample(150, 'drop');
+  assert.equal(withoutLasers.lasers, undefined);
+  assert(withoutLasers.white > 0);
+
+  setUnit('laser-fans', true);
+  showStyle.value = 'mainstage';
+  emit(showStyle, 'change');
+  assert.deepEqual(sample(150, 'drop'), {}, 'Mainstage remains independent of the Techno Bunker look');
+});
+
 test('fresh local audio can launch a drop flash before the grid-only drop', () => {
   const rig = createStrobe();
   const { h } = rig;
