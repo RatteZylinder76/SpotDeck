@@ -1378,7 +1378,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.04.4" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.08.1" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1452,7 +1452,7 @@
         <label class="setting-row"><span>Bühnenlicht in allen Themes</span><input type="checkbox" id="stageLightingSetting"></label>
         <label class="label" for="stageShowStyle">Lichtshow</label>
         <select class="setting-field" id="stageShowStyle">
-          <option value="mainstage">Festival-Mainstage</option><option value="club">Techno-Bunker</option>
+          <option value="mainstage">Festival-Mainstage</option><option value="club">Techno-Bunker · Rave</option>
         </select>
         <button class="setting-action glass glass-clear" type="button" id="stageShowPreview">Lichtshow ansehen · ohne Blitzlicht</button>
         <p class="setting-note" id="stageShowStatus">Die Lichtshow folgt dem Takt, sobald Tempo erkannt wird.</p>
@@ -1534,8 +1534,8 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.04.4</strong>
-        <span id="appReleaseDate">Stand: 04.12.2026</span>
+        <strong id="appVersion">Version 2026.12.08.1</strong>
+        <span id="appReleaseDate">Stand: 08.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
     </div>
@@ -2218,7 +2218,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.04.4","releasedAt":"2026-12-04","sourceId":"19298f35299ff8e4b7acaf25171ff739665269cf97d723822551a83f7e4778de"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.08.1","releasedAt":"2026-12-08","sourceId":"7474fd07beff85d455324da7c0e10a2a6832b03a2a0e2c01175a40b254a67729"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -9470,9 +9470,7 @@ THE SOFTWARE.
   };
   const stageShowPalettes={
     club:[
-      {primary:"#42deef",secondary:"#7257f0",accent:"#b0f4e3",warm:"#e799ff"},
-      {primary:"#a580f8",secondary:"#3879ff",accent:"#7be7fa",warm:"#e9b4ff"},
-      {primary:"#58eec0",secondary:"#2856d9",accent:"#9df5e8",warm:"#8ed5ff"}
+      {primary:"#ff233d",secondary:"#bf102c",accent:"#ff1835",warm:"#ffe0e4"}
     ],
     mainstage:[
       {primary:"#41d6ff",secondary:"#d36bfe",accent:"#88f6f7",warm:"#ffd285"},
@@ -9488,6 +9486,10 @@ THE SOFTWARE.
     break:{drive:.18,lights:.43,patterns:.19,laser:0,blinders:0},
     drop:{drive:1,lights:1.25,patterns:1.13,laser:1,blinders:.93},
     release:{drive:.42,lights:.80,patterns:.55,laser:.20,blinders:.12}
+  };
+  const raveCueLooks={
+    intro:{fan:.20,red:.58},groove:{fan:.16,red:.91},build:{fan:.49,red:1},
+    break:{fan:.09,red:.30},drop:{fan:1,red:.78},release:{fan:.36,red:.70}
   };
   const stagePhrase=[
     [0,32,"groove"],[32,46,"build"],[46,48,"break"],[48,56,"drop"],[56,64,"release"]
@@ -9797,28 +9799,38 @@ THE SOFTWARE.
     }
 
     drawShow(scene,elapsed){
-      const {beats,opacity,reduced,cue}=scene;
+      const {beats,opacity,reduced,cue,showStyle}=scene;
+      const rave=showStyle==="club";
       const strength=opacity*this.sceneLevel;
-      if(this.enabledUnits.length){
+      if(this.enabledUnits.length&&!rave){
         this.ctx.save();
         this.ctx.globalAlpha=clamp(strength,0,1);
         this.drawShowScenery(this.ctx,scene);
         this.ctx.restore();
       }
-      const look=stageCueLooks[cue.name];
+      const look=rave?{...stageCueLooks[cue.name],...raveCueLooks[cue.name]}:stageCueLooks[cue.name];
       const mix=this.cueMix??={...look};
       const blend=reduced?1:1-Math.exp(-elapsed/(cue.name==="drop"?145:280));
-      for(const group of ["lights","patterns","laser","blinders"]){
+      for(const group of Object.keys(look)){
         mix[group]+=(look[group]-mix[group])*blend;
       }
+      if(rave)scene.raveFan=mix.fan;
       for(const unit of this.enabledUnits){
+        if(rave&&unit.id==="moving-heads"){
+          this.drawUnit(unit,scene,strength*(reduced?.32:mix.fan));
+          continue;
+        }
+        if(rave&&unit.id==="laser-fans"){
+          this.drawUnit(unit,scene,strength*(reduced?.48:mix.red));
+          continue;
+        }
         const group=unit.id==="laser-fans"?"laser":unit.id==="blinders"?"blinders":unit.role==="texture"?"patterns":"lights";
         const accent=unit.role==="accent";
         const phase=(beats+(unit.offset||0))*Math.PI/8;
         const movement=reduced?.7:.84+.16*Math.cos(phase);
         const contrast=cue.name==="break"&&(unit.id==="follow-spot"||unit.id==="gobos")?1.32:1;
         const level=accent?mix[group]*(reduced?.2:this.accentLevel):mix[group]*movement*contrast;
-        this.drawUnit(unit,scene,strength*(accent?this.accentMix:this.steadyMix)*unit.weight*level);
+        this.drawUnit(unit,scene,strength*(accent?this.accentMix:this.steadyMix)*unit.weight*level*(rave?.43:1));
       }
     }
 
@@ -9955,7 +9967,9 @@ THE SOFTWARE.
       if(season==="winter"&&winterMagicOn())palette=stageLightPalettes.winterMagic;
       if(season==="vice"&&viceMoodNow()==="night")palette=stageLightPalettes.viceNight;
       if(season==="vice"&&viceMoodNow()==="dawn")palette=stageLightPalettes.viceDawn;
-      const showStyle=preview?.unit?null:facePreferences.stageShowStyle;
+      const selectedStyle=facePreferences.stageShowStyle;
+      const previewRaveBeam=selectedStyle==="club"&&["moving-heads","laser-fans"].includes(preview?.unit?.id);
+      const showStyle=preview?.unit&&!previewRaveBeam?null:selectedStyle;
       if(showStyle){
         const palettes=stageShowPalettes[showStyle];
         palette=palettes[cue.variant%palettes.length];
@@ -9971,8 +9985,317 @@ THE SOFTWARE.
         this.drawShow(scene,elapsed);
       }
       this.cutOutForeground(face);
+      if(showStyle==="club"&&(!preview?.unit||previewRaveBeam)){
+        ctx.save();
+        // Keep a continuous hall beneath the soft cut-outs that protect the player.
+        ctx.globalCompositeOperation="destination-over";
+        ctx.globalAlpha=clamp(opacity*this.sceneLevel*(season==="off"?1:.56)*(preview?.unit?this.smooth((preview.end-now)/2200):1),0,1);
+        this.drawRaveArena(ctx,scene);
+        ctx.restore();
+      }
     }
 
+
+    drawRaveArena(ctx, scene) {
+      const {left, top, width, height} = scene.viewport;
+      if (width < 2 || height < 2) return;
+      const {lowPower, reduced} = scene;
+      const x = fraction => left + width * fraction;
+      const y = fraction => top + height * fraction;
+      const scale = Math.min(width, height);
+      const rim = Math.max(.65, Math.min(1.7, scale * .0018));
+      const hazeLevel = reduced ? .55 : 1 - .34 * (scene.raveFan ?? 0);
+      const horizon = y(.76);
+      const stageWidth = Math.min(width * .36, height * .81);
+      const centre = x(.5);
+      ctx.save();
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+
+      if (height >= 250) {
+        // A strip of still silhouettes leaves the lower stage readable on a short screen.
+        const count = lowPower ? 17 : 29;
+        const shoulder = width / count;
+        const crowd = ctx.createLinearGradient(0, y(.86), 0, y(1));
+        crowd.addColorStop(0, '#11091695');
+        crowd.addColorStop(.57, '#0f0813bf');
+        crowd.addColorStop(1, '#0b0810d0');
+        ctx.fillStyle = crowd;
+        ctx.beginPath();
+        for (let i=0; i<count; i++) {
+          const stagger = .5 + .5*Math.sin(i*12.971 + 1.64);
+          const px = x((i+.5+Math.sin(i*5.2)*.24) / count);
+          const head = Math.min(shoulder * .27, height * (.010 + .006*stagger));
+          const py = y(.886 + .058*stagger + .010*Math.sin(i*3.1));
+          const base = this.height;
+          ctx.moveTo(px-shoulder*.69, base);
+          ctx.quadraticCurveTo(px-shoulder*.57, py+head*1.13, px-head*.69, py+head*.80);
+          ctx.bezierCurveTo(px-head*1.62, py-head*.92, px+head*1.55, py-head*1.14, px+head*.62, py+head*.80);
+          ctx.quadraticCurveTo(px+shoulder*.52, py+head*1.05, px+shoulder*.68, base);
+          ctx.closePath();
+        }
+        ctx.fill();
+      }
+
+      const stage = ctx.createLinearGradient(centre-stageWidth, horizon, centre+stageWidth, horizon);
+      stage.addColorStop(0, '#3f132500');
+      stage.addColorStop(.22, '#48122662');
+      stage.addColorStop(.5, '#68152b9a');
+      stage.addColorStop(.78, '#48122662');
+      stage.addColorStop(1, '#3f132500');
+      ctx.fillStyle = stage;
+      ctx.beginPath();
+      ctx.moveTo(centre-stageWidth, horizon + height*.024);
+      ctx.quadraticCurveTo(centre, horizon-height*.035, centre+stageWidth, horizon+height*.024);
+      ctx.lineTo(centre+stageWidth, horizon+height*.058);
+      ctx.quadraticCurveTo(centre, horizon+height*.039, centre-stageWidth, horizon+height*.058);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = this.tint('#e84e58', .27 * hazeLevel);
+      ctx.lineWidth = rim;
+      ctx.beginPath();
+      ctx.moveTo(centre-stageWidth*.74, horizon+height*.011);
+      ctx.quadraticCurveTo(centre, horizon-height*.004, centre+stageWidth*.74, horizon+height*.011);
+      ctx.stroke();
+
+      // Roof rails and triangular braces recede towards the same vanishing point.
+      const roofDepths = lowPower ? [.07,.30,.55,.73] : [.065,.22,.40,.56,.69,.78];
+      const railPositions = lowPower ? [.035,.285,.50,.715,.965] : [.035,.165,.33,.50,.67,.835,.965];
+      const roof = roofDepths.map(depth => railPositions.map(fraction => [
+        x(.5+(fraction-.5)*(1-depth*.90)),
+        y(.015+depth*.64 + Math.abs(fraction-.5)*(1-depth)*.14)
+      ]));
+      const scaffolding = ctx.createLinearGradient(0, y(.02), 0, y(.59));
+      scaffolding.addColorStop(0, '#1b121fdb');
+      scaffolding.addColorStop(.58, '#211322ae');
+      scaffolding.addColorStop(1, '#28152129');
+      ctx.strokeStyle = scaffolding;
+      ctx.lineWidth = Math.max(2.6, scale * (lowPower ? .006 : .008));
+      ctx.beginPath();
+      for (let column=0; column<railPositions.length; column++) {
+        ctx.moveTo(...roof[0][column]);
+        ctx.lineTo(...roof[roof.length-1][column]);
+      }
+      for (const row of roof) {
+        ctx.moveTo(...row[0]);
+        for (const joint of row.slice(1)) ctx.lineTo(...joint);
+      }
+      ctx.stroke();
+      const roofHighlight = ctx.createLinearGradient(0, y(.03), 0, y(.58));
+      roofHighlight.addColorStop(0, this.tint('#b55960', .32 * hazeLevel));
+      roofHighlight.addColorStop(.52, this.tint('#a4394b', .27 * hazeLevel));
+      roofHighlight.addColorStop(1, this.tint('#9c243f', 0));
+      ctx.strokeStyle = roofHighlight;
+      ctx.lineWidth = rim;
+      ctx.beginPath();
+      for (let row=0; row<roof.length; row++) {
+        const joints = roof[row];
+        const chord = rim * (2.9 - row * .25);
+        ctx.moveTo(joints[0][0], joints[0][1] + chord);
+        for (let column=1; column<joints.length; column++) {
+          const [a, b] = joints[column-1];
+          const [c, d] = joints[column];
+          ctx.lineTo((a+c)*.5, (b+d)*.5 + chord*.15);
+          ctx.lineTo(c, d + chord);
+        }
+      }
+      ctx.stroke();
+
+      // Each wall converges toward the back of the venue, with narrow gaps between the columns.
+      for (const side of [-1, 1]) {
+        const edge = fraction => x(side < 0 ? fraction : 1 - fraction);
+        const wall = ctx.createLinearGradient(edge(0), y(.55), edge(.44), y(.57));
+        wall.addColorStop(0, '#100911b9');
+        wall.addColorStop(.5, '#190d187a');
+        wall.addColorStop(1, '#15091600');
+        ctx.fillStyle = wall;
+        ctx.beginPath();
+        ctx.moveTo(edge(0), y(.12));
+        ctx.lineTo(edge(.41), y(.55));
+        ctx.lineTo(edge(.37), y(.77));
+        ctx.lineTo(edge(0), y(.99));
+        ctx.closePath();
+        ctx.fill();
+        const supports = lowPower ? [[.055,.128,.26,.84],[.16,.22,.38,.80]] :
+          [[.037,.091,.22,.92],[.13,.176,.33,.862],[.212,.246,.419,.823]];
+        ctx.fillStyle = '#100a14a6';
+        ctx.beginPath();
+        for (const [outer, inner, roof, floor] of supports) {
+          ctx.moveTo(edge(outer), y(roof));
+          ctx.lineTo(edge(inner), y(roof + .035));
+          ctx.lineTo(edge(inner), y(floor - .025));
+          ctx.lineTo(edge(outer), y(floor));
+          ctx.closePath();
+        }
+        ctx.fill();
+        ctx.strokeStyle = this.tint('#812239', .34 * hazeLevel);
+        ctx.lineWidth = rim;
+        ctx.beginPath();
+        for (const [outer, inner, roof, floor] of supports) {
+          ctx.moveTo(edge(inner), y(roof + .034));
+          ctx.lineTo(edge(inner), y(floor - .024));
+          ctx.lineTo(edge(outer), y(floor));
+        }
+        ctx.stroke();
+      }
+
+      // Broad, soft light behind the truss, compressed at the stage and spread along the floor.
+      const lights = lowPower ? [[.50,.77,.57,.27,'#cf273f',.37], [.50,.91,.77,.19,'#9b1238',.22]] :
+        [[.50,.76,.53,.27,'#d32c42',.38], [.28,.71,.37,.31,'#af1535',.19],
+         [.77,.71,.34,.30,'#b02151',.16], [.50,.92,.75,.19,'#961134',.26]];
+      for (const [px, py, rx, ry, color, strength] of lights) {
+        ctx.save();
+        ctx.translate(x(px), y(py));
+        ctx.scale(width * rx, height * ry);
+        const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+        glow.addColorStop(0, this.tint(color, strength * hazeLevel));
+        glow.addColorStop(.42, this.tint(color, strength * .57 * hazeLevel));
+        glow.addColorStop(.80, this.tint(color, strength * .15 * hazeLevel));
+        glow.addColorStop(1, this.tint(color, 0));
+        ctx.fillStyle = glow;
+        ctx.fillRect(-1, -1, 2, 2);
+        ctx.restore();
+      }
+
+      // The unlit room shares the background with the current theme.
+      const room = ctx.createLinearGradient(0, top, 0, top + height);
+      room.addColorStop(0, '#170c1ba8');
+      room.addColorStop(.33, '#18081359');
+      room.addColorStop(.60, '#20071150');
+      room.addColorStop(.83, '#10081087');
+      room.addColorStop(1, '#080711bc');
+      ctx.fillStyle = room;
+      ctx.fillRect(0, 0, this.width, this.height);
+
+      ctx.restore();
+    }
+
+    drawRaveWhiteFan(ctx, scene) {
+      const {viewport, lowPower, reduced, beats, pulse} = scene;
+      const {left, top, width, height} = viewport;
+      if (width < 2 || height < 2) return;
+      const originX = left + width * .50;
+      const originY = top + height * .76;
+      const size = clamp(Math.min(width, height) * .0049, 1.65, 5.2);
+      const opening = reduced ? .84 : .84 + .12 * Math.cos(beats * Math.PI / 14);
+      const lean = reduced ? 0 : .029 * Math.sin(beats * Math.PI / 15);
+      const glow = reduced ? .77 : .86 + .14 * pulse;
+      const reach = lowPower ? 6 : 9;
+      const rays = [];
+      for (let i = -reach; i <= reach; i++) {
+        const spread = i / reach;
+        rays.push([
+          originX + width * (spread * opening * .94 + lean),
+          top + height * (.135 + .34 * Math.abs(spread) ** 1.68)
+        ]);
+      }
+      const lensGlow = ctx.createRadialGradient(originX, originY, 0, originX, originY, Math.min(height * .20, width * .30));
+      lensGlow.addColorStop(0, this.tint('#fbfeff', .93 * glow));
+      lensGlow.addColorStop(.14, this.tint('#e2f6ff', .69 * glow));
+      lensGlow.addColorStop(.39, this.tint('#bbdaff', .30 * glow));
+      lensGlow.addColorStop(1, this.tint('#a2c6fc', 0));
+      ctx.fillStyle = lensGlow;
+      ctx.fillRect(originX - width * .31, originY - height * .20, width * .62, height * .40);
+
+      const air = ctx.createLinearGradient(0, top, 0, originY);
+      air.addColorStop(0, this.tint('#b2ceff', .15 * glow));
+      air.addColorStop(.38, this.tint('#b8d7ff', .27 * glow));
+      air.addColorStop(1, this.tint('#d9efff', .63 * glow));
+      const beam = ctx.createLinearGradient(0, top, 0, originY);
+      beam.addColorStop(0, this.tint('#b8ddff', .66 * glow));
+      beam.addColorStop(.32, this.tint('#e1f6ff', .95 * glow));
+      beam.addColorStop(1, this.tint('#f5fdff', glow));
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (const [x, y] of rays) {
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = air;
+      ctx.lineWidth = size * (lowPower ? 3.25 : 4.25);
+      ctx.stroke();
+      ctx.strokeStyle = beam;
+      ctx.lineWidth = size;
+      ctx.stroke();
+      ctx.fillStyle = this.tint('#ffffff', glow);
+      ctx.beginPath();
+      ctx.arc(originX, originY, size * 1.87, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    drawRaveLasers(ctx, scene) {
+      const {viewport, lowPower, reduced, beats, pulse} = scene;
+      const {left, top, width, height} = viewport;
+      if (width < 2 || height < 2) return;
+      const size = clamp(Math.min(width, height) * .0024, .9, 2.4);
+      const brightness = reduced ? .66 : .77 + .23 * pulse;
+      const sweep = reduced ? 0 : .08 * Math.sin(beats * Math.PI / 12);
+      const sheetStrength = .23 + .66 * (scene.raveFan ?? .45);
+      const outsideTop = top - height * .045;
+      const emitters = [[.074,.59,.22], [.226,.72,.47], [.362,.76,.63],
+                        [.638,.76,.35], [.774,.72,.54], [.926,.59,.77]];
+      const redAir = ctx.createLinearGradient(0, top, 0, top + height * .77);
+      redAir.addColorStop(0, this.tint('#ff0525', .39 * brightness));
+      redAir.addColorStop(.56, this.tint('#ff102c', .55 * brightness));
+      redAir.addColorStop(1, this.tint('#ff0921', .82 * brightness));
+      const redCore = ctx.createLinearGradient(0, top, 0, top + height * .77);
+      redCore.addColorStop(0, this.tint('#ff2845', .72 * brightness));
+      redCore.addColorStop(.55, this.tint('#ff3d50', .91 * brightness));
+      redCore.addColorStop(1, this.tint('#ff524f', brightness));
+      ctx.lineCap = 'round';
+
+      // Side projectors open two translucent planes between the thinner overhead rays.
+      for (const side of [-1, 1]) {
+        const x = fraction => left + width * (side < 0 ? fraction : 1 - fraction);
+        const y = top + height * (side < 0 ? .70 : .77);
+        const angle = side * sweep * .58;
+        const sheets = ctx.createLinearGradient(0, y, 0, top);
+        sheets.addColorStop(0, this.tint('#ff0625', sheetStrength * .92 * brightness));
+        sheets.addColorStop(.47, this.tint('#ff052e', sheetStrength * .43 * brightness));
+        sheets.addColorStop(1, this.tint('#f9063d', sheetStrength * .28 * brightness));
+        ctx.fillStyle = sheets;
+        const edgeA = x(-.13 + angle), edgeB = x(.16 + angle);
+        const tip = x(.185);
+        ctx.beginPath();
+        ctx.moveTo(tip, y);
+        ctx.lineTo(edgeA, outsideTop);
+        ctx.lineTo(edgeB, outsideTop);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = this.tint('#ff2343', sheetStrength * .82 * brightness);
+        ctx.lineWidth = size * 1.10;
+        ctx.beginPath();
+        ctx.moveTo(edgeA, outsideTop);
+        ctx.lineTo(tip, y);
+        ctx.lineTo(edgeB, outsideTop);
+        ctx.stroke();
+      }
+
+      const offsets = lowPower ? [-.22, .09] : [-.29, -.048, .17];
+      ctx.beginPath();
+      for (const [x, y, target] of emitters) {
+        const direction = x < .5 ? 1 : -1;
+        for (const spread of offsets) {
+          ctx.moveTo(left + width * x, top + height * y);
+          ctx.lineTo(left + width * (target + direction * (sweep + spread)), outsideTop);
+        }
+      }
+      ctx.strokeStyle = redAir;
+      ctx.lineWidth = size * 3.45;
+      ctx.stroke();
+      ctx.strokeStyle = redCore;
+      ctx.lineWidth = size;
+      ctx.stroke();
+      for (const [x, y] of emitters) {
+        const sourceX = left + width * x, sourceY = top + height * y;
+        const light = ctx.createRadialGradient(sourceX, sourceY, 0, sourceX, sourceY, size * 8);
+        light.addColorStop(0, this.tint('#ffb6ac', brightness));
+        light.addColorStop(.26, this.tint('#ff163c', .83 * brightness));
+        light.addColorStop(1, this.tint('#ff1432', 0));
+        ctx.fillStyle = light;
+        ctx.fillRect(sourceX - size * 8, sourceY - size * 8, size * 16, size * 16);
+      }
+    }
 
     drawShowScenery(ctx, scene) {
       const {viewport, showStyle, cue, palette, lowPower} = scene;
@@ -9983,72 +10306,40 @@ THE SOFTWARE.
       const stageY = fraction => top + height * fraction;
       ctx.save();
       ctx.lineJoin = "round";
-      if (showStyle === "club") {
-        // The side tracks and overhead conduit give the bunker a vanishing point.
-        // Leave the middle of the stage open for the performer and displays.
-        for (const [direction, color] of [[1, palette.primary], [-1, palette.secondary]]) {
-          const x = fraction => stageX(direction > 0 ? fraction : 1 - fraction);
-          const steel = ctx.createLinearGradient(x(.03), stageY(.86), x(.47), stageY(.39));
-          steel.addColorStop(0, this.tint(color, .53 + .24 * drive));
-          steel.addColorStop(.52, this.tint(color, .23 + .20 * drive));
-          steel.addColorStop(1, this.tint(color, 0));
-          ctx.strokeStyle = steel;
-          ctx.lineWidth = lowPower ? 1.5 : 2.4;
-          ctx.beginPath();
-          for (const [entry, shoulder, far] of [[.032,.128,.267],[.093,.165,.298],[.17,.218,.348]]) {
-            ctx.moveTo(x(entry), stageY(.96));
-            ctx.lineTo(x(entry), stageY(.30 + entry * .30));
-            ctx.lineTo(x(shoulder), stageY(.13 + entry * .59));
-            ctx.lineTo(x(far), stageY(.13 + entry * .59));
-            ctx.moveTo(x(entry), stageY(.96));
-            ctx.lineTo(x(.44), stageY(.63));
-          }
-          ctx.stroke();
-          ctx.strokeStyle = this.tint(color, .15 + .16 * drive);
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          for (const offset of [.025, .053, .088, .135]) {
-            ctx.moveTo(x(offset), stageY(.94 - offset * 1.26));
-            ctx.lineTo(x(offset + .154), stageY(.85 - offset * 1.01));
-          }
-          ctx.stroke();
-        }
-      } else {
-        const truss = ctx.createLinearGradient(stageX(.04), 0, stageX(.96), 0);
-        truss.addColorStop(0, this.tint(palette.primary, .68));
-        truss.addColorStop(.27, this.tint(palette.primary, .35));
-        truss.addColorStop(.5, this.tint(palette.accent, .30 + .16 * drive));
-        truss.addColorStop(.73, this.tint(palette.secondary, .35));
-        truss.addColorStop(1, this.tint(palette.secondary, .68));
-        ctx.strokeStyle = truss;
-        ctx.lineWidth = lowPower ? 1.65 : 3.2;
-        ctx.beginPath();
-        for (const offset of [0, .026]) {
-          ctx.moveTo(stageX(.041), stageY(.32 + offset));
-          ctx.bezierCurveTo(stageX(.11), stageY(.10 + offset), stageX(.27), stageY(.045 + offset), stageX(.5), stageY(.09 + offset));
-          ctx.bezierCurveTo(stageX(.73), stageY(.045 + offset), stageX(.89), stageY(.10 + offset), stageX(.959), stageY(.32 + offset));
-        }
-        ctx.stroke();
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        const fittings = lowPower ? 7 : 12;
-        for (let i=0;i<fittings;i++) {
-          const fraction = (i + 1) / (fittings + 1);
-          const x = stageX(.09 + fraction * .82);
-          const y = stageY(.072 + .16 * Math.abs(fraction * 2 - 1) ** 3);
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + width * .008, y + height * .028);
-        }
-        for (const direction of [1,-1]) {
-          const x = fraction => stageX(direction > 0 ? fraction : 1 - fraction);
-          for (const offset of [0,.025,.06]) {
-            ctx.moveTo(x(.012+offset),stageY(.98));
-            ctx.lineTo(x(.084+offset),stageY(.86));
-            ctx.quadraticCurveTo(x(.19+offset),stageY(.79),x(.32+offset),stageY(.80));
-          }
-        }
-        ctx.stroke();
+      const truss = ctx.createLinearGradient(stageX(.04), 0, stageX(.96), 0);
+      truss.addColorStop(0, this.tint(palette.primary, .68));
+      truss.addColorStop(.27, this.tint(palette.primary, .35));
+      truss.addColorStop(.5, this.tint(palette.accent, .30 + .16 * drive));
+      truss.addColorStop(.73, this.tint(palette.secondary, .35));
+      truss.addColorStop(1, this.tint(palette.secondary, .68));
+      ctx.strokeStyle = truss;
+      ctx.lineWidth = lowPower ? 1.65 : 3.2;
+      ctx.beginPath();
+      for (const offset of [0, .026]) {
+        ctx.moveTo(stageX(.041), stageY(.32 + offset));
+        ctx.bezierCurveTo(stageX(.11), stageY(.10 + offset), stageX(.27), stageY(.045 + offset), stageX(.5), stageY(.09 + offset));
+        ctx.bezierCurveTo(stageX(.73), stageY(.045 + offset), stageX(.89), stageY(.10 + offset), stageX(.959), stageY(.32 + offset));
       }
+      ctx.stroke();
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      const fittings = lowPower ? 7 : 12;
+      for (let i=0;i<fittings;i++) {
+        const fraction = (i + 1) / (fittings + 1);
+        const x = stageX(.09 + fraction * .82);
+        const y = stageY(.072 + .16 * Math.abs(fraction * 2 - 1) ** 3);
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + width * .008, y + height * .028);
+      }
+      for (const direction of [1,-1]) {
+        const x = fraction => stageX(direction > 0 ? fraction : 1 - fraction);
+        for (const offset of [0,.025,.06]) {
+          ctx.moveTo(x(.012+offset),stageY(.98));
+          ctx.lineTo(x(.084+offset),stageY(.86));
+          ctx.quadraticCurveTo(x(.19+offset),stageY(.79),x(.32+offset),stageY(.80));
+        }
+      }
+      ctx.stroke();
       ctx.restore();
     }
 
@@ -10081,9 +10372,12 @@ THE SOFTWARE.
     }
 
     drawMovingHeads(ctx, scene) {
+      if (scene.showStyle === "club") {
+        this.drawRaveWhiteFan(ctx, scene);
+        return;
+      }
       const { viewport, face, palette, compact, lowPower, reduced, beats, pulse, showStyle, cue } = scene;
       const { left, top, width, height } = viewport;
-      const club = showStyle === "club";
       const mainstage = showStyle === "mainstage";
       const drive = cue?.drive ?? .45;
       const fixtureSize = Math.min(compact ? 12 : 17, width * .035, height * .056);
@@ -10091,24 +10385,24 @@ THE SOFTWARE.
       const targetY = face
         ? clamp(face.top + face.height * .18, top + height * .42, top + height * .62)
         : top + height * .54;
-      const rhythm = club ? 12 : 8;
+      const rhythm = 8;
       const sweep = reduced ? .54 : .5 - .5 * Math.cos(beats * Math.PI / rhythm);
       const arc = reduced ? 0 : Math.sin(beats * Math.PI / rhythm);
       const fixtures = mainstage && !lowPower ? [[1,0],[-1,0],[1,1],[-1,1]] : [[1,0],[-1,0]];
       for (const [direction, tier] of fixtures) {
         const color = tier ? palette.accent : direction > 0 ? palette.primary : palette.secondary;
-        const fromCenter = club ? .407 : mainstage ? .36 - .14 * tier : .405;
+        const fromCenter = mainstage ? .36 - .14 * tier : .405;
         const anchor=this.fixturePosition("moving-head-"+direction+"-"+tier,left+width*(.5-direction*fromCenter),
           ceiling + (showStyle ? height * (.05 + tier * .025) : 0),fixtureSize*1.1,fixtureSize*1.5);
         if(anchor.scale<.35)continue;
         const {x,y:pivotY}=anchor,size=fixtureSize*anchor.scale*(tier ? .83 : 1);
-        const heading = club ? -.19 + sweep * .47 : mainstage ? .11 - drive * (.41 - tier * .14) + arc * .061 : -.29 + sweep * .43;
+        const heading = mainstage ? .11 - drive * (.41 - tier * .14) + arc * .061 : -.29 + sweep * .43;
         const aimX = left + width * (.5 + direction * heading + arc * .042);
-        const aimY = (club ? top + height * .64 : mainstage ? top + height * (.73 - .12 * drive + tier * .07) : targetY)
+        const aimY = (mainstage ? top + height * (.73 - .12 * drive + tier * .07) : targetY)
           + direction * height * arc * .035;
         const spread = Math.min(width * .13, height * .19) * (1 - sweep * .14);
         this.drawLightCone(ctx, x, pivotY, aimX, aimY, size * .42,
-          spread * (club ? .43 : mainstage ? .93 + drive * .48 : 1), color, .79 + .17 * pulse, lowPower);
+          spread * (mainstage ? .93 + drive * .48 : 1), color, .79 + .17 * pulse, lowPower);
 
         // Ceiling mount and yoke sit on the side opposite the beam.
         ctx.save();
@@ -10574,18 +10868,21 @@ THE SOFTWARE.
     }
 
     drawLaserFans(ctx, scene) {
+      if (scene.showStyle === "club") {
+        this.drawRaveLasers(ctx, scene);
+        return;
+      }
       const {viewport, palette, compact, lowPower, reduced, beats, pulse, showStyle, cue} = scene;
       const {left, top, width, height} = viewport;
-      const club = showStyle === "club";
       const mainstage = showStyle === "mainstage";
       const drive = cue?.drive ?? .45;
-      const originY = top + height * (club ? .49 : mainstage ? .22 : .075);
-      const landingY = top + height * (club ? .62 : mainstage ? .75 : compact ? .29 : .37);
-      const rayCount = lowPower ? (club ? 4 : 5) : (club ? 6 : 8);
+      const originY = top + height * (mainstage ? .22 : .075);
+      const landingY = top + height * (mainstage ? .75 : compact ? .29 : .37);
+      const rayCount = lowPower ? 5 : 8;
       const fan = reduced ? .17 : .125 + .065 * (.5 + .5 * Math.sin(beats * Math.PI / 4)) + .028 * pulse;
-      const spread = fan * (club ? .53 : mainstage ? 1.26 + .52 * drive : 1);
+      const spread = fan * (mainstage ? 1.26 + .52 * drive : 1);
       for (const [direction, color] of [[1, palette.accent], [-1, palette.secondary]]) {
-        const source = left + width * (.5 - direction * (club ? .421 : mainstage ? .318 : .29));
+        const source = left + width * (.5 - direction * (mainstage ? .318 : .29));
         const sway = reduced ? 0 : Math.sin(beats * Math.PI / 6) * .055;
         const center = left + width * (.5 + direction * ((mainstage ? -.06 - drive*.07 : .09) + sway));
         const first = center - width * spread;
@@ -10607,8 +10904,8 @@ THE SOFTWARE.
         laser.addColorStop(.55, this.tint(color, .48));
         laser.addColorStop(1, this.tint(color, 0));
         const core = ctx.createLinearGradient(source, originY, center, landingY);
-        core.addColorStop(0, this.tint(club ? color : '#f6faff', .92));
-        core.addColorStop(.49, this.tint(club ? color : '#f6faff', .56 + .18 * pulse));
+        core.addColorStop(0, this.tint('#f6faff', .92));
+        core.addColorStop(.49, this.tint('#f6faff', .56 + .18 * pulse));
         core.addColorStop(1, this.tint(color, 0));
         ctx.beginPath();
         for (let i = 0; i < rayCount; i++) {
