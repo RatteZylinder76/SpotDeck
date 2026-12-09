@@ -1109,15 +1109,17 @@
 
     #bunkerScenery{position:fixed;inset:0;z-index:0;isolation:isolate;pointer-events:none}
     #bunkerScenery canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-    #bunkerRoom{z-index:0} #bunkerLights{z-index:1} #bunkerCrowd{z-index:2}
+    #bunkerRoom{z-index:0} #bunkerLights{z-index:2} #bunkerCrowd{z-index:3}
     .app[data-season="bunker"]{--bg:#18171e;--accent:#f2a3af;--glass:#28242fdb;--glass2:#1b1922f5;--glass-clear:#d7c5e11a;--glass-edge:#d6b7cd4d;
-      --bunker-side:21vw;--bunker-wall-top:21dvh;--bunker-wall-height:30dvh;--bunker-booth-side:32vw}
+      --bunker-side:25vw;--bunker-wall-top:24.5dvh;--bunker-wall-height:25.5dvh;--bunker-booth-side:34vw;--bunker-face-size:min(25vw,31dvh,310px)}
     .app[data-season="bunker"] :is(.bg,.tint,.shade){visibility:hidden}
     .app[data-season="bunker"] .now{display:block;padding:0;filter:none}
     .app[data-season="bunker"] .ctrl.primary{background:#f2a3af;color:#26131d}
     #bunkerLedWall{position:fixed;z-index:1;left:max(var(--bunker-side),var(--safe-l));right:max(var(--bunker-side),var(--safe-r));
       top:var(--bunker-wall-top);height:var(--bunker-wall-height);padding:clamp(7px,2.1vmin,30px);display:grid;align-content:center;align-items:center;
       grid-template-columns:clamp(44px,13dvh,142px) minmax(0,1fr) minmax(0,1.28fr);gap:clamp(7px,1.55vw,28px);pointer-events:none}
+    #bunkerLedWall::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.29;
+      background:repeating-linear-gradient(180deg,transparent 0 3px,#1c162775 3px 4px),linear-gradient(130deg,#d9bcff14,transparent 38%)}
     .app[data-season="bunker"][data-home-lyrics="false"] #bunkerLedWall{grid-template-columns:clamp(45px,14dvh,156px) minmax(0,1fr);padding-inline:clamp(8px,2.6vw,46px)}
     #bunkerLedWall .art-wrap{width:100%;max-width:none;filter:none}
     #bunkerLedWall #art{border-radius:1px;outline:1px solid #e7c9dc24;outline-offset:1px}
@@ -1125,43 +1127,167 @@
     #bunkerLedWall #title{font-size:clamp(15px,3.55vmin,49px);line-height:1.04;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:pretty}
     #bunkerLedWall #artists{font-size:clamp(11px,1.9vmin,26px);color:#e5d7e5;margin-top:.32em}
     #bunkerLedWall #spotifySyncNotice{font-size:clamp(10px,1.23vmin,16px);line-height:1.25;margin-top:.38em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-    #bunkerLedWall .party-progress{width:100%;height:3px;margin:.45em 0 0}
+    #bunkerLedWall .meta{position:relative}
+    #bunkerLedWall .party-progress{position:absolute;top:calc(100% + .5em);left:0;width:100%;height:3px;margin:0}
     #bunkerLedWall #homeLyrics{--line-size:clamp(11px,2.24vmin,29px);width:100%;height:clamp(44px,17dvh,145px);min-width:0;
       text-align:left;padding:0 0 0 clamp(5px,1vw,15px);border-inline-start:1px solid #f3d9e335;color:#fff4fb}
     #bunkerLedWall .home-lyric-context{color:#e8cedd;opacity:.76}
     #bunkerLedWall .home-lyrics-lines{inset-inline:clamp(6px,1vw,16px) 2px}
-    .app[data-season="bunker"] .now .face-panel{position:fixed;z-index:2;top:48.6dvh;left:50%;translate:-50% 0;
-      width:min(33vw,35dvh);height:24dvh;margin:0;padding:0;display:grid;place-items:center;overflow:visible}
-    .app[data-season="bunker"] .now .vibe-face{width:min(100%,23dvh);min-width:40px}
+    .app[data-season="bunker"] .now .face-panel{position:fixed;z-index:2;top:calc(67.6dvh - var(--bunker-face-size) * .78);left:50%;translate:-50% 0;
+      width:var(--bunker-face-size);height:var(--bunker-face-size);margin:0;padding:0;display:flex;align-items:center;justify-content:center;overflow:visible}
+    .app[data-season="bunker"] .now .face-panel::before{content:"";position:absolute;inset:64% 14% 25%;
+      clip-path:polygon(0 100%,11% 42%,37% 0,63% 0,89% 42%,100% 100%);background:linear-gradient(90deg,#1d1922,#37303a 52%,#1d1922)}
+    .app[data-season="bunker"] .now .vibe-face{width:var(--bunker-face-size);min-width:0}
     .app[data-season="bunker"] .face-orb{opacity:.42;filter:none;background:radial-gradient(ellipse,#15131c,transparent 71%)}
     .app[data-season="bunker"] :is(.face-scene,.face-easteregg){visibility:hidden}
     #bunkerHeadphones{display:none;position:absolute;inset:12% 18% 0;width:64%;height:auto;overflow:visible;pointer-events:none}
     .app[data-season="bunker"] #bunkerHeadphones{display:block}
-    #bunkerBooth{position:fixed;z-index:3;top:66.7dvh;left:var(--bunker-booth-side);right:var(--bunker-booth-side);height:14.2dvh;
-      pointer-events:none;filter:drop-shadow(0 7px 10px #000b)}
-    .bunker-counter{position:absolute;z-index:1;inset:0 0 auto;height:24%;clip-path:polygon(8% 0,92% 0,100% 78%,99% 100%,1% 100%,0 78%);
-      background:linear-gradient(0deg,#18171c 0 20%,#72737a 21% 28%,#383940 29% 42%,#1d2027 74%,#0d0e13 100%)}
-    .bunker-booth-front{position:absolute;inset:15% 2.5% 0;clip-path:polygon(0 0,100% 0,98% 99%,2% 100%);
-      background:radial-gradient(ellipse at 50% 1%,#84435935,transparent 58%),linear-gradient(180deg,#38333b,#222126 35%,#101014 95%);
-      box-shadow:inset 0 5px 10px #050407a3,inset 0 1px 0 #7b6e74}
-    .bunker-booth-front::before{content:"";position:absolute;inset:15% 7% 16%;
-      background:radial-gradient(ellipse,#0d0b10 1px,transparent 1.5px) 0 0/4px 4px,linear-gradient(175deg,#38333b,#17151b);
-      border:1px solid #77717a42;box-shadow:inset 0 4px 8px #0e0b13c7,0 1px 0 #c4b4c128}
-    .bunker-booth-front::after{content:"";position:absolute;inset:2% 3%;border-inline:1px solid #8280884d;
-      background:repeating-linear-gradient(90deg,transparent 0 calc(100% / 3 - 2px),#09090ecc calc(100% / 3 - 2px) calc(100% / 3 - 1px),#69646a5e calc(100% / 3 - 1px) calc(100% / 3))}
+    #bunkerBooth{position:fixed;top:66.6dvh;left:var(--bunker-booth-side);right:var(--bunker-booth-side);height:10dvh;visibility:hidden;pointer-events:none}
     .app[data-season="bunker"] #connect{left:max(5vw,var(--safe-l));top:auto;bottom:max(15dvh,calc(var(--safe-b) + 52px));transform:none}
     .app:not([data-season="bunker"]) .bunker-controls,.app[data-season="bunker"] .stage-lighting-global{display:none}
     @media (max-height:475px) and (orientation:landscape){
-      .app[data-season="bunker"]{--bunker-side:17vw;--bunker-wall-top:18dvh;--bunker-wall-height:34dvh}
+      .app[data-season="bunker"]{--bunker-side:20vw;--bunker-wall-top:21dvh;--bunker-wall-height:29dvh}
       .app[data-season="bunker"] #connect{font-size:12px;padding:10px 12px}
     }
     @media (orientation:portrait){
-      .app[data-season="bunker"]{--bunker-side:10vw;--bunker-wall-top:19dvh;--bunker-wall-height:32dvh;--bunker-booth-side:27vw}
+      .app[data-season="bunker"]{--bunker-side:16vw;--bunker-wall-top:21dvh;--bunker-wall-height:30dvh;--bunker-booth-side:29vw;--bunker-face-size:min(36vw,22dvh,260px)}
       #bunkerLedWall{grid-template-columns:clamp(44px,15vw,86px) minmax(0,1fr);grid-template-areas:"cover details" "lyrics lyrics";gap:6px 12px}
       #bunkerLedWall .art-wrap{grid-area:cover} #bunkerLedWall .meta{grid-area:details}
       #bunkerLedWall #homeLyrics{grid-area:lyrics;height:clamp(42px,10dvh,86px);text-align:center;border:0;padding:0}
-      .app[data-season="bunker"] .now .face-panel{width:44vw}
       .app[data-season="bunker"] #connect{left:50%;transform:translateX(-50%);white-space:nowrap;bottom:max(15dvh,calc(var(--safe-b) + 64px))}
+    }
+
+    .library-search{
+      --search-accent:#b9f4d3;
+      margin:0 0 clamp(14px,2.4vw,24px);
+      padding:clamp(12px,2.2vw,20px);
+      border:1px solid #d5f7e525;
+      border-radius:22px;
+      background:linear-gradient(145deg,#19352b,#12241e 68%,#101e1a);
+    }
+    .library-search-label{
+      display:block;
+      margin:0 0 9px;
+      color:#edf9f2;
+      font-size:clamp(15px,2vw,19px);
+      font-weight:750;
+      letter-spacing:-.015em;
+    }
+    .library-search-fields{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto auto;
+      align-items:stretch;
+      gap:8px;
+    }
+    .library-search-query{
+      display:block;
+      min-width:0;
+      min-height:46px;
+      width:100%;
+      padding:9px 13px;
+      border:1px solid #ceeedd48;
+      border-radius:12px;
+      appearance:none;
+      color:#f4faf6;
+      color-scheme:dark;
+      background:#081611bd;
+      font:inherit;
+      font-size:16px;
+    }
+    .library-search-query::placeholder{color:#c3d6cbbd}
+    .library-search-query::-webkit-search-cancel-button{appearance:none}
+    .library-search :is(.library-search-submit,.library-search-clear,.library-search-more,.library-search-play,.library-search-queue,.library-search-link){
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      min-width:44px;
+      min-height:44px;
+      padding:7px 12px;
+      border:1px solid #d7ffe13b;
+      border-radius:12px;
+      background:#ffffff0d;
+      color:#f1faf4;
+      font-family:inherit;
+      font-size:13px;
+      font-weight:680;
+      line-height:1.15;
+      text-align:center;
+      text-decoration:none;
+      cursor:pointer;
+    }
+    .library-search :is(.library-search-submit,.library-search-play){
+      border-color:transparent;
+      background:var(--search-accent);
+      color:#10291e;
+    }
+    .library-search .library-search-clear{padding:0 9px}
+    .library-search :is(button,a) svg{width:17px;height:17px;flex:none}
+    .library-search :is(button,a,input):focus-visible{outline:2px solid #d8ffe9;outline-offset:3px}
+    .library-search :is(button,a):disabled{opacity:.54;cursor:default}
+    @media(hover:hover){
+      .library-search :is(button:not(:disabled),a):hover{border-color:#d8ffe988;background:#e6fff324}
+      .library-search :is(.library-search-submit,.library-search-play):not(:disabled):hover{background:#d7ffe7;color:#10291e}
+    }
+    .library-search-status{margin:10px 0 0;color:#d9ebe0;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+    .library-search-status:empty{margin:0}
+    .library-search-results{
+      display:grid;
+      gap:7px;
+      margin:12px 0 0;
+      padding:0;
+      list-style:none;
+    }
+    .library-search :is(.library-search-results,.library-search-more)[hidden]{display:none}
+    .library-search-result{
+      display:grid;
+      grid-template-columns:clamp(42px,6vw,54px) minmax(0,1fr) auto;
+      align-items:center;
+      gap:10px;
+      padding:8px;
+      border:1px solid #dcf4e016;
+      border-radius:14px;
+      background:#08151199;
+    }
+    .library-search-art{
+      display:grid;
+      place-items:center;
+      aspect-ratio:1;
+      width:100%;
+      height:auto;
+      overflow:hidden;
+      border-radius:8px;
+      background:linear-gradient(145deg,#345449,#162d24);
+      color:#deefe6;
+      object-fit:cover;
+    }
+    .library-search-art svg{width:50%;height:50%}
+    .library-search-info{min-width:0}
+    .library-search-info :is(.library-search-name,.library-search-artist,.library-search-details){
+      display:block;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      margin:0;
+    }
+    .library-search-name{font-size:clamp(14px,2vw,16px);font-weight:750;line-height:1.28;color:#f0fbf4}
+    .library-search-artist,.library-search-details{color:#c0d3c7;font-size:12px;line-height:1.38}
+    .library-search-details{opacity:.91}
+    .library-search-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:100%}
+    .library-search .library-search-more{margin-top:11px}
+    @media(max-width:650px){
+      .library-search-result{grid-template-columns:44px minmax(0,1fr);row-gap:7px}
+      .library-search-actions{grid-column:1/-1;justify-content:flex-start}
+    }
+    @media(max-width:380px){
+      .library-search-fields{gap:6px}
+      .library-search .library-search-submit{padding-inline:9px}
+      .library-search-submit svg{display:none}
+      .library-search :is(.library-search-play,.library-search-queue,.library-search-link){padding-inline:8px}
+    }
+    @media(max-height:460px) and (orientation:landscape){
+      .library-search{margin-bottom:13px;padding:12px}
+      .library-search-label{margin-bottom:7px}
     }
 
 </style>
@@ -1175,10 +1301,12 @@
   <canvas id="eveningBackdrop" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="eveningRain" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="workshopBackdrop" aria-hidden="true" hidden width="1" height="1"></canvas>
-  <div id="bunkerScenery" aria-hidden="true" hidden>
-    <canvas id="bunkerRoom" hidden width="1" height="1"></canvas>
-    <canvas id="bunkerLights" hidden width="1" height="1"></canvas>
-    <canvas id="bunkerCrowd" hidden width="1" height="1"></canvas>
+  <div id="bunkerScenery" hidden>
+    <canvas id="bunkerRoom" aria-hidden="true" hidden width="1" height="1"></canvas>
+    <div id="bunkerLedWall" role="group" aria-label="LED-Wand der Bühne" hidden></div>
+    <div id="bunkerBooth" aria-hidden="true" hidden></div>
+    <canvas id="bunkerLights" aria-hidden="true" hidden width="1" height="1"></canvas>
+    <canvas id="bunkerCrowd" aria-hidden="true" hidden width="1" height="1"></canvas>
   </div>
   <canvas id="newYearCanvas" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="festiveAmbient" aria-hidden="true" hidden></canvas>
@@ -1242,7 +1370,6 @@
   <div class="shell">
     <div style="min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto">
       <main class="now">
-        <div id="bunkerLedWall" role="group" aria-label="LED-Wand der Bühne" hidden></div>
         <div class="art-wrap" id="trackArtwork">
           <span class="cover-ghost" id="coverGhost" aria-hidden="true"></span>
           <img id="art" alt="Albumcover">
@@ -1301,7 +1428,6 @@
             </svg>
           </div>
         <div class="home-lyrics" id="homeLyrics" role="group" aria-label="Synchronisierte Lyrics auf dem Homescreen" hidden><div class="home-lyrics-lines" id="homeLyricsLines"><div class="home-lyric-context" id="homeLyricPrev"></div><div class="home-lyric-current" id="homeLyricCurrent"></div><div class="home-lyric-context" id="homeLyricNext"></div></div><div class="home-lyrics-lines home-lyrics-outgoing" id="homeLyricsOutgoing" aria-hidden="true" hidden><div class="home-lyric-context" id="homeLyricOldPrev"></div><div class="home-lyric-current" id="homeLyricOldCurrent"></div><div class="home-lyric-context" id="homeLyricOldNext"></div><div class="home-lyric-context" id="homeLyricIncoming"></div></div></div></aside>
-        <div id="bunkerBooth" aria-hidden="true" hidden><div class="bunker-counter"></div><div class="bunker-booth-front"></div></div>
       </main>
 
       <div class="timeline" id="progress">
@@ -1351,6 +1477,25 @@
       </button>
     </div>
     <div class="library-scroll">
+      <section class="library-search" aria-labelledby="librarySearchLabel">
+        <form id="librarySearch" class="library-search-form" role="search" aria-labelledby="librarySearchLabel">
+          <label class="library-search-label" id="librarySearchLabel" for="librarySearchQuery">Spotify-Titel suchen</label>
+          <div class="library-search-fields">
+            <input id="librarySearchQuery" class="library-search-query" name="query" type="search" maxlength="160" placeholder="Titel oder Interpret" autocomplete="off" enterkeyhint="search" spellcheck="false" aria-controls="librarySearchResults">
+            <button type="submit" id="runLibrarySearch" class="library-search-submit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.4 15.4 4.7 4.7"/></svg>
+              Suchen
+            </button>
+            <button type="button" id="clearLibrarySearch" class="library-search-clear" aria-label="Suche leeren" title="Suche leeren" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+          </div>
+        </form>
+        <p id="librarySearchStatus" class="library-search-status" role="status"></p>
+        <ul id="librarySearchResults" class="library-search-results" role="list" aria-label="Suchergebnisse" hidden></ul>
+        <button type="button" id="moreLibrarySearch" class="library-search-more" aria-controls="librarySearchResults" hidden>Weitere Titel laden</button>
+      </section>
+
       <button class="liked-hero" id="playLiked">
         <span class="liked-icon">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -1443,7 +1588,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.09.1" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.09.2" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1604,7 +1749,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.09.1</strong>
+        <strong id="appVersion">Version 2026.12.09.2</strong>
         <span id="appReleaseDate">Stand: 09.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2288,7 +2433,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.09.1","releasedAt":"2026-12-09","sourceId":"e6c0b0cdd064639f7d536fa82c8241e636f8dba7cc892155b1f4b734e8879676"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.09.2","releasedAt":"2026-12-09","sourceId":"2693cd496342a825b5801897551e083b6f74c51ff682e3b303419771160d65ad"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -3055,6 +3200,8 @@ THE SOFTWARE.
   }
 
   function setDisconnected(){
+    resetLibrarySearch();
+    if(library.classList.contains("open"))setText(librarySearchStatus,"Verbinde Spotify, um Songs zu suchen.");
     setSpotifySyncNotice();
     if(ownPlayback.active){teardownLocalPlayer();clearInterval(pollTimer);pollTimer=null;return}
     app.classList.add("disconnected");
@@ -3405,7 +3552,7 @@ THE SOFTWARE.
       body:JSON.stringify({context_uri:uri})
     });
     if(r.ok||r.status===204){
-      library.classList.remove("open");
+      closeLibraryPanel();
       showToast("Wiedergabe gestartet");
       setTimeout(poll,300);
     }else showToast(`Start nicht möglich (${r.status})`);
@@ -3423,7 +3570,7 @@ THE SOFTWARE.
       body:JSON.stringify({uris:clean})
     });
     if(r.ok||r.status===204){
-      library.classList.remove("open");
+      closeLibraryPanel();
       showToast("Wiedergabe gestartet");
       setTimeout(poll,300);
       return true;
@@ -3536,6 +3683,217 @@ THE SOFTWARE.
     await loadLibrary(false);
   }
 
+
+  const librarySearchForm=$("librarySearch"),librarySearchInput=$("librarySearchQuery");
+  const librarySearchResults=$("librarySearchResults"),librarySearchStatus=$("librarySearchStatus");
+  const librarySearchClear=$("clearLibrarySearch"),librarySearchMore=$("moreLibrarySearch");
+  const librarySearch={query:"",request:null,transport:null,nextOffset:null,ids:new Set()};
+  const spotifySearchPageSize=10;
+
+  async function fetchSpotifyTrackPage(query,{signal,offset=0}={}){
+    const params=new URLSearchParams({q:query,type:"track",limit:String(spotifySearchPageSize)});
+    if(offset)params.set("offset",String(offset));
+    const response=await api(`/search?${params}`,{signal});
+    if(!response.ok){
+      const message=response.status===429?"Spotify verarbeitet gerade zu viele Anfragen. Versuch es in einem Moment erneut.":"Die Spotify-Suche ist gerade nicht verfügbar.";
+      throw Object.assign(new Error(message),{status:response.status});
+    }
+    const data=await response.json();
+    if(signal?.aborted)throw Object.assign(new Error("Suche abgebrochen."),{name:"AbortError"});
+    const tracks=data?.tracks;
+    const items=Array.isArray(tracks?.items)?tracks.items.slice(0,spotifySearchPageSize):[];
+    const next=offset+spotifySearchPageSize;
+    const hasNext=typeof tracks?.next==="string"&&!!tracks.next||Number.isFinite(tracks?.total)&&tracks.total>next;
+    return {items,nextOffset:items.length&&hasNext&&next<=1000?next:null};
+  }
+
+  function queueSpotifyTrack(uri,{signal}={}){
+    return api(playbackEndpoint(`/me/player/queue?uri=${encodeURIComponent(uri)}`),{method:"POST",signal});
+  }
+
+  function updateLibrarySearchControls(){
+    librarySearchClear.hidden=!librarySearchInput.value&&!librarySearch.query;
+    librarySearchMore.hidden=librarySearch.nextOffset===null||librarySearchInput.value.trim()!==librarySearch.query;
+    librarySearchMore.disabled=!!librarySearch.request;
+    librarySearchResults.setAttribute("aria-busy",String(!!librarySearch.request));
+  }
+
+  function resetLibrarySearch(){
+    librarySearch.request?.abort();
+    librarySearch.transport?.abort();
+    librarySearch.request=librarySearch.transport=null;
+    librarySearch.query="";
+    librarySearch.nextOffset=null;
+    librarySearch.ids.clear();
+    librarySearchInput.value="";
+    librarySearchResults.replaceChildren();
+    librarySearchResults.hidden=true;
+    setText(librarySearchStatus,"");
+    updateLibrarySearchControls();
+  }
+
+  function closeLibraryPanel(){
+    if(!library.classList.contains("open"))return;
+    const hadFocus=library.contains?.(document.activeElement);
+    library.classList.remove("open");
+    resetLibrarySearch();
+    if(hadFocus)libraryBtn.focus?.({preventScroll:true});
+  }
+
+  function librarySearchMessage(error){
+    if(error?.status===429){
+      const until=spotifyRateLimitUntil();
+      if(until){
+        const time=new Date(Math.ceil(until/60000)*60000);
+        const sameDay=time.toDateString()===new Date().toDateString();
+        const clock=time.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"});
+        return `Spotify begrenzt die Abfragen. Erneut suchen ${sameDay?"ab":"am "+time.toLocaleDateString("de-DE")+" ab"} ${clock} Uhr.`;
+      }
+      return "Spotify begrenzt die Abfragen. Versuch es später erneut.";
+    }
+    if(!loadSession()||["NO_SESSION","SESSION_EXPIRED"].includes(error?.message))return "Verbinde Spotify, um Songs zu suchen.";
+    if(error?.status===403)return "Spotify gibt die Suche für diese Verbindung gerade nicht frei.";
+    return "Die Spotify-Suche ist gerade nicht erreichbar. Versuch es erneut.";
+  }
+
+  function libraryCoverUrl(images){
+    if(!Array.isArray(images))return "";
+    for(const entry of images.slice(0,5).reverse()){
+      if(typeof entry?.url!=="string")continue;
+      try{
+        const url=new URL(entry.url);
+        if(url.protocol==="https:"&&!url.port&&!url.username&&!url.password&&
+          (url.hostname==="i.scdn.co"||url.hostname.endsWith(".spotifycdn.com")))return url.href;
+      }catch{}
+    }
+    return "";
+  }
+
+  async function runLibraryTrack(track,action,buttons){
+    if(librarySearch.transport||!library.classList.contains("open"))return;
+    if(!loadSession()){setText(librarySearchStatus,"Verbinde Spotify, um Songs abzuspielen.");return}
+    if(ownPlayback.active||!playback?.device){
+      setText(librarySearchStatus,"Starte Spotify zuerst auf deinem Wiedergabegerät.");return;
+    }
+    const request=new AbortController();
+    librarySearch.transport=request;
+    for(const button of buttons)button.disabled=true;
+    try{
+      if(action==="play"){
+        const played=await playUris([track.uri],{signal:request.signal});
+        if(!played&&librarySearch.transport===request){
+          const limited=spotifyRateLimitUntil();
+          setText(librarySearchStatus,limited?librarySearchMessage({status:429}):"Der Titel konnte auf dem Spotify-Gerät nicht gestartet werden.");
+        }
+      }else{
+        const response=await queueSpotifyTrack(track.uri,{signal:request.signal});
+        if(librarySearch.transport!==request)return;
+        if(response.ok){setText(librarySearchStatus,`„${track.name}“ ist in der Warteschlange.`);return}
+        setText(librarySearchStatus,response.status===429?librarySearchMessage({status:429}):"Spotify konnte den Titel nicht zur Warteschlange hinzufügen.");
+      }
+    }catch(error){
+      if(librarySearch.transport===request&&error.name!=="AbortError"){
+        setText(librarySearchStatus,loadSession()?"Spotify konnte die Aktion gerade nicht ausführen.":"Verbinde Spotify, um Songs abzuspielen.");
+      }
+    }finally{
+      if(librarySearch.transport===request)librarySearch.transport=null;
+      for(const button of buttons)button.disabled=false;
+    }
+  }
+
+  function renderLibrarySearchTrack(item){
+    const id=typeof item?.uri==="string"?item.uri.match(/^spotify:track:([A-Za-z0-9]{22})$/)?.[1]:null;
+    if(!id||item.id!==id||item.type&&item.type!=="track"||item.is_local||typeof item.name!=="string"||!item.name.trim()||librarySearch.ids.has(id))return;
+    const element=(tag,className,value)=>{
+      const node=document.createElement(tag);
+      node.classList.add(className);
+      if(value)node.textContent=value;
+      return node;
+    };
+    const name=item.name.trim().slice(0,300);
+    const artist=Array.isArray(item.artists)?item.artists.slice(0,8).map(entry=>typeof entry?.name==="string"?entry.name.trim().slice(0,150):"").filter(Boolean).join(", "):"";
+    const album=typeof item.album?.name==="string"?item.album.name.trim().slice(0,180):"";
+    const duration=Number.isFinite(item.duration_ms)&&item.duration_ms>0?msToTime(item.duration_ms):"";
+    const track={uri:item.uri,name};
+    const available=item.is_playable!==false&&!item.restrictions?.reason;
+    const row=element("li","library-search-result");
+    const image=libraryCoverUrl(item.album?.images);
+    const cover=element(image?"img":"span","library-search-art");
+    if(image){cover.alt="";cover.src=image;cover.loading="lazy";cover.decoding="async"}
+    else cover.setAttribute("aria-hidden","true");
+    const info=element("div","library-search-info");
+    const title=element("strong","library-search-name",name);
+    const details=[album,duration,available?"":"Nicht verfügbar"].filter(Boolean).join(" · ");
+    info.append(title);
+    if(artist)info.append(element("span","library-search-artist",artist));
+    if(details)info.append(element("span","library-search-details",details));
+    const actions=element("div","library-search-actions");
+    const play=element("button","library-search-play","Abspielen"),queue=element("button","library-search-queue","Zur Warteschlange");
+    play.type=queue.type="button";
+    play.disabled=queue.disabled=!available;
+    const trackLabel=artist?`${name} von ${artist}`:name;
+    play.setAttribute("aria-label",`${trackLabel} abspielen`);
+    queue.setAttribute("aria-label",`${trackLabel} zur Warteschlange hinzufügen`);
+    if(available){
+      play.addEventListener("click",()=>void runLibraryTrack(track,"play",[play,queue]));
+      queue.addEventListener("click",()=>void runLibraryTrack(track,"queue",[play,queue]));
+    }
+    const link=element("a","library-search-link","Spotify ↗");
+    link.href=`https://open.spotify.com/track/${id}`;
+    link.target="_blank";link.rel="noopener noreferrer";
+    link.setAttribute("aria-label",`${trackLabel} in Spotify öffnen`);
+    actions.append(play,queue,link);
+    row.append(cover,info,actions);
+    librarySearch.ids.add(id);
+    return row;
+  }
+
+  async function searchLibrarySongs(query,offset=0){
+    if(!library.classList.contains("open")||!query)return;
+    const append=offset>0;
+    if(append&&(librarySearch.request||librarySearch.query!==query||librarySearch.nextOffset!==offset))return;
+    librarySearch.request?.abort();
+    const request=new AbortController();
+    librarySearch.request=request;
+    if(!append){
+      librarySearch.query=query;
+      librarySearch.nextOffset=null;
+      librarySearch.ids.clear();
+      librarySearchResults.replaceChildren();
+      librarySearchResults.hidden=true;
+    }
+    setText(librarySearchStatus,append?"Weitere Songs werden geladen …":"Spotify wird durchsucht …");
+    updateLibrarySearchControls();
+    try{
+      if(!loadSession())throw new Error("NO_SESSION");
+      const {items,nextOffset}=await fetchSpotifyTrackPage(query,{signal:request.signal,offset});
+      if(librarySearch.request!==request)return;
+      const rows=items.map(renderLibrarySearchTrack).filter(Boolean);
+      if(rows.length)librarySearchResults.append(...rows);
+      librarySearch.nextOffset=nextOffset;
+      const count=librarySearch.ids.size;
+      librarySearchResults.hidden=count===0;
+      setText(librarySearchStatus,count===1?"1 Song gefunden.":count>1?`${count} Songs gefunden.`:"Keine Songs gefunden.");
+    }catch(error){
+      if(librarySearch.request===request&&error.name!=="AbortError")setText(librarySearchStatus,librarySearchMessage(error));
+    }finally{
+      if(librarySearch.request===request){librarySearch.request=null;updateLibrarySearchControls()}
+    }
+  }
+
+  librarySearchForm.addEventListener("submit",event=>{
+    event.preventDefault();
+    const query=librarySearchInput.value.trim().slice(0,160);
+    if(query)void searchLibrarySongs(query);else resetLibrarySearch();
+  });
+  librarySearchInput.addEventListener("input",()=>{
+    if(!librarySearchInput.value.trim())resetLibrarySearch();else updateLibrarySearchControls();
+  });
+  librarySearchClear.addEventListener("click",()=>{resetLibrarySearch();librarySearchInput.focus?.({preventScroll:true})});
+  librarySearchMore.addEventListener("click",()=>{
+    if(librarySearch.nextOffset!==null&&librarySearchInput.value.trim()===librarySearch.query)void searchLibrarySongs(librarySearch.query,librarySearch.nextOffset);
+  });
+  window.addEventListener("pagehide",resetLibrarySearch);
 
   function cleanTrackName(name){
     return String(name || "")
@@ -3934,7 +4292,7 @@ THE SOFTWARE.
   likeBtn.addEventListener("click",toggleLike);
 
   libraryBtn.addEventListener("click",openLibrary);
-  closeLibrary.addEventListener("click",()=>library.classList.remove("open"));
+  closeLibrary.addEventListener("click",closeLibraryPanel);
   refreshLibrary.addEventListener("click",()=>loadLibrary(true));
   playLiked.addEventListener("click",()=>playUris(libraryTracks.map(t=>t.uri)));
 
@@ -4043,7 +4401,7 @@ THE SOFTWARE.
     if(e.key.toLowerCase()==="f")fsBtn.click();
     if(e.key==="Escape"){
       closeSettingsPanel();
-      library.classList.remove("open");
+      closeLibraryPanel();
       lyrics.classList.remove("open");
     }
   });
@@ -11312,38 +11670,203 @@ function bunkerRig(w,h,stageY,compact) {
   });
 }
 
-function bunkerDisplayHousing(ctx, box, w, h, near) {
+function bunkerRoomGeometry(w,h,layout) {
+  const stageY=bunkerLimit(layout.stageY,h*.43,h*.94);
+  const vanish=bunkerLimit(layout.targetX,w*.37,w*.64);
+  const wall=layout.wall;
+  const leftInset=wall&&wall.width>8?wall.x-w*.042:vanish-w*.264;
+  const rightInset=wall&&wall.width>8?wall.x+wall.width+w*.042:vanish+w*.264;
+  const wallLeft=bunkerLimit(Math.min(vanish-w*.264,leftInset),w*.08,vanish-w*.20);
+  const wallRight=bunkerLimit(Math.max(vanish+w*.264,rightInset),vanish+w*.20,w*.92);
+  const deckBack=stageY-h*.024,deckFront=stageY+h*.017,fasciaBottom=stageY+h*.032;
+  const deckSpan=Math.min(w*.254,(wallRight-wallLeft)*.47);
+  const floorAt=(x,side=1)=>{
+    const far=side<0?wallLeft:wallRight,near=side<0?0:w;
+    return stageY+(h*.998-stageY)*bunkerLimit((x-far)/(near-far));
+  };
+  return {stageY,vanish,wallLeft,wallRight,deckBack,deckFront,fasciaBottom,deckSpan,floorAt};
+}
+
+function bunkerDisplayHousing(ctx,box,w,h) {
   if(!box||box.width<8||box.height<8)return;
   const {x,y,width,height}=box;
-  const right=x+width,bottom=y+height,compact=h<500||w<620;
-  const edge=bunkerLimit(Math.min(width,height)*.052,3,14);
-  const retreat=near?-1:1;
-  const frame=ctx.createLinearGradient(x,y,right,bottom);
-  frame.addColorStop(0,'#2c303c');
-  frame.addColorStop(.23,'#10151f');
-  frame.addColorStop(.81,'#131826');
-  frame.addColorStop(1,'#482232');
-  bunkerShape(ctx,'#070911',[[x-edge,y-edge*.9],[right+edge,y-edge*.8],[right+edge+retreat*edge*.6,bottom+edge*1.1],[x-edge+retreat*edge*.6,bottom+edge*1.2]]);
-  bunkerShape(ctx,frame,[[x-edge*.65,y-edge*.64],[right+edge*.65,y-edge*.64],[right+edge*.65,bottom+edge*.65],[x-edge*.65,bottom+edge*.65]]);
-  const panel=ctx.createLinearGradient(0,y,0,bottom);
-  panel.addColorStop(0,near?'#151d2b':'#121721');
-  panel.addColorStop(.53,'#0c1019');
-  panel.addColorStop(1,near?'#201621':'#181421');
-  ctx.fillStyle=panel;
+  const right=x+width,bottom=y+height,unit=Math.min(w,h);
+  const reveal=bunkerLimit(unit*.011,2.6,8.5);
+  const wall=ctx.createLinearGradient(0,y-reveal,0,bottom+reveal);
+  wall.addColorStop(0,'#444047');
+  wall.addColorStop(.47,'#382f38');
+  wall.addColorStop(1,'#433039');
+  // The concrete reveal is inset between the rear wall's columns.
+  bunkerShape(ctx,wall,[[x-reveal*1.65,y-reveal],[right+reveal*1.5,y-reveal],
+    [right+reveal*1.5,bottom+reveal*1.2],[x-reveal*1.65,bottom+reveal*1.2]]);
+  bunkerShape(ctx,'#26262f',[[x-reveal*1.42,y-reveal*.81],[right+reveal*1.28,y-reveal*.81],
+    [right+reveal*.48,y+reveal*.56],[x-reveal*.46,y+reveal*.56]]);
+  bunkerShape(ctx,'#13151e',[[x-reveal*.76,y-reveal*.46],[right+reveal*.75,y-reveal*.46],
+    [right+reveal*.75,bottom+reveal*.38],[x-reveal*.76,bottom+reveal*.38]]);
+  const display=ctx.createLinearGradient(x,y,right,bottom);
+  display.addColorStop(0,'#141a26');
+  display.addColorStop(.43,'#15141e');
+  display.addColorStop(1,'#1b1420');
+  ctx.fillStyle=display;
   ctx.fillRect(x,y,width,height);
-  ctx.strokeStyle='#c73c6133';
-  ctx.lineWidth=Math.max(.65,edge*.12);
-  ctx.strokeRect(x-edge*.16,y-edge*.16,width+edge*.32,height+edge*.32);
-  ctx.strokeStyle='#9fb7ce13';
-  ctx.lineWidth=.6;
+  ctx.strokeStyle='#7f93aa15';
+  ctx.lineWidth=.55;
   ctx.beginPath();
-  for(let offset=y+4;offset<bottom;offset+=compact?8:6){
+  const spacing=bunkerLimit(unit*.010,4,9);
+  for(let offset=y+spacing;offset<bottom;offset+=spacing){
     ctx.moveTo(x,offset);
     ctx.lineTo(right,offset);
   }
   ctx.stroke();
-  for(const [px,py] of [[x-edge*.39,y-edge*.40],[right+edge*.38,y-edge*.40],[x-edge*.39,bottom+edge*.36],[right+edge*.38,bottom+edge*.36]]){
-    bunkerEllipse(ctx,'#92a2b162',px,py,edge*.105,edge*.105);
+  // A narrow cement sill catches light across the whole wall, including the recess.
+  bunkerShape(ctx,'#6a555d61',[[x-reveal*1.5,bottom+reveal*.62],[right+reveal*1.5,bottom+reveal*.62],
+    [right+reveal*1.21,bottom+reveal*1.14],[x-reveal*1.20,bottom+reveal*1.14]]);
+  ctx.strokeStyle='#6d465248';
+  ctx.lineWidth=Math.max(.56,reveal*.10);
+  ctx.beginPath();
+  ctx.moveTo(x-reveal*1.6,bottom+reveal*1.17);
+  ctx.lineTo(right+reveal*1.6,bottom+reveal*1.17);
+  ctx.stroke();
+}
+
+function bunkerDrawPlatform(ctx,w,h,room,reduced) {
+  const {vanish,deckBack,deckFront,fasciaBottom,deckSpan}=room;
+  const backLeft=vanish-deckSpan*.88,backRight=vanish+deckSpan*.88;
+  const nearLeft=vanish-deckSpan,nearRight=vanish+deckSpan;
+  const floor=ctx.createLinearGradient(0,deckBack,0,deckFront);
+  floor.addColorStop(0,'#4a4650');
+  floor.addColorStop(.42,'#514650');
+  floor.addColorStop(1,'#3b3b47');
+  bunkerGlow(ctx,vanish,fasciaBottom,deckSpan*1.09,h*.032,'7,9,16',.57);
+  const deck=[[backLeft,deckBack],[backRight,deckBack],[nearRight,deckFront],[nearLeft,deckFront]];
+  bunkerShape(ctx,floor,deck);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(...deck[0]);
+  for(const point of deck.slice(1))ctx.lineTo(...point);
+  ctx.closePath();
+  ctx.clip();
+  bunkerGlow(ctx,vanish-deckSpan*.53,deckFront,deckSpan*.52,h*.032,'194,70,89',reduced?.10:.17);
+  bunkerGlow(ctx,vanish+deckSpan*.29,deckFront,deckSpan*.66,h*.039,'176,195,231',reduced?.085:.14);
+  ctx.strokeStyle='#1718226e';
+  ctx.lineWidth=Math.max(.68,h*.00112);
+  ctx.beginPath();
+  for(const portion of [.19,.35,.50,.66,.82]){
+    ctx.moveTo(backLeft+(backRight-backLeft)*portion,deckBack);
+    ctx.lineTo(nearLeft+(nearRight-nearLeft)*portion,deckFront);
+  }
+  const far=deckBack+(deckFront-deckBack)*.55;
+  ctx.moveTo(nearLeft+(backLeft-nearLeft)*.45,far);
+  ctx.lineTo(nearRight+(backRight-nearRight)*.45,far);
+  ctx.stroke();
+  ctx.strokeStyle='#c0b3b334';
+  ctx.lineWidth=.65;
+  ctx.beginPath();
+  for(let i=0;i<38;i++){
+    const t=.5+.5*Math.sin(i*18.73);
+    const x=nearLeft+(nearRight-nearLeft)*t;
+    const y=deckBack+(deckFront-deckBack)*(.12+.76*(.5+.5*Math.cos(i*13.39)));
+    ctx.moveTo(x,y);
+    ctx.lineTo(x+w*(.0028+.003*Math.abs(Math.sin(i))),y-h*.001);
+  }
+  ctx.stroke();
+  ctx.restore();
+  const edge=ctx.createLinearGradient(0,deckFront,0,fasciaBottom);
+  edge.addColorStop(0,'#343541');
+  edge.addColorStop(.28,'#242630');
+  edge.addColorStop(1,'#151823');
+  bunkerShape(ctx,edge,[[nearLeft,deckFront],[nearRight,deckFront],[nearRight,fasciaBottom],[nearLeft,fasciaBottom]]);
+  ctx.strokeStyle='#a88e969a';
+  ctx.lineWidth=Math.max(.73,h*.00185);
+  ctx.beginPath();
+  ctx.moveTo(nearLeft,deckFront);
+  ctx.lineTo(nearRight,deckFront);
+  ctx.stroke();
+}
+
+function bunkerDrawBooth(ctx,w,h,box,room,reduced) {
+  if(!box||box.width<8||box.height<8)return;
+  const {deckBack,deckFront}=room;
+  const width=box.width,height=box.height;
+  const x=box.x,right=x+width;
+  const base=bunkerLimit(box.y+height,deckBack+h*.007,deckFront-h*.010);
+  const top=base-height,underside=top+height*.31;
+  const unit=Math.min(w,h),trim=bunkerLimit(unit*.0044,.76,4.2);
+  const leftFoot=x+width*.046,rightFoot=right-width*.040;
+  bunkerGlow(ctx,x+width*.515,base+h*.002,width*.59,h*.014,'2,5,12',.69);
+  bunkerGlow(ctx,x+width*.52,base+h*.010,width*.43,h*.018,'157,166,200',reduced?.095:.15);
+  // The case has an inset back, exposed feet and load-bearing aluminium edges.
+  const face=ctx.createLinearGradient(0,underside,0,base);
+  face.addColorStop(0,'#222532');
+  face.addColorStop(.38,'#373644');
+  face.addColorStop(.76,'#272933');
+  face.addColorStop(1,'#151923');
+  bunkerShape(ctx,face,[[leftFoot,underside],[rightFoot,underside-height*.028],
+    [rightFoot-width*.006,base-height*.073],[leftFoot+width*.008,base-height*.073]]);
+  bunkerShape(ctx,'#252936',[[rightFoot,underside-height*.028],[right-width*.014,underside-height*.111],
+    [right-width*.014,base-height*.18],[rightFoot-width*.006,base-height*.073]]);
+  const footWidth=width*.063;
+  for(const foot of [leftFoot+width*.064,rightFoot-width*.069]){
+    const shadowWidth=footWidth*.76;
+    bunkerEllipse(ctx,'#10121ccc',foot,base,shadowWidth,height*.042);
+    ctx.fillStyle='#1b1e2b';
+    ctx.fillRect(foot-footWidth*.46,base-height*.218,footWidth*.92,height*.218);
+    ctx.fillStyle='#626572ba';
+    ctx.fillRect(foot-footWidth*.46,base-height*.201,trim,height*.181);
+    ctx.fillStyle='#10101a';
+    ctx.fillRect(foot-footWidth*.61,base-height*.027,footWidth*1.22,height*.027);
+  }
+  const panelLeft=leftFoot+width*.19,panelRight=rightFoot-width*.18;
+  const panelTop=underside+height*.117,panelHeight=height*.356;
+  ctx.fillStyle='#181b28';
+  ctx.fillRect(panelLeft,panelTop,panelRight-panelLeft,panelHeight);
+  ctx.strokeStyle='#77809142';
+  ctx.lineWidth=trim*.53;
+  ctx.strokeRect(panelLeft,panelTop,panelRight-panelLeft,panelHeight);
+  for(let i=0;i<8;i++){
+    const band=panelTop+(i+.7)/8*panelHeight;
+    ctx.fillStyle=i%2?'#555c6a4d':'#77758548';
+    ctx.fillRect(panelLeft+width*.013,band,panelRight-panelLeft-width*.026,trim*.37);
+  }
+  for(const plate of [leftFoot+width*.072,rightFoot-width*.077]){
+    ctx.fillStyle='#6d6c77';
+    ctx.fillRect(plate-width*.014,underside+height*.086,width*.028,height*.088);
+    ctx.fillStyle='#161b26';
+    ctx.fillRect(plate-width*.0085,underside+height*.102,width*.017,height*.043);
+  }
+  const backLeft=x+width*.079,backRight=right-width*.061;
+  const table=ctx.createLinearGradient(0,top,0,underside);
+  table.addColorStop(0,'#313746');
+  table.addColorStop(.48,'#53505d');
+  table.addColorStop(1,'#3e414d');
+  bunkerShape(ctx,table,[[backLeft,top],[backRight,top-height*.037],[right,underside-height*.075],[x,underside]]);
+  bunkerShape(ctx,'#232634',[[x,underside],[right,underside-height*.075],
+    [right,underside+height*.002],[x,underside+height*.075]]);
+  ctx.strokeStyle='#a0a9bc9c';
+  ctx.lineWidth=Math.max(.67,trim*.61);
+  ctx.beginPath();
+  ctx.moveTo(x,underside-height*.009);
+  ctx.lineTo(right,underside-height*.084);
+  ctx.stroke();
+  for(const fraction of [.244,.753]){
+    const deckX=x+width*fraction,deckY=top+height*.139;
+    const rx=width*.111,ry=height*.107;
+    bunkerEllipse(ctx,'#171b26',deckX,deckY,rx,ry);
+    bunkerEllipse(ctx,'#555865',deckX,deckY-height*.012,rx*.83,ry*.80);
+    bunkerEllipse(ctx,'#242833',deckX,deckY-height*.016,rx*.70,ry*.64);
+    bunkerEllipse(ctx,'#a4a8b8b2',deckX,deckY-height*.016,rx*.083,ry*.144);
+    ctx.fillStyle='#e081907b';
+    ctx.fillRect(deckX+rx*.83,deckY-height*.039,Math.max(.7,trim*.55),Math.max(.6,height*.017));
+  }
+  const mixer=x+width*.50;
+  bunkerShape(ctx,'#242734',[[mixer-width*.078,top+height*.049],[mixer+width*.078,top+height*.047],
+    [mixer+width*.088,top+height*.255],[mixer-width*.088,top+height*.267]]);
+  for(let i=0;i<5;i++){
+    const slider=mixer+(i-2)*width*.029;
+    ctx.fillStyle='#676d7a';
+    ctx.fillRect(slider,top+height*.087,trim*.43,height*.137);
+    ctx.fillStyle=i%2?'#e0958c':'#a6c1cc';
+    ctx.fillRect(slider-trim*.53,top+height*(.109+(i*3%4)*.027),trim*1.4,height*.031);
   }
 }
 
@@ -11360,10 +11883,10 @@ function bunkerCellarConcrete(ctx,w,h,compact) {
   }
 }
 
-function bunkerCellarWall(ctx,w,h,vanish,stageY,side,compact) {
-  const near=side<0?0:w,far=vanish+side*w*.263;
-  const nearHead=h*.197,farHead=stageY*.52;
-  const nearFloor=h*.998,farFloor=stageY+2;
+function bunkerCellarWall(ctx,w,h,room,side,compact) {
+  const near=side<0?0:w,far=side<0?room.wallLeft:room.wallRight;
+  const nearHead=h*.197,farHead=room.stageY*.515;
+  const nearFloor=h*.998,farFloor=room.floorAt(far,side);
   const wall=ctx.createLinearGradient(near,0,far,0);
   wall.addColorStop(0,side<0?'#49454c':'#57434a');
   wall.addColorStop(.24,'#40373c');
@@ -11428,7 +11951,8 @@ function bunkerCellarWall(ctx,w,h,vanish,stageY,side,compact) {
   }
 }
 
-function bunkerCellarVault(ctx,w,h,vanish,stageY,compact) {
+function bunkerCellarVault(ctx,w,h,room,compact) {
+  const {vanish,stageY,wallLeft,wallRight}=room;
   const roof=ctx.createLinearGradient(0,0,0,stageY*.74);
   roof.addColorStop(0,'#383940');
   roof.addColorStop(.35,'#302d35');
@@ -11439,21 +11963,24 @@ function bunkerCellarVault(ctx,w,h,vanish,stageY,compact) {
   ctx.moveTo(0,0);
   ctx.lineTo(w,0);
   ctx.lineTo(w,h*.282);
-  ctx.bezierCurveTo(w*.858,h*.236,vanish+w*.346,stageY*.58,vanish+w*.267,stageY*.66);
-  ctx.quadraticCurveTo(vanish,stageY*.36,vanish-w*.267,stageY*.66);
-  ctx.bezierCurveTo(vanish-w*.345,stageY*.56,w*.145,h*.244,0,h*.282);
+  ctx.bezierCurveTo(w*.888,h*.236,wallRight+w*.044,stageY*.54,wallRight,stageY*.64);
+  ctx.quadraticCurveTo(vanish,stageY*.31,wallLeft,stageY*.64);
+  ctx.bezierCurveTo(wallLeft-w*.044,stageY*.54,w*.145,h*.244,0,h*.282);
   ctx.closePath();
   ctx.fill();
 
   const distances=compact?[1,.77,.53,.26,.04]:[1,.83,.65,.47,.29,.07];
   const dimension=(distance)=>({
-    span:w*(.625-distance*.362),spring:h*(.411+.045*distance),
-    rise:h*(.526-distance*.330),floor:h*(1.021-distance*(1.021-stageY/h)),
+    halfLeft:w*.631+(vanish-wallLeft-w*.631)*distance,
+    halfRight:w*.631+(wallRight-vanish-w*.631)*distance,
+    spring:h*(.411+.025*distance),rise:h*(.526-distance*.288),
+    floor:h*(1.021-distance*(1.021-stageY/h)),
     slab:h*(.065-.035*distance),mass:w*(.044-.023*distance)
   });
   const point=(dimensions,portion,inset=0)=>{
     const angle=Math.PI*(1-portion);
-    return [vanish+Math.cos(angle)*(dimensions.span-inset*.44),dimensions.spring-Math.sin(angle)*(dimensions.rise-inset)];
+    const span=portion<.5?dimensions.halfLeft:dimensions.halfRight;
+    return [vanish+Math.cos(angle)*(span-inset*.44),dimensions.spring-Math.sin(angle)*(dimensions.rise-inset)];
   };
   const segments=compact?22:34;
   for(const distance of distances){
@@ -11478,7 +12005,8 @@ function bunkerCellarVault(ctx,w,h,vanish,stageY,compact) {
     for(const joint of outer.slice(1))ctx.lineTo(...joint);
     ctx.stroke();
     for(const side of [-1,1]){
-      const outerX=vanish+side*(beam.span+beam.mass*.49),inside=vanish+side*(beam.span-beam.mass*.33);
+      const span=side<0?beam.halfLeft:beam.halfRight;
+      const outerX=vanish+side*(span+beam.mass*.49),inside=vanish+side*(span-beam.mass*.33);
       const foot=beam.floor,capital=beam.spring+beam.slab*.54;
       const column=ctx.createLinearGradient(outerX,0,inside,0);
       column.addColorStop(0,'#0d1017');
@@ -11503,9 +12031,9 @@ function bunkerCellarVault(ctx,w,h,vanish,stageY,compact) {
 function drawBunkerRoom(ctx,w,h,layout) {
   if(w<2||h<2)return;
   const {compact,reduced}=layout;
-  const stageY=bunkerLimit(layout.stageY,h*.43,h*.94),vanish=bunkerLimit(layout.targetX,w*.37,w*.64);
+  const roomGeometry=bunkerRoomGeometry(w,h,layout);
+  const {stageY,vanish,wallLeft,wallRight}=roomGeometry;
   const unit=Math.min(w,h),haze=reduced?.57:1;
-  const wallLeft=vanish-w*.264,wallRight=vanish+w*.264;
   ctx.clearRect(0,0,w,h);
   ctx.save();
   ctx.lineJoin='round';
@@ -11538,8 +12066,8 @@ function drawBunkerRoom(ctx,w,h,layout) {
     ctx.lineTo(wallRight,stageY*fraction);
   }
   ctx.stroke();
-  bunkerCellarWall(ctx,w,h,vanish,stageY,-1,compact);
-  bunkerCellarWall(ctx,w,h,vanish,stageY,1,compact);
+  bunkerCellarWall(ctx,w,h,roomGeometry,-1,compact);
+  bunkerCellarWall(ctx,w,h,roomGeometry,1,compact);
 
   const floor=ctx.createLinearGradient(0,stageY,0,h);
   floor.addColorStop(0,'#51454e');
@@ -11563,7 +12091,7 @@ function drawBunkerRoom(ctx,w,h,layout) {
   }
   ctx.stroke();
 
-  bunkerCellarVault(ctx,w,h,vanish,stageY,compact);
+  bunkerCellarVault(ctx,w,h,roomGeometry,compact);
   bunkerCellarConcrete(ctx,w,h,compact);
   // Reflected light helps read the concrete and floor even during the quieter cues.
   bunkerGlow(ctx,vanish,stageY*.89,w*.43,h*.32,'174,38,53',.27*haze);
@@ -11572,26 +12100,9 @@ function drawBunkerRoom(ctx,w,h,layout) {
   bunkerGlow(ctx,w*.46,h*.142,w*.50,h*.185,'137,142,179',.135*haze);
   bunkerGlow(ctx,w*.42,stageY+h*.12,w*.31,h*.091,'123,142,179',.14*haze);
 
-  const riser=w*(compact?.22:.255),lip=unit*.022;
-  const platform=ctx.createLinearGradient(0,stageY-lip,0,stageY+lip);
-  platform.addColorStop(0,'#3b3a43');
-  platform.addColorStop(1,'#282832');
-  bunkerShape(ctx,platform,[[vanish-riser*.85,stageY-lip],[vanish+riser*.85,stageY-lip],
-    [vanish+riser,stageY+lip*.76],[vanish-riser,stageY+lip*.76]]);
-  bunkerShape(ctx,'#151823',[[vanish-riser,stageY+lip*.76],[vanish+riser,stageY+lip*.76],
-    [vanish+riser,stageY+lip*1.45],[vanish-riser,stageY+lip*1.45]]);
-  ctx.strokeStyle='#a3757971';
-  ctx.lineWidth=Math.max(.65,unit*.0013);
-  ctx.beginPath();
-  ctx.moveTo(vanish-riser,stageY+lip*.74);
-  ctx.lineTo(vanish+riser,stageY+lip*.74);
-  ctx.stroke();
-
-  bunkerDisplayHousing(ctx,layout.wall,w,h,false);
-  if(layout.booth){
-    const {x,y,width,height}=layout.booth;
-    bunkerGlow(ctx,x+width*.50,y+height*.92,width*.60,unit*.035,'4,7,13',.53);
-  }
+  bunkerDisplayHousing(ctx,layout.wall,w,h);
+  bunkerDrawPlatform(ctx,w,h,roomGeometry,reduced);
+  bunkerDrawBooth(ctx,w,h,layout.booth,roomGeometry,reduced);
   const rig=bunkerRig(w,h,stageY,compact);
   const tube=Math.max(2.5,unit*.0095);
   for(const [color,lineWidth,offset] of [['#090c13',tube*1.55,0],['#76737d81',Math.max(.7,unit*.0016),-tube*.30]]){
@@ -11755,18 +12266,26 @@ function drawBunkerLight(ctx,w,h,layout,look) {
 
 function bunkerBarLayout(w,h,layout) {
   if(layout.bar===false)return null;
-  const width=w*(layout.compact?.258:.234);
-  const floor=h*.979;
-  const y=Math.max(h*.568,layout.stageY-h*.158);
+  const room=bunkerRoomGeometry(w,h,layout);
+  const width=w*(layout.compact?.258:.234),floor=h*.989;
+  const y=Math.max(h*.565,room.stageY-h*.157);
   const box=layout.bar&&layout.bar.width>8&&layout.bar.height>8?layout.bar:{x:w-width-w*.017,y,width,height:floor-y};
   if(box.height<15)return null;
-  const withLocal=(u,v)=>[box.x+box.width*u,box.y+box.height*v];
-  const near=withLocal(.633,.682),foot=withLocal(.638,.972);
-  return {...box,
-    far:withLocal(.056,.364),farWall:withLocal(.405,.302),near,nearWall:withLocal(.995,.474),
-    farFoot:withLocal(.095,.569),foot,wallFoot:withLocal(.995,.764),
+  const nearWallX=bunkerLimit(box.x+box.width*.995,room.wallRight+w*.035,w*.991);
+  const farWallX=bunkerLimit(box.x+box.width*.44,room.wallRight,nearWallX-w*.027);
+  const wallFoot=[nearWallX,room.floorAt(nearWallX)];
+  const rearFoot=[farWallX,room.floorAt(farWallX)];
+  // The wall face and two feet share one slope, the customer face projects into the room.
+  const farFoot=[box.x+box.width*.08,Math.min(h*.976,rearFoot[1]+h*.035)];
+  const foot=[box.x+box.width*.65,Math.min(h*.992,wallFoot[1]+h*.015)];
+  const farCounter=h*.084,nearCounter=h*.123;
+  const far=[farFoot[0]-w*.006,farFoot[1]-farCounter];
+  const near=[foot[0]-w*.003,foot[1]-nearCounter];
+  const farWall=[rearFoot[0],rearFoot[1]-farCounter];
+  const nearWall=[wallFoot[0],wallFoot[1]-nearCounter];
+  return {...box,far,farWall,near,nearWall,farFoot,foot,wallFoot,rearFoot,
     pickupX:near[0]-Math.min(w,h)*.019,
-    pickupY:Math.min(h*.997,Math.max(foot[1]+h*.013,layout.crowdTop+(h-layout.crowdTop)*.70)),
+    pickupY:Math.min(h*.997,Math.max(foot[1]+h*.007,layout.crowdTop+(h-layout.crowdTop)*.70)),
     aisleX:box.x-w*.038
   };
 }
@@ -11774,12 +12293,25 @@ function bunkerBarLayout(w,h,layout) {
 function bunkerDrawBar(ctx,w,h,layout) {
   const bar=bunkerBarLayout(w,h,layout);
   if(!bar)return;
-  const {x,y,width,height,far,farWall,near,nearWall,farFoot,foot,wallFoot}=bar;
+  const {x,y,width,height,far,farWall,near,nearWall,farFoot,foot,wallFoot,rearFoot}=bar;
   const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
   const raised=(point,delta)=>[point[0],point[1]-height*delta];
   const right=x+width;
   // The bottle wall physically recedes with the counter. Shelf edges angle to the vanishing point.
-  const wallTopFar=raised(farWall,.209),wallTopNear=raised(nearWall,.417);
+  const wallTopFar=raised(farWall,.30),wallTopNear=raised(nearWall,.53);
+  const footprint=[farFoot,foot,wallFoot,rearFoot];
+  // Contact follows the tile plane, no drop shadow on the wall or under a floating edge.
+  bunkerShape(ctx,'#15141cbb',[footprint[0],[foot[0]-width*.035,foot[1]+h*.008],footprint[2],footprint[3]]);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(...farFoot);
+  ctx.lineTo(...foot);
+  ctx.lineTo(w,h);
+  ctx.lineTo(x-width*.34,h);
+  ctx.closePath();
+  ctx.clip();
+  bunkerGlow(ctx,near[0]-width*.10,foot[1]-height*.01,width*.58,height*.13,'204,107,55',layout.reduced?.12:.23);
+  ctx.restore();
   const back=ctx.createLinearGradient(wallTopFar[0],wallTopFar[1],right,nearWall[1]);
   back.addColorStop(0,'#33313a');
   back.addColorStop(.33,'#60454a');
@@ -11787,7 +12319,20 @@ function bunkerDrawBar(ctx,w,h,layout) {
   bunkerShape(ctx,back,[wallTopFar,wallTopNear,nearWall,farWall]);
   const barLight=layout.reduced?.72:1;
   bunkerGlow(ctx,x+width*.73,y+height*.26,width*.58,height*.30,'217,128,67',.38*barLight);
-  bunkerGlow(ctx,near[0]-width*.11,foot[1],width*.57,height*.28,'194,101,54',.24*barLight);
+  // Vertical brackets and anchor plates locate the bottle shelving in the concrete.
+  ctx.strokeStyle='#211c28';
+  ctx.lineWidth=Math.max(.85,height*.015);
+  ctx.beginPath();
+  for(const u of [.11,.43,.75,.91]){
+    const upper=mix(wallTopFar,wallTopNear,u),lower=mix(farWall,nearWall,u);
+    ctx.moveTo(...upper);
+    ctx.lineTo(...lower);
+  }
+  ctx.stroke();
+  for(const u of [.11,.43,.75,.91]){
+    const [x,y]=mix(wallTopFar,wallTopNear,u);
+    bunkerEllipse(ctx,'#b59278af',x,y,Math.max(.63,height*.005),Math.max(.55,height*.0045));
+  }
   ctx.strokeStyle='#89808756';
   ctx.lineWidth=Math.max(.65,height*.009);
   ctx.beginPath();
@@ -11830,6 +12375,17 @@ function bunkerDrawBar(ctx,w,h,layout) {
   side.addColorStop(.83,'#393340');
   side.addColorStop(1,'#242735');
   bunkerShape(ctx,side,[far,near,foot,farFoot]);
+  bunkerShape(ctx,'#20212b',[raised(farFoot,.031),raised(foot,.050),foot,farFoot]);
+  bunkerShape(ctx,'#1b1d28',[raised(foot,.050),raised(wallFoot,.038),wallFoot,foot]);
+  // Three recessed uprights continue down to their angled base plates.
+  for(const u of [.09,.52,.92]){
+    const high=mix(far,near,u),low=mix(farFoot,foot,u);
+    const post=width*(.013+.011*u);
+    bunkerShape(ctx,'#353041',[[high[0]-post,high[1]],[high[0]+post,high[1]-height*.006],
+      [low[0]+post,low[1]-height*.009],[low[0]-post,low[1]]]);
+    bunkerShape(ctx,'#76738462',[[low[0]-post*1.14,low[1]-height*.006],[low[0]+post*1.03,low[1]-height*.015],
+      [low[0]+post*1.50,low[1]-height*.006],[low[0]-post*.79,low[1]+height*.004]]);
+  }
   ctx.strokeStyle='#1210198a';
   ctx.lineWidth=Math.max(.65,height*.008);
   ctx.beginPath();
@@ -12150,7 +12706,7 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
       };
       const booth=read(this.booth);
       const compact=width<650||height<480||lowPower;
-      const stageY=height*.767;
+      const stageY=height*.775;
       this.layout={width,height,dpr:window.devicePixelRatio||1,lowPower,stageY,compact,reduced,
         crowdTop:height*(compact?.74:.72),targetX:booth?booth.x+booth.width/2:width*.5,wall:read(this.wall),booth,
         readingZones:[this.art,this.meta,this.caption].map(read).filter(Boolean)};
@@ -12884,7 +13440,7 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
   function setPartyExpansion(target){
     if(partyPresentation.target===target)return;
     partyPresentation.from=partyPresentation.value;partyPresentation.target=target;partyPresentation.start=performance.now();
-    const panel=document.querySelector(".face-panel");
+    const panel=bunkerWorld.enabled?null:document.querySelector(".face-panel");
     const before=panel?.getBoundingClientRect(),beforeFace=panel?vibeFace.getBoundingClientRect():null;
     if(typeof winterSnow!=="undefined")winterSnow.geometryDirty=true;
     partyPresentation.animation?.cancel();partyPresentation.faceBounds=null;
@@ -13876,13 +14432,9 @@ const JarvisCommands=(()=>{
       checkAbort();
       if(!query||sent.has(query)||sent.size>=3)return;
       sent.add(query);
-      const params=new URLSearchParams({q:query,type:"track",limit:"10"});
-      const response=await api(`/search?${params}`,{signal});
-      if(response.status===429)throw Object.assign(new Error("Spotify verarbeitet gerade zu viele Anfragen. Versuch es in einem Moment erneut."),{status:429});
-      if(!response.ok)throw new Error("Die Spotify-Suche ist gerade nicht verfügbar.");
-      const data=await response.json();
+      const page=await fetchSpotifyTrackPage(query,{signal});
       checkAbort();
-      if(Array.isArray(data?.tracks?.items))items.push(...data.tracks.items.slice(0,10));
+      items.push(...page.items);
     }
     await lookup(primary.strict);
     let result=chooseTrack(command,items);
@@ -14669,7 +15221,7 @@ const JarvisCommands=(()=>{
     }
     const signal=jarvis.controller.signal;
     const uri=trackResult.uri;
-    const worked=queue?(await api(playbackEndpoint(`/me/player/queue?uri=${encodeURIComponent(uri)}`),{method:"POST",signal})).ok:
+    const worked=queue?(await queueSpotifyTrack(uri,{signal})).ok:
       await playUris([uri],{signal});
     if(epoch!==jarvis.epoch)return;
     if(!worked){void completeJarvis(epoch,"Spotify konnte den Befehl gerade nicht ausführen.",{key:"cannotPlay"});return}
