@@ -13,12 +13,16 @@ try{
   fs.mkdirSync(path.join(dir,'scripts'));
   fs.mkdirSync(path.join(dir,'voice'));
   fs.mkdirSync(path.join(dir,'assets'));
-  for(const file of ['assets/bunker-cast.js','index.html','mouth-preview.html','indexOLD.html','indexnoclock.html','release.json','scripts/prepare-release.cjs','voice/microphone.js','voice/whisper-worker.mjs','voice/natural-voice.mjs'])fs.copyFileSync(path.join(repo,file),path.join(dir,file));
+  for(const file of ['assets/bunker-cast.js','assets/bunker-venue.svg','index.html','mouth-preview.html','indexOLD.html','indexnoclock.html','release.json','scripts/prepare-release.cjs','voice/microphone.js','voice/whisper-worker.mjs','voice/natural-voice.mjs'])fs.copyFileSync(path.join(repo,file),path.join(dir,file));
   assert.equal(command(dir,'--check').status,0,'Fixture contains every release input');
   const crowd=path.join(dir,'assets/bunker-cast.js');
   fs.appendFileSync(crowd,'\n// changed crowd drawing\n');
   assert.notEqual(command(dir,'--check').status,0,'A changed crowd renderer cannot ship as a stale inline bundle');
   fs.copyFileSync(path.join(repo,'assets/bunker-cast.js'),crowd);
+  const venue=path.join(dir,'assets/bunker-venue.svg');
+  fs.appendFileSync(venue,'\n<!-- changed artwork -->\n');
+  assert.notEqual(command(dir,'--check').status,0,'Venue artwork changes require a matching release');
+  fs.copyFileSync(path.join(repo,'assets/bunker-venue.svg'),venue);
   const worker=path.join(dir,'voice/whisper-worker.mjs');
   fs.appendFileSync(worker,'\n// changed voice worker\n');
   assert.notEqual(command(dir,'--check').status,0,'An updated voice worker needs a new release');

@@ -137,8 +137,12 @@ test('Techno Bunker positions the LED wall low and layers lights above the actua
   const shellAbove = blocks.some(([,selector,body]) => selector.trim() === '.shell' && /z-index\s*:\s*[1-9]/.test(body));
   assert(shellAbove && layerOf('bunkerScenery').includes(0), 'The stage scenery is behind the player controls');
   const bunkerStyle = blocks.find(([,selector])=>selector.trim()==='.app[data-season="bunker"]')?.[2] ?? '';
-  const wallTop = Number(bunkerStyle.match(/--bunker-wall-top\s*:\s*([\d.]+)dvh/)?.[1]);
-  assert(wallTop>=39 && wallTop<=43, 'The LED wall sits lower in the desktop stage composition');
+  assert.match(bunkerStyle,/--bunker-unit-y:min\(\.111111111dvh,\.103125vw\)/);
+  assert.match(bunkerStyle,/--bunker-origin-y:calc\(45dvh - 405 \* var\(--bunker-unit-y\)\)/);
+  assert.match(bunkerStyle,/--bunker-wall-top:calc\(var\(--bunker-origin-y\) \+ 300 \* var\(--bunker-unit-y\)\)/);
+  assert.match(bunkerStyle,/--bunker-wall-x:28\.875vw;--bunker-wall-width:39\.3125vw/);
+  const portraitStyle=blocks.find(([,selector,body])=>selector.trim()==='.app[data-season="bunker"]'&&body.includes('--bunker-wall-width:60vw'))?.[2];
+  assert(portraitStyle && portraitStyle.includes('489 * var(--bunker-unit-y)'),'The wider portrait screen keeps its bottom edge anchored to the studio wall');
   const wallStyle = blocks.find(([,selector])=>selector.trim()==='#bunkerLedWall')?.[2] ?? '';
   assert.match(wallStyle,/top\s*:\s*var\(--bunker-wall-top\)/);
   const raster = blocks.filter(([,selector])=>selector.includes('#bunkerLedWall')&&/::before|::after/.test(selector))
@@ -152,6 +156,26 @@ test('Techno Bunker positions the LED wall low and layers lights above the actua
     /pointer-events\s*:\s*auto/.test(body)), 'The original face still receives its own pointer events');
   assert(blocks.some(([,selector,body]) => selector.includes('bunker') && /party-progress|#partyProgress/.test(selector) &&
     /position\s*:\s*absolute/.test(body)), 'The Party progress bar is out of the LED wall layout flow');
+});
+
+test('Bunker responsive stage landmarks stay inside the screen and align across orientations', () => {
+  const h=fixture();
+  const viewports=[[1920,1080],[1366,768],[1600,600],[844,390],[667,375],[390,844],[320,568],[768,1024]];
+  for(const [w,height] of viewports){
+    const frame=h.run(`BunkerScene.bunkerStageFrame(${w},${height})`);
+    const unit=Math.min(height/900,1.65*w/1600),originY=.45*height-405*unit;
+    const projectY=coordinate=>originY+coordinate*unit;
+    const portrait=w<height,wallBottom=projectY(489);
+    const wallHeight=portrait?Math.min(188,Math.max(108,290*unit)):189*unit;
+    const wallWidth=w*(portrait?.60:.393125);
+    assert(Math.abs(frame.point(462,489)[1]-wallBottom)<.001, 'Screen agrees with the room in '+w+'x'+height);
+    assert(wallWidth>=Math.min(w*.393,190) && wallBottom-wallHeight>0 && wallBottom<height);
+    const faceSize=163*unit,faceTop=projectY(391),eyes=faceTop+faceSize*.411;
+    const desk=frame.point(790,503);
+    assert(Math.abs(desk[0]-.493875*w)<w*.001);
+    assert(eyes<desk[1] && desk[1]<faceTop+faceSize);
+    assert(wallBottom>eyes && wallBottom<desk[1], 'The face stands in front of the bottom of the wall');
+  }
 });
 
 test('Bunker paints on the main animation loop and preserves stage lighting across theme and reload', () => {

@@ -37,7 +37,7 @@ function renderer() {
   const sceneCode=html.slice(first,last).replace('const pose=BunkerCast.draw(', 'const pose=drawCharacter(p,BunkerCast.draw,').replace(/return\s*\{\s*drawBunkerRoom\s*,[^}]*\};/,exports=>`
     const originalSeats=bunkerDrawStools,originalGlass=bunkerCounterGlass;
     bunkerDrawStools=(ctx,w,h,bar,compact,positions)=>{
-      for(const pos of positions) reportSeat(Math.min(h*.997,bunkerBarPoint(bar.farFoot,bar.foot,pos)[1]+h*.018));
+      for(const pos of positions) reportSeat(bar.stools.find(stool=>stool.position===pos).foot);
       return originalSeats(ctx,w,h,bar,compact,positions);
     };
     bunkerCounterGlass=(ctx,x,y,r,liquid,opacity=1)=>{
@@ -71,27 +71,34 @@ test('Across eight viewports, real cast members occupy the floor at a scale shar
     const l=viewport(w,h),p=scene.bunkerCrowdPlan(w,h,l),{people,bar,room}=p;
     const allSlots=people.map(person=>person.slotId),designs=new Set(people.map(person=>person.id));
     assert.equal(new Set(allSlots).size,allSlots.length,'Each instance has a stable, unique floor position');
+    for(const id of designs)assert(cast.characters[id]?.name,'Each slot resolves to a named design');
     if(w>=h){
       assert(people.length>=(l.compact?28:36)&&people.length<=(l.compact?34:42),'Landscape layouts retain a full dance floor');
       assert(designs.size>=16);
     }else assert(people.length>=9&&people.length<39,'Portrait adapts the crowd density');
+    const sy=Math.min(h/900,1.65*w/1600),oy=(h-900*sy)*.45;
     const cropped=people.filter(p=>p.foot>=h);
-    assert(cropped.length>=2&&cropped.every(p=>p.band===4&&p.foot-p.height*.8<h),'Near silhouettes extend down beyond the picture while their upper body remains in frame');
+    assert(cropped.length>=2&&cropped.every(p=>p.band>=3&&p.foot-p.height*.8<h),'Near silhouettes extend down beyond the picture while their upper body remains in frame');
     for(const person of people) {
       const {x,foot,height,stature}=person;
-      assert(foot>room.fasciaBottom,'Feet are in front of the stage fascia');
-      if(person.band<4){
-        for(const dx of [-.11,0,.11])assert(foot+1>=room.floorAt(x+height*dx),'Both shoes land on the trapezoidal floor');
-        assert(x>0&&x<bar.aisleX,'Unoccupied service aisle separates the resting crowd from the counter');
-      }
+      assert(foot>oy+620*sy,'Shoes stand in front of the built stage');
+      if(person.band<4)assert(x>0&&x<bar.pickupX,'A clear customer aisle separates the group from the service point');
       assert(close(height,stature*p.heightAt(foot)));
     }
     const rear=people.filter(p=>p.band===0),front=people.filter(p=>p.band===3);
     const rearHeight=rear.reduce((s,p)=>s+p.height/p.stature,0)/rear.length;
     const frontHeight=front.reduce((s,p)=>s+p.height/p.stature,0)/front.length;
-    assert(frontHeight>rearHeight*1.25&&frontHeight<rearHeight*1.85,'Perspective size changes continuously with depth');
-    assert(rearHeight/l.booth.height>1.45&&rearHeight/l.booth.height<2.55);
-    assert(frontHeight/(bar.foot[1]-bar.near[1])>1.55&&frontHeight/(bar.foot[1]-bar.near[1])<2.9);
+    assert(frontHeight>rearHeight*1.35,'Nearer guests are larger along the same projection');
+    assert(close(p.heightAt(bar.pickupY),248.50*sy,.12*sy),'The service-side reference is 1.80 m in the accepted room projection');
+    assert(close(bar.staffHeight,241*sy,2*sy),'The bartender is an adult at the guest’s floor depth');
+    const pickupDelta=(bar.pickupY-bar.serviceY)/p.heightAt(bar.pickupY);
+    assert(pickupDelta>.55&&pickupDelta<.64,'The handover lies at waist height');
+    if(w>=h&&!l.compact){
+      assert.equal(people.length,36);
+      const ref=people.find(c=>c.slotId===0),near=people.find(c=>c.slotId===64);
+      assert(close(ref.x,465*w/1600)&&close(ref.foot,oy+645*sy)&&close(ref.height,191.62*sy),'The rear dancer retains the approved studio drawing’s dimensions');
+      assert(close(near.height,451.52*sy),'The nearest dancer is preserved at the approved scale');
+    }
   }
   const compact=viewport(667,320),wide=viewport(1440,810);
   const a=scene.bunkerCrowdPlan(compact.width,compact.height,compact),b=scene.bunkerCrowdPlan(wide.width,wide.height,wide);
@@ -128,22 +135,22 @@ test('The same dancer walks out, meets the served glass with their actual hand, 
     const at=time=>r.frame(l,time),visitor=frame=>frame.people.find(p=>p.options.motion);
     const initial=at(0);
     for(let cycle=0;cycle<4;cycle++){
-    const offset=cycle*31,outbound=visitor(at(offset+4.1)),served=at(offset+7.91),contact=at(offset+7.99),guest=visitor(contact);
-    assert(guest&&outbound);assert.equal(outbound.slotId,guest.slotId);assert.equal(outbound.id,guest.id);
-    const home=initial.people.find(p=>p.slotId===guest.slotId);
-    assert(Math.abs(home.options.x-guest.options.x)>guest.options.scale*10);
-    assert(outbound.options.x>home.options.x&&outbound.options.x<guest.options.x);
-    assert.equal(served.glasses.length,1);assert.equal(contact.glasses.length,1,'Bar and guest never display two filled glasses');
-    const target={x:bar.serviceX,y:bar.serviceY},maxGap=Math.max(1.35,guest.options.scale*2);
-    assert(near(served.glasses[0],target,maxGap),'The poured glass reaches the point on the counter');
-    assert(near(guest.pose.hand,target,maxGap),`Actual articulated hand meets the counter at ${w}×${h}, cycle ${cycle}, gap ${Math.hypot(guest.pose.hand.x-target.x,guest.pose.hand.y-target.y).toFixed(2)}`);
-    assert(near(contact.glasses[0],guest.pose.hand,.005));
-    const returning=at(offset+10.8),withCup=visitor(returning);
-    assert.equal(withCup.slotId,guest.slotId);assert.equal(returning.glasses.length,1);assert(near(returning.glasses[0],withCup.pose.hand,.005));
-    const after=at(offset+15),dancer=after.people.find(p=>p.slotId===guest.slotId);
-    assert(close(dancer.options.x,home.options.x)&&close(dancer.at,home.at));
-    assert.equal(after.people.length,initial.people.length);
-    const second=visitor(at(offset+7.99+31));assert(second&&second.slotId!==guest.slotId,'Another real guest makes the next trip');
+      const offset=cycle*31,outbound=visitor(at(offset+4.1)),served=at(offset+7.91),contact=at(offset+7.99),guest=visitor(contact);
+      assert(guest&&outbound);assert.equal(outbound.slotId,guest.slotId);assert.equal(outbound.id,guest.id);
+      const home=initial.people.find(p=>p.slotId===guest.slotId);
+      assert(Math.abs(home.options.x-guest.options.x)>guest.options.scale*10);
+      assert(outbound.options.x>home.options.x&&outbound.options.x<guest.options.x);
+      assert.equal(served.glasses.length,1);assert.equal(contact.glasses.length,1,'Bar and guest never display two filled glasses');
+      const target={x:bar.serviceX,y:bar.serviceY},maxGap=Math.max(1.35,guest.options.scale*2);
+      assert(near(served.glasses[0],target,maxGap),'The poured glass reaches the point on the counter');
+      assert(near(guest.pose.hand,target,maxGap),`Actual articulated hand meets the counter at ${w}×${h}, cycle ${cycle}, gap ${Math.hypot(guest.pose.hand.x-target.x,guest.pose.hand.y-target.y).toFixed(2)}`);
+      assert(near(contact.glasses[0],guest.pose.hand,.005));
+      const returning=at(offset+10.8),withCup=visitor(returning);
+      assert.equal(withCup.slotId,guest.slotId);assert.equal(returning.glasses.length,1);assert(near(returning.glasses[0],withCup.pose.hand,.005));
+      const after=at(offset+15),dancer=after.people.find(p=>p.slotId===guest.slotId);
+      assert(close(dancer.options.x,home.options.x)&&close(dancer.at,home.at));
+      assert.equal(after.people.length,initial.people.length);
+      const second=visitor(at(offset+7.99+31));assert(second&&second.slotId!==guest.slotId,'Another real guest makes the next trip');
     }
   }
 });
