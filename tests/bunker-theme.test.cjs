@@ -422,3 +422,78 @@ test('Only opted-in, continuous local audio drops can trigger a Bunker accent', 
   h.step(40,40);
   assert.equal(flash(),0,'A seek cancels an active accent without replaying it');
 });
+
+// Small software coverage probe for Canvas' nonzero fill rule. It flattens the
+// actual painted paths, so opposite-winding hair/body overlaps cannot hide in a
+// mock which merely counts fill calls.
+function crowdPaintProbe() {
+  let paths=[],path=null;
+  const paints=[],states=[];
+  const point=(x,y)=>{assert(Number.isFinite(x)&&Number.isFinite(y));path.push([x,y]);};
+  const ctx={globalAlpha:1,globalCompositeOperation:'source-over',fillStyle:'#080a11',
+    beginPath(){paths=[];path=null;},
+    moveTo(x,y){path=[];paths.push(path);point(x,y);},lineTo:point,
+    quadraticCurveTo(cx,cy,x,y){const start=path.at(-1);for(let n=1;n<=20;n++){const t=n/20,s=1-t;point(s*s*start[0]+2*s*t*cx+t*t*x,s*s*start[1]+2*s*t*cy+t*t*y);}},
+    bezierCurveTo(ax,ay,bx,by,x,y){const start=path.at(-1);for(let n=1;n<=24;n++){const t=n/24,s=1-t;point(s*s*s*start[0]+3*s*s*t*ax+3*s*t*t*bx+t*t*t*x,s*s*s*start[1]+3*s*s*t*ay+3*s*t*t*by+t*t*t*y);}},
+    ellipse(x,y,rx,ry,rotation,start,end,anticlockwise=false){const span=(anticlockwise?-1:1)*Math.abs(end-start);for(let n=0;n<=36;n++){const a=start+span*n/36,xx=Math.cos(a)*rx,yy=Math.sin(a)*ry;point(x+xx*Math.cos(rotation)-yy*Math.sin(rotation),y+xx*Math.sin(rotation)+yy*Math.cos(rotation));}},
+    closePath(){if(path?.length)point(...path[0]);},
+    rect(x,y,w,h){this.moveTo(x,y);point(x+w,y);point(x+w,y+h);point(x,y+h);this.closePath();},
+    fill(rule='nonzero'){const contours=paths.filter(p=>p.length>2).map(p=>p.map(x=>x.slice()));if(contours.length)paints.push({paths:contours,alpha:this.globalAlpha,operation:this.globalCompositeOperation,rule});},
+    save(){states.push([this.globalAlpha,this.globalCompositeOperation,this.fillStyle]);},
+    restore(){assert(states.length);[this.globalAlpha,this.globalCompositeOperation,this.fillStyle]=states.pop();},
+    clearRect(){paints.length=0;},clip(){},createLinearGradient(){return{addColorStop(){}}},
+  };
+  const winding=(polygon,x,y)=>{let count=0;for(let i=0;i<polygon.length;i++){const a=polygon[i],b=polygon[(i+1)%polygon.length],cross=(b[0]-a[0])*(y-a[1])-(x-a[0])*(b[1]-a[1]);if(a[1]<=y&&b[1]>y&&cross>0)count++;else if(a[1]>y&&b[1]<=y&&cross<0)count--;}return count;};
+  return {ctx,paints,coverage(x,y){let alpha=0;for(const paint of paints){const turns=paint.paths.reduce((sum,p)=>sum+winding(p,x,y),0),inside=paint.rule==='evenodd'?Math.abs(turns)%2:turns!==0;if(inside)alpha=paint.operation==='destination-out'?alpha*(1-paint.alpha):paint.alpha+alpha*(1-paint.alpha);}return alpha;}};
+}
+
+function crowdRenderer(personHook) {
+  const start=html.indexOf('  const BunkerScene='),end=html.indexOf('  const bunkerCueLooks',start);
+  const source=html.slice(start,end).replace(/return\s*\{\s*drawBunkerRoom\s*,[^}]*\};/,`
+    const renderPerson=bunkerCrowdPerson;
+    bunkerCrowdPerson=(ctx,person,trip)=>{
+      const pose=renderPerson(ctx,person,trip||{progress:0,stride:0,pickupX:person.x,pickupY:person.foot,aisleX:person.x,reach:0,cup:0,rim:0});
+      notePerson(person,trip,pose);return trip?pose:null;
+    };
+    return {drawBunkerRoom,drawBunkerLight,drawBunkerCrowd,renderPerson};`);
+  return vm.runInNewContext(`${source}\nBunkerScene`,{notePerson:personHook||(()=>{})});
+}
+
+test('Every Bunker head profile stays solid through poses and overlapping crowd bands',()=>{
+  const renderer=crowdRenderer();
+  for(let shape=0;shape<4;shape++)for(const turn of [-1,0,1])for(const arms of [0,.5,1]){
+    const probe=crowdPaintProbe(),person={x:170,y:100,foot:385,head:22,body:49,variation:shape/3,shape,turn,
+      hipShift:turn*3,shoulderShift:-turn*4,headShift:turn,armLeft:arms,armRight:1-arms,gestureLeft:shape%3,gestureRight:(shape+1)%3,top:15};
+    const pose=renderer.renderPerson(probe.ctx,person,{progress:0,stride:0,pickupX:person.x,pickupY:person.foot,aisleX:person.x,reach:0,cup:0,rim:0});
+    if(!probe.paints.length)probe.ctx.fill();
+    for(const dx of [-.42,0,.42])for(const dy of [-.30,.15,.45])assert(probe.coverage(pose.skull+dx*pose.head,pose.y+dy*pose.head)>.99,`Shape ${shape}, turn ${turn}, arms ${arms}: skull interior must not become a nonzero-winding hole`);
+    assert(probe.paints.length<=3,'Solid heads use at most a handful of fills per person');
+  }
+  for(const [w,h]of [[390,844],[844,390],[1920,1080]])for(const time of [0,2.4,6.8,11.3]){
+    const probe=crowdPaintProbe(),heads=[],scene=crowdRenderer((_person,_trip,pose)=>heads.push(pose));
+    probe.ctx.globalCompositeOperation='destination-out';probe.ctx.globalAlpha=.2;
+    scene.drawBunkerCrowd(probe.ctx,w,h,{crowdTop:h*.72,stageY:h*.56,targetX:w*.48,compact:w<1000,reduced:false,bar:false},{time,playing:true,energy:.6});
+    assert(heads.length>10);
+    for(const head of heads)if(head.y>=h*.72&&head.y<h)assert(probe.coverage(head.skull,head.y)>.99,'Overlapping dancers cannot erase one another’s head');
+    assert.equal(probe.ctx.globalCompositeOperation,'destination-out');assert.equal(probe.ctx.globalAlpha,.2,'Crowd restores its caller’s canvas state');
+  }
+});
+
+test('Bunker trousers occupy about 45 percent of standing height and retain substantial width',()=>{
+  const renderer=crowdRenderer();
+  for(let shape=0;shape<4;shape++)for(const foot of [300,380,460]){
+    const probe=crowdPaintProbe(),head=20,y=75,person={x:150,y,foot,head,body:45,variation:shape/3,shape,top:0,armLeft:0,armRight:0};
+    renderer.renderPerson(probe.ctx,person,null);if(!probe.paints.length)probe.ctx.fill();
+    const body=probe.paints[0].paths;
+    const legs=body.filter(path=>Math.max(...path.map(p=>p[1]))>foot-head*.1&&Math.min(...path.map(p=>p[1]))<foot-head);
+    assert.equal(legs.length,2,'Two trouser legs reach the standing floor');
+    for(const leg of legs){
+      const share=(foot-Math.min(...leg.map(p=>p[1])))/(foot-y+head*1.03),width=Math.max(...leg.map(p=>p[0]))-Math.min(...leg.map(p=>p[0]));
+      assert(share>=.42&&share<=.49,`Leg share ${share} must leave a naturally longer torso`);
+      assert(width>=head*.78&&width<=head*1.65,'Thighs/calves are filled trousers, rather than thin sticks');
+    }
+  }
+  const probe=crowdPaintProbe(),person={x:150,y:90,foot:370,head:20,body:45,variation:.4,shape:3,top:0};
+  const pose=renderer.renderPerson(probe.ctx,person,{progress:1,stride:0,pickupX:420,pickupY:390,aisleX:320,reach:1,cup:1,rim:1,handX:452,handY:290});
+  assert.equal(pose.hand.x,452);assert.equal(pose.hand.y,290);assert.equal(pose.glass.x,452);assert.equal(pose.glass.y,290,'Longer torsos do not change the shared service handover point');
+});
