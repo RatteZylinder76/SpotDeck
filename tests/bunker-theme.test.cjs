@@ -1,9 +1,11 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
+const vm = require('node:vm');
 const { harness, html } = require('./spotdeck.test.cjs');
 
 const preferenceKey = 'spotdeck.facePreferences';
 const surfaces = ['bunkerRoom', 'bunkerLights', 'bunkerCrowd'];
+const facePanelId = 'playerFacePanel';
 const stagePreferences = {
   stageLighting: true,
   stageLightingIntensity: 'subtle',
@@ -37,11 +39,14 @@ function fixture({ width = 844, height = 390, dpr = 3, reduced = false, preferen
   const rectangle = (x, y, w, h) => ({x, y, left:x, top:y, width:w, height:h, right:x+w, bottom:y+h});
   const objects = {
     sceneSafeArea: rectangle(16, 8, width-32, height-16),
-    bunkerLedWall: rectangle(width*.19, height*.18, width*.62, height*.36),
+    bunkerLedWall: rectangle(width*.19, height*.40, width*.62, height*.22),
+    bunkerDj: rectangle(width*.41, height*.48, width*.18, height*.21),
     bunkerBooth: rectangle(width*.35, height*.68, width*.30, height*.13),
-    art: rectangle(width*.23, height*.27, height*.19, height*.19),
+    trackArtwork: rectangle(width*.23, height*.44, height*.15, height*.15),
+    trackSummary: rectangle(width*.37, height*.44, width*.14, height*.12),
+    art: rectangle(width*.23, height*.44, height*.15, height*.15),
     vibeFace: rectangle(width*.44, height*.50, width*.12, height*.19),
-    homeLyrics: rectangle(width*.51, height*.27, width*.24, height*.13),
+    homeLyrics: rectangle(width*.54, height*.44, width*.21, height*.13),
   };
   for (const [id, bounds] of Object.entries(objects)) h.nodes.get(id).getBoundingClientRect = () => bounds;
   h.window.getComputedStyle = node => ({ display: node.hidden ? 'none' : 'block', opacity: '1', visibility: 'visible' });
@@ -90,34 +95,38 @@ function addParentLinks(h) {
   h.document.createElement = tag => methods(element(tag));
   h.document.createComment = () => methods(element());
   const wall = methods(h.nodes.get('bunkerLedWall'));
-  const originals = ['trackArtwork', 'trackSummary', 'homeLyrics'].map(id => {
+  const dj = methods(h.nodes.get('bunkerDj'));
+  const originals = [['trackArtwork',wall],['trackSummary',wall],['homeLyrics',wall],[facePanelId,dj]].map(([id,destination]) => {
     const node = methods(h.nodes.get(id));
     const parent = h.document.createElement('div');
     const trailing = h.document.createElement('span');
     parent.append(node, trailing);
-    return {node, parent, trailing};
+    return {node, parent, trailing, destination};
   });
-  return {wall, originals};
+  const face = methods(h.nodes.get('vibeFace'));
+  h.nodes.get(facePanelId).appendChild(face);
+  return {face, originals};
 }
 
-test('Techno Bunker keeps the accessible player wall between the room and light layers', () => {
+test('Techno Bunker positions the LED wall low and layers lights above the actual DJ', () => {
   const picker = html.match(/<select\b[^>]*id="seasonSetting"[^>]*>([\s\S]*?)<\/select>/)?.[1];
   assert.match(picker ?? '', /<option value="bunker">/);
   assert.equal([...html.matchAll(/\bid="homeLyrics"/g)].length, 1, 'The same home lyrics are reused by every theme');
+  assert.equal([...html.matchAll(/\bid="vibeFace"/g)].length, 1, 'The same interactive Smiley is reused by every theme');
   const sceneStart = html.search(/<div\b[^>]*id="bunkerScenery"/);
   const sceneEnd = html.search(/<canvas\b[^>]*id="newYearCanvas"/);
   assert(sceneStart >= 0 && sceneEnd > sceneStart);
   const scene = html.slice(sceneStart, sceneEnd);
   assert(!/aria-hidden="true"/.test(scene.slice(0,scene.indexOf('>'))), 'Stage text is available to assistive technology');
   for (const id of surfaces) assert.match(scene, new RegExp(`<canvas\\b(?=[^>]*id="${id}")(?=[^>]*aria-hidden="true")`));
-  for (const id of ['bunkerRoom','bunkerLedWall','bunkerLights','bunkerCrowd','bunkerBooth']) assert(scene.includes(`id="${id}"`));
-  assert(scene.indexOf('id="bunkerRoom"') < scene.indexOf('id="bunkerLedWall"'));
-  assert(scene.indexOf('id="bunkerLedWall"') < scene.indexOf('id="bunkerLights"'));
+  const layerIds = ['bunkerRoom','bunkerLedWall','bunkerDj','bunkerLights','bunkerCrowd'];
+  for (const id of [...layerIds,'bunkerBooth']) assert(scene.includes(`id="${id}"`));
+  assert(!/aria-hidden="true"/.test(scene.match(/<[^>]+\bid="bunkerDj"[^>]*>/)?.[0] ?? ''), 'The DJ slot keeps the Smiley accessible');
   const css = html.match(/<style\b[^>]*>([\s\S]*?)<\/style>/)?.[1] ?? '';
   const blocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
   const layerOf = id => blocks.flatMap(([,selector,body]) =>
     selector.includes(`#${id}`) ? [...body.matchAll(/z-index\s*:\s*(\d+)/g)].map(([,level])=>Number(level)) : []);
-  for (const [order, id] of ['bunkerRoom','bunkerLedWall','bunkerLights','bunkerCrowd'].entries()) {
+  for (const [order, id] of layerIds.entries()) {
     const indexes = layerOf(id);
     assert(indexes.includes(order), `${id} has a defined stacking level`);
   }
@@ -127,15 +136,27 @@ test('Techno Bunker keeps the accessible player wall between the room and light 
     /isolation\s*:\s*isolate/.test(body) && /pointer-events\s*:\s*none/.test(body)));
   const shellAbove = blocks.some(([,selector,body]) => selector.trim() === '.shell' && /z-index\s*:\s*[1-9]/.test(body));
   assert(shellAbove && layerOf('bunkerScenery').includes(0), 'The stage scenery is behind the player controls');
-  assert(blocks.some(([,selector,body]) => selector.includes('bunker') && selector.includes('.face-panel') &&
+  const bunkerStyle = blocks.find(([,selector])=>selector.trim()==='.app[data-season="bunker"]')?.[2] ?? '';
+  const wallTop = Number(bunkerStyle.match(/--bunker-wall-top\s*:\s*([\d.]+)dvh/)?.[1]);
+  assert(wallTop>=39 && wallTop<=43, 'The LED wall sits lower in the desktop stage composition');
+  const wallStyle = blocks.find(([,selector])=>selector.trim()==='#bunkerLedWall')?.[2] ?? '';
+  assert.match(wallStyle,/top\s*:\s*var\(--bunker-wall-top\)/);
+  const raster = blocks.filter(([,selector])=>selector.includes('#bunkerLedWall')&&/::before|::after/.test(selector))
+    .map(([,selector,body])=>`${selector} {${body}}`).join('\n');
+  assert.match(raster,/repeating-linear-gradient\(90deg[^;]*repeating-linear-gradient\(0deg/s, 'The LED wall shows both axes of its modular panel seams');
+  assert.match(raster,/mask-size\s*:\s*var\(--bunker-pixel-pitch\)/, 'Individual LED pixels use a dedicated pitch');
+  assert(blocks.some(([,selector,body]) => selector.trim() === '#bunkerCoverPixels' && /image-rendering\s*:\s*pixelated/.test(body)));
+  assert(blocks.some(([,selector,body]) => selector.trim() === '#bunkerDj .face-panel' &&
     /position\s*:\s*fixed/.test(body) && /width\s*:/.test(body) && /height\s*:/.test(body)));
+  assert(blocks.some(([,selector,body]) => selector.trim() === '#bunkerDj .vibe-face' &&
+    /pointer-events\s*:\s*auto/.test(body)), 'The original face still receives its own pointer events');
   assert(blocks.some(([,selector,body]) => selector.includes('bunker') && /party-progress|#partyProgress/.test(selector) &&
     /position\s*:\s*absolute/.test(body)), 'The Party progress bar is out of the LED wall layout flow');
 });
 
 test('Bunker paints on the main animation loop and preserves stage lighting across theme and reload', () => {
   const h = fixture({preferences:stagePreferences});
-  const {wall, originals} = addParentLinks(h);
+  const {face, originals} = addParentLinks(h);
   const stages = surfaces.map(id => h.nodes.get(id));
   change(h, 'seasonSetting', 'bunker');
   h.step(180, 34);
@@ -147,13 +168,24 @@ test('Bunker paints on the main animation loop and preserves stage lighting acro
   assert.equal(saved(h).season, 'bunker');
   assert.equal(saved(h).homeLyrics, true);
   assertStagePreferences(h);
-  for (const {node} of originals) assert.equal(node.parentNode, wall);
+  for (const {node,destination} of originals) assert.equal(node.parentNode, destination);
+  assert.equal(face.parentNode,h.nodes.get(facePanelId));
   assert.equal(h.frames.size, 1);
   for (const canvas of stages) {
     assert.equal(canvas.hidden, false);
     assert(canvas.width > 0 && canvas.height > 0 && canvas.width*canvas.height < 5000000);
     assert(canvas.getContext().calls > 0);
   }
+  const cover = h.nodes.get('bunkerCoverPixels');
+  const image = h.nodes.get('art');
+  assert.equal(cover.hidden,true);
+  image.dataset.src='https://i.scdn.co/image/bunker-demo';
+  image.setAttribute('src',image.dataset.src);
+  Object.assign(image,{complete:true,naturalWidth:640,naturalHeight:480});
+  h.event(image,'load');
+  assert.equal(cover.hidden,false);
+  assert(cover.getContext().calls>0,'The LED raster reuses the already-loaded album cover');
+  assert.equal(image.getAttribute('src'),image.dataset.src);
   for (const [width, height] of [[390,844],[3840,2160]]) {
     h.window.innerWidth = width;
     h.window.innerHeight = height;
@@ -181,6 +213,8 @@ test('Bunker paints on the main animation loop and preserves stage lighting acro
   assert.equal(h.run('runtime.bunkerWorld.enabled'), false);
   assertStagePreferences(h);
   assert(stages.every(canvas => canvas.hidden));
+  assert.equal(cover.hidden,true);
+  assert.equal(image.getAttribute('src'),image.dataset.src);
   assert.equal(h.nodes.get('bunkerFlashSetting').checked, false, 'Flash opt-in resets when leaving the theme');
   for (const {node,parent,trailing} of originals) {
     assert.equal(node.parentNode, parent);
@@ -232,7 +266,9 @@ test('Bunker preview advances without Spotify, ends, and respects reduced motion
 });
 
 test('Hiding and waking Party controls skips the Bunker face transition and preserves stage anchors', () => {
-  const h = fixture({preferences:{season:'bunker',party:true}});
+  const h = fixture({preferences:{party:true}});
+  addParentLinks(h);
+  change(h, 'seasonSetting', 'bunker');
   const dock = h.document.createElement('div');
   const face = h.nodes.get('vibeFace');
   let faceLayoutReads = 0;
@@ -250,6 +286,7 @@ test('Hiding and waking Party controls skips the Bunker face transition and pres
   h.step(650, 50);
   assert.equal(h.nodes.get('app').dataset.controlsHidden, 'true');
   assert.equal(dock.inert, true);
+  assert.equal(h.nodes.get(facePanelId).parentNode,h.nodes.get('bunkerDj'));
   assert.equal(h.nodes.get('partyProgress').hidden, false);
   assert(Number(h.nodes.get('partyProgress').getAttribute('aria-valuenow')) > 25);
   assert.equal(anchors(), geometry);
@@ -261,6 +298,7 @@ test('Hiding and waking Party controls skips the Bunker face transition and pres
   h.step(80, 40);
   assert.equal(h.nodes.get('app').dataset.controlsHidden, 'false');
   assert.equal(dock.inert, false);
+  assert.equal(h.nodes.get(facePanelId).parentNode,h.nodes.get('bunkerDj'));
   assert.equal(anchors(), geometry);
   assert.equal(faceLayoutReads, readsBefore);
   assert.equal(faceAnimations, 0);
@@ -285,6 +323,69 @@ test('Preview ignores the session flash opt-in while ordinary motion is availabl
     seen.add(h.run('runtime.bunkerWorld.scene'));
   }
   assert(seen.has('drop'), 'The preview contains the accent-heavy cue');
+});
+
+test('Bunker bar transfers the glass at on-screen coordinates during the shared animation', () => {
+  const h = fixture({preferences:{season:'bunker'}});
+  const start = html.indexOf('  const BunkerScene=');
+  const end = html.indexOf('  const bunkerCueLooks', start);
+  assert(start>=0&&end>start);
+  const source = html.slice(start,end).replace(/return\s*\{\s*drawBunkerRoom\s*,[^}]*\};/, exports => `
+    const renderService = drawBunkerService;
+    drawBunkerService = (...args) => {
+      const before = args[0].calls;
+      const clipped = crowdClipActive();
+      const result = renderService(...args);
+      noteService(args[0].calls > before, clipped);
+      return result;
+    };
+    const planTrip = bunkerCrowdTrip;
+    bunkerCrowdTrip = (...args) => {
+      const trip = planTrip(...args);
+      if (trip) noteTrip(trip);
+      return trip;
+    };
+    const renderGlass = bunkerCounterGlass;
+    bunkerCounterGlass = (ctx,x,y,r,liquid,opacity=1) => {
+      if(liquid>.85&&opacity>.05)noteGlass(x,y);
+      return renderGlass(ctx,x,y,r,liquid,opacity);
+    };
+    ${exports}`);
+  const trips = [];
+  const servicePaints = [];
+  const glasses = [];
+  const ctx = h.nodes.get('bunkerCrowd').getContext();
+  let crowdClipped = false;
+  const clear = ctx.clearRect;
+  ctx.clearRect = function(...args) { crowdClipped=false; clear.apply(this,args); };
+  ctx.clip = () => { crowdClipped=true; };
+  const instrumented = vm.runInNewContext(`${source}\nBunkerScene`, {
+    crowdClipActive: ()=>crowdClipped,
+    noteService: (painted,clipped)=>servicePaints.push({painted,clipped}),
+    noteTrip: trip=>trips.push(trip),
+    noteGlass: (x,y)=>glasses.push({x,y}),
+  });
+  h.context.instrumentedCrowd = instrumented.drawBunkerCrowd;
+  h.run('BunkerScene.drawBunkerCrowd=instrumentedCrowd');
+  const originalSettings = h.store.get(preferenceKey);
+  const originalRequests = h.requests.length;
+  click(h,'previewBunker');
+  h.step(14500,80);
+  const handovers = trips.filter(trip=>Number.isFinite(trip.serviceX)&&Number.isFinite(trip.serviceY));
+  assert(handovers.length>0, 'The fixture goes through a real handover');
+  for (const {serviceX,serviceY,handX,handY} of handovers) {
+    assert(serviceX>0&&serviceX<=h.window.innerWidth&&serviceY>0&&serviceY<=h.window.innerHeight);
+    assert.equal(handX,serviceX);
+    assert.equal(handY,serviceY);
+  }
+  const {serviceX,serviceY} = handovers[0];
+  assert(glasses.some(({x,y})=>Math.hypot(x-serviceX,y-serviceY)<1), 'The filled glass reaches the same handover point');
+  assert(servicePaints.some(({painted})=>painted), 'The service renderer paints through the same stage frame');
+  assert(servicePaints.every(({clipped})=>!clipped), 'The crowd silhouette clip never crops bar service');
+  assert.equal(h.frames.size,1);
+  assert.equal(h.run('playback'),null);
+  assert.equal(h.store.get(preferenceKey),originalSettings);
+  assert.equal(h.requests.length,originalRequests);
 });
 
 test('Only opted-in, continuous local audio drops can trigger a Bunker accent', () => {
