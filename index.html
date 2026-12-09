@@ -1107,6 +1107,63 @@
     @media(max-height:430px){.home-lyrics{--line-size:clamp(11px,3vh,15px);gap:2px}.app[data-home-lyrics="true"] .face-panel{--home-lyrics-space:54px}.vice-radio{letter-spacing:.12em}}
     @media(prefers-reduced-motion:reduce){.app[data-season="vice"]{transition:none}}
 
+    #bunkerScenery{position:fixed;inset:0;z-index:0;isolation:isolate;pointer-events:none}
+    #bunkerScenery canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    #bunkerRoom{z-index:0} #bunkerLights{z-index:1} #bunkerCrowd{z-index:2}
+    .app[data-season="bunker"]{--bg:#18171e;--accent:#f2a3af;--glass:#28242fdb;--glass2:#1b1922f5;--glass-clear:#d7c5e11a;--glass-edge:#d6b7cd4d;
+      --bunker-side:21vw;--bunker-wall-top:21dvh;--bunker-wall-height:30dvh;--bunker-booth-side:32vw}
+    .app[data-season="bunker"] :is(.bg,.tint,.shade){visibility:hidden}
+    .app[data-season="bunker"] .now{display:block;padding:0;filter:none}
+    .app[data-season="bunker"] .ctrl.primary{background:#f2a3af;color:#26131d}
+    #bunkerLedWall{position:fixed;z-index:1;left:max(var(--bunker-side),var(--safe-l));right:max(var(--bunker-side),var(--safe-r));
+      top:var(--bunker-wall-top);height:var(--bunker-wall-height);padding:clamp(7px,2.1vmin,30px);display:grid;align-content:center;align-items:center;
+      grid-template-columns:clamp(44px,13dvh,142px) minmax(0,1fr) minmax(0,1.28fr);gap:clamp(7px,1.55vw,28px);pointer-events:none}
+    .app[data-season="bunker"][data-home-lyrics="false"] #bunkerLedWall{grid-template-columns:clamp(45px,14dvh,156px) minmax(0,1fr);padding-inline:clamp(8px,2.6vw,46px)}
+    #bunkerLedWall .art-wrap{width:100%;max-width:none;filter:none}
+    #bunkerLedWall #art{border-radius:1px;outline:1px solid #e7c9dc24;outline-offset:1px}
+    #bunkerLedWall .context{font-size:clamp(10px,1.25vmin,20px);color:#e6c6d6;margin-bottom:.36em}
+    #bunkerLedWall #title{font-size:clamp(15px,3.55vmin,49px);line-height:1.04;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-wrap:pretty}
+    #bunkerLedWall #artists{font-size:clamp(11px,1.9vmin,26px);color:#e5d7e5;margin-top:.32em}
+    #bunkerLedWall #spotifySyncNotice{font-size:clamp(10px,1.23vmin,16px);line-height:1.25;margin-top:.38em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+    #bunkerLedWall .party-progress{width:100%;height:3px;margin:.45em 0 0}
+    #bunkerLedWall #homeLyrics{--line-size:clamp(11px,2.24vmin,29px);width:100%;height:clamp(44px,17dvh,145px);min-width:0;
+      text-align:left;padding:0 0 0 clamp(5px,1vw,15px);border-inline-start:1px solid #f3d9e335;color:#fff4fb}
+    #bunkerLedWall .home-lyric-context{color:#e8cedd;opacity:.76}
+    #bunkerLedWall .home-lyrics-lines{inset-inline:clamp(6px,1vw,16px) 2px}
+    .app[data-season="bunker"] .now .face-panel{position:fixed;z-index:2;top:48.6dvh;left:50%;translate:-50% 0;
+      width:min(33vw,35dvh);height:24dvh;margin:0;padding:0;display:grid;place-items:center;overflow:visible}
+    .app[data-season="bunker"] .now .vibe-face{width:min(100%,23dvh);min-width:40px}
+    .app[data-season="bunker"] .face-orb{opacity:.42;filter:none;background:radial-gradient(ellipse,#15131c,transparent 71%)}
+    .app[data-season="bunker"] :is(.face-scene,.face-easteregg){visibility:hidden}
+    #bunkerHeadphones{display:none;position:absolute;inset:12% 18% 0;width:64%;height:auto;overflow:visible;pointer-events:none}
+    .app[data-season="bunker"] #bunkerHeadphones{display:block}
+    #bunkerBooth{position:fixed;z-index:3;top:66.7dvh;left:var(--bunker-booth-side);right:var(--bunker-booth-side);height:14.2dvh;
+      pointer-events:none;filter:drop-shadow(0 7px 10px #000b)}
+    .bunker-counter{position:absolute;z-index:1;inset:0 0 auto;height:24%;clip-path:polygon(8% 0,92% 0,100% 78%,99% 100%,1% 100%,0 78%);
+      background:linear-gradient(0deg,#18171c 0 20%,#72737a 21% 28%,#383940 29% 42%,#1d2027 74%,#0d0e13 100%)}
+    .bunker-booth-front{position:absolute;inset:15% 2.5% 0;clip-path:polygon(0 0,100% 0,98% 99%,2% 100%);
+      background:radial-gradient(ellipse at 50% 1%,#84435935,transparent 58%),linear-gradient(180deg,#38333b,#222126 35%,#101014 95%);
+      box-shadow:inset 0 5px 10px #050407a3,inset 0 1px 0 #7b6e74}
+    .bunker-booth-front::before{content:"";position:absolute;inset:15% 7% 16%;
+      background:radial-gradient(ellipse,#0d0b10 1px,transparent 1.5px) 0 0/4px 4px,linear-gradient(175deg,#38333b,#17151b);
+      border:1px solid #77717a42;box-shadow:inset 0 4px 8px #0e0b13c7,0 1px 0 #c4b4c128}
+    .bunker-booth-front::after{content:"";position:absolute;inset:2% 3%;border-inline:1px solid #8280884d;
+      background:repeating-linear-gradient(90deg,transparent 0 calc(100% / 3 - 2px),#09090ecc calc(100% / 3 - 2px) calc(100% / 3 - 1px),#69646a5e calc(100% / 3 - 1px) calc(100% / 3))}
+    .app[data-season="bunker"] #connect{left:max(5vw,var(--safe-l));top:auto;bottom:max(15dvh,calc(var(--safe-b) + 52px));transform:none}
+    .app:not([data-season="bunker"]) .bunker-controls,.app[data-season="bunker"] .stage-lighting-global{display:none}
+    @media (max-height:475px) and (orientation:landscape){
+      .app[data-season="bunker"]{--bunker-side:17vw;--bunker-wall-top:18dvh;--bunker-wall-height:34dvh}
+      .app[data-season="bunker"] #connect{font-size:12px;padding:10px 12px}
+    }
+    @media (orientation:portrait){
+      .app[data-season="bunker"]{--bunker-side:10vw;--bunker-wall-top:19dvh;--bunker-wall-height:32dvh;--bunker-booth-side:27vw}
+      #bunkerLedWall{grid-template-columns:clamp(44px,15vw,86px) minmax(0,1fr);grid-template-areas:"cover details" "lyrics lyrics";gap:6px 12px}
+      #bunkerLedWall .art-wrap{grid-area:cover} #bunkerLedWall .meta{grid-area:details}
+      #bunkerLedWall #homeLyrics{grid-area:lyrics;height:clamp(42px,10dvh,86px);text-align:center;border:0;padding:0}
+      .app[data-season="bunker"] .now .face-panel{width:44vw}
+      .app[data-season="bunker"] #connect{left:50%;transform:translateX(-50%);white-space:nowrap;bottom:max(15dvh,calc(var(--safe-b) + 64px))}
+    }
+
 </style>
 </head>
 <body>
@@ -1118,6 +1175,11 @@
   <canvas id="eveningBackdrop" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="eveningRain" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="workshopBackdrop" aria-hidden="true" hidden width="1" height="1"></canvas>
+  <div id="bunkerScenery" aria-hidden="true" hidden>
+    <canvas id="bunkerRoom" hidden width="1" height="1"></canvas>
+    <canvas id="bunkerLights" hidden width="1" height="1"></canvas>
+    <canvas id="bunkerCrowd" hidden width="1" height="1"></canvas>
+  </div>
   <canvas id="newYearCanvas" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="festiveAmbient" aria-hidden="true" hidden></canvas>
   <canvas id="viceAmbient" aria-hidden="true" hidden></canvas>
@@ -1180,11 +1242,12 @@
   <div class="shell">
     <div style="min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto">
       <main class="now">
-        <div class="art-wrap">
+        <div id="bunkerLedWall" role="group" aria-label="LED-Wand der Bühne" hidden></div>
+        <div class="art-wrap" id="trackArtwork">
           <span class="cover-ghost" id="coverGhost" aria-hidden="true"></span>
           <img id="art" alt="Albumcover">
         </div>
-        <div class="meta">
+        <div class="meta" id="trackSummary">
           <div class="context">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
             <span id="album">Spotify</span>
@@ -1198,6 +1261,7 @@
         <aside class="face-panel" aria-label="Vibe Face">
           <div class="vibe-face paused" id="vibeFace" role="button" tabindex="0" aria-label="Animiertes Musikgesicht">
             <span id="newYearFaceHat" aria-hidden="true"></span>
+            <svg id="bunkerHeadphones" aria-hidden="true" viewBox="0 0 100 74" fill="none"><path d="M8 52V40a42 39 0 0 1 84 0v12" stroke="#9f91a3" stroke-width="4" stroke-linecap="round"/><path d="M8 42h5v24H8a6 6 0 0 1-6-6V48a6 6 0 0 1 6-6Zm79 0h5a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6h-5Z" fill="#302b36" stroke="#9889a3" stroke-width="1.7"/></svg>
             <div class="face-orb" aria-hidden="true"></div>
             <div class="face-eye left" id="faceEyeLeft"></div>
             <div class="face-eye right" id="faceEyeRight"></div>
@@ -1237,6 +1301,7 @@
             </svg>
           </div>
         <div class="home-lyrics" id="homeLyrics" role="group" aria-label="Synchronisierte Lyrics auf dem Homescreen" hidden><div class="home-lyrics-lines" id="homeLyricsLines"><div class="home-lyric-context" id="homeLyricPrev"></div><div class="home-lyric-current" id="homeLyricCurrent"></div><div class="home-lyric-context" id="homeLyricNext"></div></div><div class="home-lyrics-lines home-lyrics-outgoing" id="homeLyricsOutgoing" aria-hidden="true" hidden><div class="home-lyric-context" id="homeLyricOldPrev"></div><div class="home-lyric-current" id="homeLyricOldCurrent"></div><div class="home-lyric-context" id="homeLyricOldNext"></div><div class="home-lyric-context" id="homeLyricIncoming"></div></div></div></aside>
+        <div id="bunkerBooth" aria-hidden="true" hidden><div class="bunker-counter"></div><div class="bunker-booth-front"></div></div>
       </main>
 
       <div class="timeline" id="progress">
@@ -1378,12 +1443,17 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.08.1" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.09.1" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
         <h3 id="partyTitle">Party &amp; Jahreszeiten</h3>
-        <label class="label" for="seasonSetting">Theme</label><select class="setting-field" id="seasonSetting"><option value="winter">Weihnachten &amp; Winter</option><option value="newyear">Silvester · Mitternacht am Winterhafen</option><option value="halloween">Halloween</option><option value="off">Standard</option><option value="vice">Vice Nights · GTA-inspiriert</option><option value="evening">Abendlicht</option><option value="workshop">Mitternachtswerkstatt</option></select>
+        <label class="label" for="seasonSetting">Theme</label><select class="setting-field" id="seasonSetting"><option value="winter">Weihnachten &amp; Winter</option><option value="newyear">Silvester · Mitternacht am Winterhafen</option><option value="halloween">Halloween</option><option value="off">Standard</option><option value="vice">Vice Nights · GTA-inspiriert</option><option value="evening">Abendlicht</option><option value="workshop">Mitternachtswerkstatt</option><option value="bunker">Techno-Bunker</option></select>
+        <div class="bunker-controls">
+          <button type="button" class="setting-action glass glass-clear" id="previewBunker">Bunker-Lichtshow ansehen</button>
+          <label class="setting-row"><span>Kurze weiße Lichtakzente im Bunker</span><input type="checkbox" id="bunkerFlashSetting"></label>
+          <p class="setting-note" id="bunkerSource">Ruhiges Licht, bis Tempo verfügbar ist.</p>
+        </div>
         <p class="setting-note evening-controls">Sanftes Wippen und keine Überraschungsszenen. Über „Ambient-Hintergrund“ kannst du Regen und Lichtreflexe ausblenden.</p>
         <div class="workshop-controls">
           <label class="label" for="workshopPreviewChoice">Werkstattszene</label>
@@ -1412,7 +1482,7 @@
           </div>
         </div>
         <div class="vice-controls"><label class="label" for="viceCycleMode">Vice-Nights-Auswahl</label><select class="setting-field" id="viceCycleMode"><option value="manual">Manuell</option><option value="auto">Auto · alle fünf Minuten</option></select><label class="label" for="viceMood">Stimmung</label><select class="setting-field" id="viceMood"><option value="sunset">Sunset Drive</option><option value="night">Neon Night</option><option value="dawn">Early Morning</option></select><p class="setting-note" id="viceCycleStatus"></p><label class="label" for="viceIntensity">Vice-Nights-Intensität</label><select class="setting-field" id="viceIntensity"><option value="calm">Ruhiger Gangsterfilm</option><option value="party">Party &amp; Nervenkitzel</option><option value="action">Mehr Action</option></select><label class="setting-row"><span>Action · Verfolgungen, Diebstahl &amp; Polizei</span><input type="checkbox" id="viceAction"></label><label class="setting-row"><span>Smiley-Accessoires</span><input type="checkbox" id="viceAccessories"></label><label class="label" for="vicePreviewChoice">Vice-Nights-Szene auswählen</label><select class="setting-field" id="vicePreviewChoice"><option value="random">Überraschung</option></select><button class="setting-action glass glass-clear" id="previewVice">Vice-Nights-Szene zeigen</button><p class="setting-note" id="viceAutoStatus" role="status"></p><button class="setting-action glass glass-clear" id="enableViceAuto" hidden>Automatische Szenen einschalten</button><p class="setting-note">Die Stimmungs-Auswahl oben regelt Sunset, Nacht und Morgen. Szenen laufen unabhängig davon automatisch: erste Szene nach etwa 12 Sekunden, danach bei „Normal“ etwa 40–65 Sekunden Pause. „Automatische Überraschungen“ muss eingeschaltet sein.</p><details class="advanced-settings"><summary>34 Vice-Nights-Ideen anpassen</summary><div class="festive-list" id="viceFeatureList"></div></details></div>
-        <label class="setting-row"><span>Show-Modus · nur × holt die Bedienung zurück</span><input type="checkbox" id="showModeSetting"></label><p class="setting-note">Im Show-Modus bleiben Mausbewegung, Berührung und Tasten ohne Aufwecken. Das kleine × oben links beendet den Show-Modus.</p><label class="setting-row"><span>Drei Lyricszeilen unter dem Smiley</span><input type="checkbox" id="homeLyricsSetting"></label>
+        <label class="setting-row"><span>Show-Modus · nur × holt die Bedienung zurück</span><input type="checkbox" id="showModeSetting"></label><p class="setting-note">Im Show-Modus bleiben Mausbewegung, Berührung und Tasten ohne Aufwecken. Das kleine × oben links beendet den Show-Modus.</p><label class="setting-row"><span id="homeLyricsLabel">Drei Lyricszeilen unter dem Smiley</span><input type="checkbox" id="homeLyricsSetting"></label>
         <label class="setting-row"><span>Party-Modus</span><input type="checkbox" id="partySetting"></label>
         <p class="setting-note">Die Bedienung blendet sich nach 8 Sekunden aus. Taste, Mausbewegung oder Berührung holt sie zurück. Auch „Party-Modus beenden“ blendet sich aus. Escape beendet den Party-Modus, wenn kein Dialog geöffnet ist.</p>
         <label class="label" for="halloweenEffects">Saison-Überraschungen</label>
@@ -1447,7 +1517,7 @@
           <p class="setting-note" id="newYearTimeStatus" role="status">Zeitzone Berlin. Gerätezeit bis zum ersten Abgleich.</p>
         </details>
       </section>
-      <section class="party-section" aria-labelledby="stageLightingTitle">
+      <section class="party-section stage-lighting-global" aria-labelledby="stageLightingTitle">
         <h3 id="stageLightingTitle">Bühnenlicht</h3>
         <label class="setting-row"><span>Bühnenlicht in allen Themes</span><input type="checkbox" id="stageLightingSetting"></label>
         <label class="label" for="stageShowStyle">Lichtshow</label>
@@ -1534,8 +1604,8 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.08.1</strong>
-        <span id="appReleaseDate">Stand: 08.12.2026</span>
+        <strong id="appVersion">Version 2026.12.09.1</strong>
+        <span id="appReleaseDate">Stand: 09.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
     </div>
@@ -2218,7 +2288,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.08.1","releasedAt":"2026-12-08","sourceId":"7474fd07beff85d455324da7c0e10a2a6832b03a2a0e2c01175a40b254a67729"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.09.1","releasedAt":"2026-12-09","sourceId":"e6c0b0cdd064639f7d536fa82c8241e636f8dba7cc892155b1f4b734e8879676"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -2396,7 +2466,7 @@ THE SOFTWARE.
       for(const key of ["sound","party","ambient","surprises","tempoLookup","magicMode","winterStorm","showMode","homeLyrics","viceAction","viceAccessories"])if(typeof saved[key]==="boolean")defaults[key]=saved[key];
       for(const [key,a,b]of [["manualBpm",30,400],["beatOffset",-2000,2000],["lyricsOffset",-5000,5000]])if(typeof saved[key]==="number"&&Number.isFinite(saved[key])&&saved[key]>=a&&saved[key]<=b)defaults[key]=saved[key];
       if([.5,2,"original"].includes(saved.tempoFactor))defaults.tempoFactor=saved.tempoFactor;
-      if(["winter","halloween","off","vice","evening","workshop","newyear"].includes(saved.season))defaults.season=saved.season;
+      if(["winter","halloween","off","vice","evening","workshop","newyear","bunker"].includes(saved.season))defaults.season=saved.season;
       defaults.halloween=defaults.season==="halloween";
       const festiveKeys=["aurora","lights","star","gifts","reindeer","train","elf","baubles","frost","gingerbread","tree","chimney","forest","village","globe","constellation","angel","candy","bells","unwrap","snowmanBuild","snowballFight","wand","levitate","spellbook","broom","candles","wizardlook"];
       if(Array.isArray(saved.festiveDisabled))defaults.festiveDisabled=[...new Set(saved.festiveDisabled.filter(key=>festiveKeys.includes(key)))];
@@ -3180,7 +3250,8 @@ THE SOFTWARE.
       timedSection("vice-world",()=>viceWorld.tick(now));
       if(eveningBackdrop.canvas.hidden===false)timedSection("evening",()=>tickEvening(now));
       if(activeSeason()==="workshop")timedSection("workshop",()=>tickWorkshop(now));
-      if(facePreferences.stageLighting||stageLighting.preview)timedSection("stage-lighting",()=>stageLighting.tick(now));
+      if(bunkerWorld.enabled)timedSection("bunker",()=>bunkerWorld.tick(now));
+      else if(facePreferences.stageLighting||stageLighting.preview)timedSection("stage-lighting",()=>stageLighting.tick(now));
       observeFrame(now,performance.now()-workStart);
       if(vibeEggUntil && performance.now()>=vibeEggUntil){
         vibeFace.classList.remove("easteregg");
@@ -4565,7 +4636,7 @@ THE SOFTWARE.
   const partyPresentation={value:0,from:0,target:0,start:0};
   let partyWakeKey=null;
   const effects={queue:[],active:null,hiddenAt:null,viceDueSince:null,surprisesEnabled:null,nextAt:performance.now()+60000,last:new Map(),lastKind:"",lastWordKey:""};
-  function activeSeason(){return facePreferences.halloween?"halloween":["winter","vice","evening","workshop","newyear"].includes(facePreferences.season)?facePreferences.season:"off"}
+  function activeSeason(){return facePreferences.halloween?"halloween":["winter","vice","evening","workshop","newyear","bunker"].includes(facePreferences.season)?facePreferences.season:"off"}
   const winterLayer=$("winterLayer"),winterSnowCanvas=$("winterSnow"),winterCap=$("winterSnowCap");
   const winterKinds=["sleigh","hat","scarf","freeze","snowman","shake"];
   const winterVisuals={
@@ -11195,7 +11266,980 @@ THE SOFTWARE.
     }
   });
 
+  const BunkerScene=(()=>{
+function bunkerLimit(value, low=0, high=1) {
+  return Math.max(low, Math.min(high, Number.isFinite(value) ? value : low));
+}
+
+function bunkerShape(ctx, fill, points) {
+  ctx.fillStyle=fill;
+  ctx.beginPath();
+  ctx.moveTo(...points[0]);
+  for(let i=1;i<points.length;i++)ctx.lineTo(...points[i]);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function bunkerEllipse(ctx, fill, x, y, rx, ry) {
+  if(rx<=0||ry<=0)return;
+  ctx.fillStyle=fill;
+  ctx.beginPath();
+  ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+  ctx.fill();
+}
+
+function bunkerGlow(ctx, x, y, rx, ry, rgb, opacity) {
+  if(opacity<.003||rx<=0||ry<=0)return;
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(rx,ry);
+  const glow=ctx.createRadialGradient(0,0,0,0,0,1);
+  glow.addColorStop(0,`rgba(${rgb},${opacity})`);
+  glow.addColorStop(.24,`rgba(${rgb},${opacity*.62})`);
+  glow.addColorStop(.72,`rgba(${rgb},${opacity*.15})`);
+  glow.addColorStop(1,`rgba(${rgb},0)`);
+  ctx.fillStyle=glow;
+  ctx.fillRect(-1,-1,2,2);
+  ctx.restore();
+}
+
+function bunkerRig(w,h,stageY,compact) {
+  const count=compact?5:7;
+  return Array.from({length:count},(_,index)=>{
+    const fraction=index/(count-1);
+    const fan=Math.abs(fraction-.5)*2;
+    return {x:w*(.084+fraction*.832),y:Math.min(h*.195,stageY*.27)+h*.033*fan**1.5};
+  });
+}
+
+function bunkerDisplayHousing(ctx, box, w, h, near) {
+  if(!box||box.width<8||box.height<8)return;
+  const {x,y,width,height}=box;
+  const right=x+width,bottom=y+height,compact=h<500||w<620;
+  const edge=bunkerLimit(Math.min(width,height)*.052,3,14);
+  const retreat=near?-1:1;
+  const frame=ctx.createLinearGradient(x,y,right,bottom);
+  frame.addColorStop(0,'#2c303c');
+  frame.addColorStop(.23,'#10151f');
+  frame.addColorStop(.81,'#131826');
+  frame.addColorStop(1,'#482232');
+  bunkerShape(ctx,'#070911',[[x-edge,y-edge*.9],[right+edge,y-edge*.8],[right+edge+retreat*edge*.6,bottom+edge*1.1],[x-edge+retreat*edge*.6,bottom+edge*1.2]]);
+  bunkerShape(ctx,frame,[[x-edge*.65,y-edge*.64],[right+edge*.65,y-edge*.64],[right+edge*.65,bottom+edge*.65],[x-edge*.65,bottom+edge*.65]]);
+  const panel=ctx.createLinearGradient(0,y,0,bottom);
+  panel.addColorStop(0,near?'#151d2b':'#121721');
+  panel.addColorStop(.53,'#0c1019');
+  panel.addColorStop(1,near?'#201621':'#181421');
+  ctx.fillStyle=panel;
+  ctx.fillRect(x,y,width,height);
+  ctx.strokeStyle='#c73c6133';
+  ctx.lineWidth=Math.max(.65,edge*.12);
+  ctx.strokeRect(x-edge*.16,y-edge*.16,width+edge*.32,height+edge*.32);
+  ctx.strokeStyle='#9fb7ce13';
+  ctx.lineWidth=.6;
+  ctx.beginPath();
+  for(let offset=y+4;offset<bottom;offset+=compact?8:6){
+    ctx.moveTo(x,offset);
+    ctx.lineTo(right,offset);
+  }
+  ctx.stroke();
+  for(const [px,py] of [[x-edge*.39,y-edge*.40],[right+edge*.38,y-edge*.40],[x-edge*.39,bottom+edge*.36],[right+edge*.38,bottom+edge*.36]]){
+    bunkerEllipse(ctx,'#92a2b162',px,py,edge*.105,edge*.105);
+  }
+}
+
+function bunkerCellarConcrete(ctx,w,h,compact) {
+  // Pairs of pores and grazed aggregate remain attached to the static room layer.
+  for(let i=0;i<(compact?710:1440);i++){
+    const salt=i*2.319789;
+    const u=Math.sin(salt*12.971+.72)*13217.97;
+    const v=Math.sin(salt*7.133+1.79)*9731.32;
+    const x=(u-Math.floor(u))*w,y=(v-Math.floor(v))*h;
+    const chip=.42+.81*Math.abs(Math.sin(salt*2.7));
+    ctx.fillStyle=i%3===0?'#aaa8a122':'#07080c27';
+    ctx.fillRect(x,y,chip*(i%9===0?2.45:1.04),chip*.72);
+  }
+}
+
+function bunkerCellarWall(ctx,w,h,vanish,stageY,side,compact) {
+  const near=side<0?0:w,far=vanish+side*w*.263;
+  const nearHead=h*.197,farHead=stageY*.52;
+  const nearFloor=h*.998,farFloor=stageY+2;
+  const wall=ctx.createLinearGradient(near,0,far,0);
+  wall.addColorStop(0,side<0?'#49454c':'#57434a');
+  wall.addColorStop(.24,'#40373c');
+  wall.addColorStop(.68,'#2f2c33');
+  wall.addColorStop(1,'#191a22');
+  bunkerShape(ctx,wall,[[near,nearHead],[far,farHead],[far,farFloor],[near,nearFloor]]);
+  const point=(across,down)=>{
+    const x=near+(far-near)*across;
+    const edgeTop=nearHead+(farHead-nearHead)*across;
+    const edgeBottom=nearFloor+(farFloor-nearFloor)*across;
+    return [x,edgeTop+(edgeBottom-edgeTop)*down];
+  };
+  ctx.strokeStyle='#09090e95';
+  ctx.lineWidth=Math.max(.65,h*.00108);
+  ctx.beginPath();
+  const courses=compact?5:7;
+  for(let row=1;row<courses;row++){
+    const down=row/courses;
+    ctx.moveTo(...point(0,down));
+    ctx.lineTo(...point(1,down));
+    for(let i=0;i<5;i++){
+      const across=(i+.28+(row%2)*.48)/5.5;
+      if(across>.94)continue;
+      ctx.moveTo(...point(across,down));
+      ctx.lineTo(...point(across,down+1/courses));
+    }
+  }
+  ctx.stroke();
+  ctx.strokeStyle='#a092902b';
+  ctx.lineWidth=Math.max(.56,h*.00084);
+  ctx.beginPath();
+  for(let row=1;row<courses;row++){
+    const down=(row+.026)/courses;
+    ctx.moveTo(...point(0,down));
+    ctx.lineTo(...point(1,down));
+  }
+  ctx.stroke();
+  for(let row=1;row<courses;row++){
+    for(let i=0;i<(compact?3:6);i++){
+      const across=(i+.26+(row%2)*.42)/(compact?3.5:6.5);
+      const [x,y]=point(across,(row-.42)/courses);
+      const r=Math.max(.63,h*.00212*(1-across*.63));
+      bunkerEllipse(ctx,'#100e14b9',x,y,r,r*.75);
+      bunkerEllipse(ctx,'#a8927a36',x+r*.41,y+r*.48,r*.55,r*.18);
+    }
+  }
+  // Black utility pipe and anchors follow the wall into the back of the cellar.
+  const pipeNear=point(0,.29),pipeFar=point(.96,.30),size=Math.max(1.3,Math.min(w,h)*.006);
+  ctx.lineCap='round';
+  for(const [color,lineWidth,offset] of [['#090a0f',size,0],['#555259',size*.28,-size*.24]]){
+    ctx.strokeStyle=color;
+    ctx.lineWidth=lineWidth;
+    ctx.beginPath();
+    ctx.moveTo(pipeNear[0],pipeNear[1]+offset);
+    ctx.lineTo(pipeFar[0],pipeFar[1]+offset);
+    ctx.stroke();
+  }
+  ctx.fillStyle='#77758072';
+  for(const across of [.115,.38,.63,.79,.92]){
+    const [x,y]=point(across,.295);
+    ctx.fillRect(x-size*.17,y-size*.59,size*.34,size*1.1);
+  }
+}
+
+function bunkerCellarVault(ctx,w,h,vanish,stageY,compact) {
+  const roof=ctx.createLinearGradient(0,0,0,stageY*.74);
+  roof.addColorStop(0,'#383940');
+  roof.addColorStop(.35,'#302d35');
+  roof.addColorStop(.82,'#222128');
+  roof.addColorStop(1,'#241d26');
+  ctx.fillStyle=roof;
+  ctx.beginPath();
+  ctx.moveTo(0,0);
+  ctx.lineTo(w,0);
+  ctx.lineTo(w,h*.282);
+  ctx.bezierCurveTo(w*.858,h*.236,vanish+w*.346,stageY*.58,vanish+w*.267,stageY*.66);
+  ctx.quadraticCurveTo(vanish,stageY*.36,vanish-w*.267,stageY*.66);
+  ctx.bezierCurveTo(vanish-w*.345,stageY*.56,w*.145,h*.244,0,h*.282);
+  ctx.closePath();
+  ctx.fill();
+
+  const distances=compact?[1,.77,.53,.26,.04]:[1,.83,.65,.47,.29,.07];
+  const dimension=(distance)=>({
+    span:w*(.625-distance*.362),spring:h*(.411+.045*distance),
+    rise:h*(.526-distance*.330),floor:h*(1.021-distance*(1.021-stageY/h)),
+    slab:h*(.065-.035*distance),mass:w*(.044-.023*distance)
+  });
+  const point=(dimensions,portion,inset=0)=>{
+    const angle=Math.PI*(1-portion);
+    return [vanish+Math.cos(angle)*(dimensions.span-inset*.44),dimensions.spring-Math.sin(angle)*(dimensions.rise-inset)];
+  };
+  const segments=compact?22:34;
+  for(const distance of distances){
+    const beam=dimension(distance);
+    const inner=Array.from({length:segments+1},(_,i)=>point(beam,i/segments,beam.slab));
+    const outer=Array.from({length:segments+1},(_,i)=>point(beam,i/segments,-beam.slab*.23));
+    const surface=ctx.createLinearGradient(0,beam.spring-beam.rise,0,beam.spring);
+    surface.addColorStop(0,'#5d595b');
+    surface.addColorStop(.24,'#49464c');
+    surface.addColorStop(.68,'#39343b');
+    surface.addColorStop(1,'#302d34');
+    bunkerShape(ctx,surface,[...outer,...inner.slice().reverse()]);
+    const soffit=ctx.createLinearGradient(0,beam.spring-beam.rise*.86,0,beam.spring+beam.slab*.72);
+    soffit.addColorStop(0,'#0e1119');
+    soffit.addColorStop(.56,'#24232c');
+    soffit.addColorStop(1,'#382d35');
+    bunkerShape(ctx,soffit,[...inner,...inner.slice().reverse().map(([x,y])=>[vanish+(x-vanish)*.952,y+beam.slab*.41])]);
+    ctx.strokeStyle='#9f8c8449';
+    ctx.lineWidth=Math.max(.65,beam.slab*.057);
+    ctx.beginPath();
+    ctx.moveTo(...outer[0]);
+    for(const joint of outer.slice(1))ctx.lineTo(...joint);
+    ctx.stroke();
+    for(const side of [-1,1]){
+      const outerX=vanish+side*(beam.span+beam.mass*.49),inside=vanish+side*(beam.span-beam.mass*.33);
+      const foot=beam.floor,capital=beam.spring+beam.slab*.54;
+      const column=ctx.createLinearGradient(outerX,0,inside,0);
+      column.addColorStop(0,'#0d1017');
+      column.addColorStop(.34,'#444048');
+      column.addColorStop(.75,'#575059');
+      column.addColorStop(1,'#473841');
+      bunkerShape(ctx,column,[[outerX,beam.spring-beam.slab*.19],[inside,beam.spring+beam.slab*.15],[inside,foot],[outerX,foot+beam.slab*.19]]);
+      bunkerShape(ctx,'#1c1c24',[[inside,capital],[inside-side*beam.mass*.58,capital+beam.slab*.29],
+        [inside-side*beam.mass*.52,foot-beam.slab*.16],[inside,foot]]);
+      bunkerShape(ctx,'#50434a',[[outerX+side*beam.mass*.14,capital-beam.slab*.34],[inside-side*beam.mass*.54,capital],
+        [inside-side*beam.mass*.53,capital+beam.slab*.19],[outerX+side*beam.mass*.11,capital-beam.slab*.13]]);
+      ctx.strokeStyle='#a79a8541';
+      ctx.lineWidth=Math.max(.66,beam.slab*.052);
+      ctx.beginPath();
+      ctx.moveTo(inside-side*beam.mass*.52,capital+beam.slab*.16);
+      ctx.lineTo(inside-side*beam.mass*.48,foot-beam.slab*.16);
+      ctx.stroke();
+    }
+  }
+}
+
+function drawBunkerRoom(ctx,w,h,layout) {
+  if(w<2||h<2)return;
+  const {compact,reduced}=layout;
+  const stageY=bunkerLimit(layout.stageY,h*.43,h*.94),vanish=bunkerLimit(layout.targetX,w*.37,w*.64);
+  const unit=Math.min(w,h),haze=reduced?.57:1;
+  const wallLeft=vanish-w*.264,wallRight=vanish+w*.264;
+  ctx.clearRect(0,0,w,h);
+  ctx.save();
+  ctx.lineJoin='round';
+  const room=ctx.createLinearGradient(0,0,0,h);
+  room.addColorStop(0,'#26262c');
+  room.addColorStop(.33,'#171922');
+  room.addColorStop(.73,'#15141c');
+  room.addColorStop(1,'#101218');
+  ctx.fillStyle=room;
+  ctx.fillRect(0,0,w,h);
+
+  // Poured wall panels catch a little reflected light under the low ceiling.
+  const back=ctx.createLinearGradient(0,stageY*.30,0,stageY);
+  back.addColorStop(0,'#171921');
+  back.addColorStop(.42,'#3b3b44');
+  back.addColorStop(.85,'#312a34');
+  back.addColorStop(1,'#221d28');
+  ctx.fillStyle=back;
+  ctx.fillRect(wallLeft,stageY*.28,wallRight-wallLeft,stageY*.72);
+  ctx.strokeStyle='#10121b9f';
+  ctx.lineWidth=Math.max(.7,h*.00126);
+  ctx.beginPath();
+  for(let i=1;i<13;i++){
+    const x=wallLeft+(wallRight-wallLeft)*i/13;
+    ctx.moveTo(x,stageY*.30);
+    ctx.lineTo(x,stageY);
+  }
+  for(const fraction of [.56,.68,.82,.96]){
+    ctx.moveTo(wallLeft,stageY*fraction);
+    ctx.lineTo(wallRight,stageY*fraction);
+  }
+  ctx.stroke();
+  bunkerCellarWall(ctx,w,h,vanish,stageY,-1,compact);
+  bunkerCellarWall(ctx,w,h,vanish,stageY,1,compact);
+
+  const floor=ctx.createLinearGradient(0,stageY,0,h);
+  floor.addColorStop(0,'#51454e');
+  floor.addColorStop(.18,'#3e3643');
+  floor.addColorStop(.70,'#302e38');
+  floor.addColorStop(1,'#242631');
+  bunkerShape(ctx,floor,[[0,h*.998],[wallLeft,stageY],[wallRight,stageY],[w,h*.998],[w,h],[0,h]]);
+  ctx.strokeStyle='#080b125b';
+  ctx.lineWidth=Math.max(.72,unit*.00145);
+  ctx.beginPath();
+  for(const fraction of [.05,.18,.32,.49,.67,.83,.96]){
+    ctx.moveTo(vanish+(w*fraction-vanish)*.48,stageY+4);
+    ctx.lineTo(w*fraction,h);
+  }
+  for(const fraction of [.11,.24,.42,.68]){
+    const y=stageY+(h-stageY)*fraction;
+    const left=wallLeft*(1-fraction);
+    const right=wallRight+(w-wallRight)*fraction;
+    ctx.moveTo(left,y);
+    ctx.lineTo(right,y);
+  }
+  ctx.stroke();
+
+  bunkerCellarVault(ctx,w,h,vanish,stageY,compact);
+  bunkerCellarConcrete(ctx,w,h,compact);
+  // Reflected light helps read the concrete and floor even during the quieter cues.
+  bunkerGlow(ctx,vanish,stageY*.89,w*.43,h*.32,'174,38,53',.27*haze);
+  bunkerGlow(ctx,w*.17,stageY*.66,w*.23,h*.27,'174,53,67',.21*haze);
+  bunkerGlow(ctx,w*.83,stageY*.72,w*.23,h*.30,'168,48,69',.23*haze);
+  bunkerGlow(ctx,w*.46,h*.142,w*.50,h*.185,'137,142,179',.135*haze);
+  bunkerGlow(ctx,w*.42,stageY+h*.12,w*.31,h*.091,'123,142,179',.14*haze);
+
+  const riser=w*(compact?.22:.255),lip=unit*.022;
+  const platform=ctx.createLinearGradient(0,stageY-lip,0,stageY+lip);
+  platform.addColorStop(0,'#3b3a43');
+  platform.addColorStop(1,'#282832');
+  bunkerShape(ctx,platform,[[vanish-riser*.85,stageY-lip],[vanish+riser*.85,stageY-lip],
+    [vanish+riser,stageY+lip*.76],[vanish-riser,stageY+lip*.76]]);
+  bunkerShape(ctx,'#151823',[[vanish-riser,stageY+lip*.76],[vanish+riser,stageY+lip*.76],
+    [vanish+riser,stageY+lip*1.45],[vanish-riser,stageY+lip*1.45]]);
+  ctx.strokeStyle='#a3757971';
+  ctx.lineWidth=Math.max(.65,unit*.0013);
+  ctx.beginPath();
+  ctx.moveTo(vanish-riser,stageY+lip*.74);
+  ctx.lineTo(vanish+riser,stageY+lip*.74);
+  ctx.stroke();
+
+  bunkerDisplayHousing(ctx,layout.wall,w,h,false);
+  if(layout.booth){
+    const {x,y,width,height}=layout.booth;
+    bunkerGlow(ctx,x+width*.50,y+height*.92,width*.60,unit*.035,'4,7,13',.53);
+  }
+  const rig=bunkerRig(w,h,stageY,compact);
+  const tube=Math.max(2.5,unit*.0095);
+  for(const [color,lineWidth,offset] of [['#090c13',tube*1.55,0],['#76737d81',Math.max(.7,unit*.0016),-tube*.30]]){
+    ctx.strokeStyle=color;
+    ctx.lineWidth=lineWidth;
+    ctx.beginPath();
+    ctx.moveTo(rig[0].x-w*.032,rig[0].y-tube+offset);
+    for(const point of rig)ctx.lineTo(point.x,point.y-tube+offset);
+    ctx.lineTo(rig.at(-1).x+w*.032,rig.at(-1).y-tube+offset);
+    ctx.stroke();
+  }
+  ctx.strokeStyle='#16171f';
+  ctx.lineWidth=Math.max(1.15,tube*.21);
+  ctx.beginPath();
+  for(const [index,point] of rig.entries()){
+    ctx.moveTo(point.x,point.y-tube*.83);
+    ctx.lineTo(point.x+h*.004,Math.max(h*.052,point.y-h*(.075+index%2*.017)));
+  }
+  ctx.stroke();
+  bunkerDrawBar(ctx,w,h,layout);
+  ctx.restore();
+}
+
+function bunkerCone(ctx,sx,sy,ex,ey,lens,endWidth,rgb,strength) {
+  if(strength<.004)return;
+  const dx=ex-sx,dy=ey-sy,length=Math.hypot(dx,dy);
+  if(length<1)return;
+  const nx=-dy/length,ny=dx/length;
+  const power=ctx.createLinearGradient(sx,sy,ex,ey);
+  power.addColorStop(0,`rgba(${rgb},${strength*.89})`);
+  power.addColorStop(.29,`rgba(${rgb},${strength*.57})`);
+  power.addColorStop(.69,`rgba(${rgb},${strength*.19})`);
+  power.addColorStop(1,`rgba(${rgb},0)`);
+  bunkerShape(ctx,power,[[sx-nx*lens,sy-ny*lens],[sx+nx*lens,sy+ny*lens],[ex+nx*endWidth,ey+ny*endWidth],[ex-nx*endWidth,ey-ny*endWidth]]);
+}
+
+function drawBunkerLight(ctx,w,h,layout,look) {
+  if(w<2||h<2)return;
+  ctx.clearRect(0,0,w,h);
+  const {compact,reduced}=layout;
+  const stageY=bunkerLimit(layout.stageY,h*.43,h*.94),focus=bunkerLimit(layout.targetX,w*.23,w*.77);
+  const frontY=stageY+h*.049;
+  const short=Math.min(w,h),active=!reduced&&look.playing;
+  const time=active&&Number.isFinite(look.time)?look.time:0;
+  const beat=active&&Number.isFinite(look.beat)?look.beat:0;
+  const phase=bunkerLimit(look.phase),energy=bunkerLimit(look.energy);
+  const hit=active?Math.exp(-phase*7)*energy:0;
+  const fan=bunkerLimit(look.fan)*(reduced?.37:1),red=bunkerLimit(look.red)*(reduced?.46:1);
+  const spread=bunkerLimit(look.spread),flash=active?bunkerLimit(look.flash):0;
+  const hue=Number.isFinite(look.hue)?((look.hue%360)+360)%360:351;
+  ctx.save();
+  ctx.lineCap='round';
+  ctx.lineJoin='round';
+  bunkerGlow(ctx,focus,stageY+h*.025,w*.50,h*.25,'205,35,63',.20*red);
+  bunkerGlow(ctx,focus,frontY-h*.024,w*.42,h*.34,'111,149,208',(.075+hit*.05)*fan);
+  bunkerGlow(ctx,focus-w*.172,stageY+h*.112,w*.25,h*.077,'133,152,196',fan*.16);
+  bunkerGlow(ctx,focus+w*.205,stageY+h*.12,w*.23,h*.071,'182,63,79',red*.13);
+
+  // Thin red light travels from physical ceiling fittings, with separate bloom and optical core.
+  const rig=bunkerRig(w,h,stageY,compact);
+  const headSize=bunkerLimit(short*.014,3.8,14);
+  for(let i=0;i<rig.length;i++){
+    const {x,y}=rig[i];
+    const fraction=i/(rig.length-1);
+    const side=i%2===0?-1:1;
+    const step=Math.sin(beat*.41+i*1.86),drift=Math.sin(time*.49+i*1.55);
+    const targetX=w*bunkerLimit(.14+.72*(1-fraction)+step*(.032+spread*.102)+drift*.047,-.09,1.09);
+    const targetY=stageY+(h-stageY)*(.12+.26*(side+1)*.5)+h*.073*Math.cos(time*.51+i*.72);
+    const light=red*(.60+.21*Math.cos(time*.81+i*1.9)+hit*.19);
+    if(light>.012){
+      const beam=ctx.createLinearGradient(x,y,targetX,targetY);
+      beam.addColorStop(0,`hsl(${hue} 100% 69% / ${light*.93})`);
+      beam.addColorStop(.39,`hsl(${hue} 97% 60% / ${light*.78})`);
+      beam.addColorStop(.82,`hsl(${hue} 93% 54% / ${light*.32})`);
+      beam.addColorStop(1,`hsl(${hue} 94% 52% / 0)`);
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.lineTo(targetX,targetY);
+      ctx.strokeStyle=`hsl(${hue} 95% 48% / ${light*.18})`;
+      ctx.lineWidth=Math.max(2.5,short*.0095);
+      ctx.stroke();
+      ctx.strokeStyle=beam;
+      ctx.lineWidth=Math.max(.92,short*.0021);
+      ctx.stroke();
+    }
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(Math.atan2(targetY-y,targetX-x)-Math.PI/2);
+    ctx.fillStyle='#111421';
+    ctx.fillRect(-headSize*.56,-headSize,headSize*1.12,headSize*.92);
+    ctx.fillStyle='#344153';
+    ctx.fillRect(-headSize*.39,-headSize*.85,headSize*.78,headSize*.17);
+    bunkerEllipse(ctx,'#080c15',0,-headSize*.06,headSize*.65,headSize*.31);
+    bunkerEllipse(ctx,`hsl(${hue} 78% 64% / ${.29+.57*light})`,0,0,headSize*.49,headSize*.135);
+    if(light>.03)bunkerEllipse(ctx,`rgba(255,184,184,${light*.8})`,0,0,headSize*.27,headSize*.07);
+    ctx.restore();
+  }
+
+  // Wide side-plane accents cut from separate, visible floor fixtures into the room.
+  for(const direction of [-1,1]){
+    const x=focus+direction*w*.26;
+    const y=frontY-h*(direction<0?.024:.008);
+    const wingX=focus+direction*w*.64;
+    const middleX=focus+direction*w*(.23+Math.sin(time*.49)*.043);
+    const power=red*(.18+.36*fan+hit*.12);
+    if(power>.025){
+      const sheet=ctx.createLinearGradient(x,y,middleX,0);
+      sheet.addColorStop(0,`hsl(351 100% 66% / ${power*.66})`);
+      sheet.addColorStop(.53,`hsl(350 95% 53% / ${power*.30})`);
+      sheet.addColorStop(1,`hsl(350 95% 48% / ${power*.16})`);
+      bunkerShape(ctx,sheet,[[x,y],[wingX,-h*.03],[middleX,-h*.03]]);
+      ctx.strokeStyle=`hsl(350 92% 61% / ${power*.77})`;
+      ctx.lineWidth=Math.max(.75,short*.0019);
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(middleX,-h*.03);ctx.stroke();
+      const lamp=Math.max(2.4,short*.012);
+      ctx.fillStyle='#191920';
+      ctx.fillRect(x-lamp*.7,y-lamp*.45,lamp*1.4,lamp*.66);
+      bunkerEllipse(ctx,`hsl(351 93% 70% / ${Math.min(1,power+.3)})`,x,y-lamp*.36,lamp*.43,lamp*.18);
+    }
+  }
+
+  // A low riser opens a distinctly wider, cool white fan into the hall at the impact.
+  const count=compact?9:15;
+  const arc=(.51+.65*spread)*Math.min(1.27,w/h*.98);
+  const throwLength=Math.hypot(w*.55,h*.94);
+  for(let i=0;i<count&&fan>.014;i++){
+    const fraction=i/(count-1)*2-1;
+    const sway=active?Math.sin(time*.73+fraction*4)*(.019+.028*energy):0;
+    const angle=-Math.PI*.5+fraction*arc+sway;
+    const sx=focus+fraction*short*.133,sy=frontY+short*.012*Math.abs(fraction);
+    const ex=sx+Math.cos(angle)*throwLength,ey=sy+Math.sin(angle)*throwLength;
+    const strength=fan*(.36+hit*.13)*(1-.13*Math.abs(fraction));
+    const rim=short*(.049+.084*spread);
+    bunkerCone(ctx,sx,sy,ex,ey,2.1,rim,'148,181,250',strength*.65);
+    bunkerCone(ctx,sx,sy,ex,ey,1.55,rim*.42,'229,239,255',strength);
+    if(fan>.46)bunkerCone(ctx,sx,sy,ex,ey,.85,rim*.11,'246,251,255',strength*.78);
+  }
+  if(fan>.02){
+    bunkerGlow(ctx,focus,frontY,short*.32,short*.12,'192,214,254',fan*(.18+hit*.14));
+    for(let i=-2;i<=2;i++){
+      const x=focus+i*short*.054,y=frontY+Math.abs(i)*short*.004;
+      const lamp=Math.max(2.2,short*.0075);
+      ctx.fillStyle='#16171d';
+      ctx.fillRect(x-lamp,y,lamp*2,lamp*.72);
+      bunkerEllipse(ctx,`rgba(235,245,255,${fan*.86})`,x,y,lamp*.63,lamp*.29);
+    }
+  }
+  // Brief hits stay close to their fixtures and reflect off the floor.
+  if(flash>.008){
+    bunkerGlow(ctx,focus,frontY,short*.30,short*.095,'232,241,255',flash*.34);
+    bunkerGlow(ctx,focus-w*.222,frontY+h*.037,w*.17,h*.072,'216,229,255',flash*.21);
+    bunkerGlow(ctx,focus+w*.222,frontY+h*.037,w*.17,h*.072,'216,229,255',flash*.21);
+  }
+  // Feather the strongest spill over content while retaining beams across the LED face.
+  ctx.globalCompositeOperation='destination-out';
+  for(const zone of layout.readingZones??[]){
+    bunkerGlow(ctx,zone.x+zone.width/2,zone.y+zone.height/2,zone.width*.76,zone.height*.95,'0,0,0',.46);
+  }
+  ctx.restore();
+}
+
+function bunkerBarLayout(w,h,layout) {
+  if(layout.bar===false)return null;
+  const width=w*(layout.compact?.258:.234);
+  const floor=h*.979;
+  const y=Math.max(h*.568,layout.stageY-h*.158);
+  const box=layout.bar&&layout.bar.width>8&&layout.bar.height>8?layout.bar:{x:w-width-w*.017,y,width,height:floor-y};
+  if(box.height<15)return null;
+  const withLocal=(u,v)=>[box.x+box.width*u,box.y+box.height*v];
+  const near=withLocal(.633,.682),foot=withLocal(.638,.972);
+  return {...box,
+    far:withLocal(.056,.364),farWall:withLocal(.405,.302),near,nearWall:withLocal(.995,.474),
+    farFoot:withLocal(.095,.569),foot,wallFoot:withLocal(.995,.764),
+    pickupX:near[0]-Math.min(w,h)*.019,
+    pickupY:Math.min(h*.997,Math.max(foot[1]+h*.013,layout.crowdTop+(h-layout.crowdTop)*.70)),
+    aisleX:box.x-w*.038
+  };
+}
+
+function bunkerDrawBar(ctx,w,h,layout) {
+  const bar=bunkerBarLayout(w,h,layout);
+  if(!bar)return;
+  const {x,y,width,height,far,farWall,near,nearWall,farFoot,foot,wallFoot}=bar;
+  const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+  const raised=(point,delta)=>[point[0],point[1]-height*delta];
+  const right=x+width;
+  // The bottle wall physically recedes with the counter. Shelf edges angle to the vanishing point.
+  const wallTopFar=raised(farWall,.209),wallTopNear=raised(nearWall,.417);
+  const back=ctx.createLinearGradient(wallTopFar[0],wallTopFar[1],right,nearWall[1]);
+  back.addColorStop(0,'#33313a');
+  back.addColorStop(.33,'#60454a');
+  back.addColorStop(1,'#3b3038');
+  bunkerShape(ctx,back,[wallTopFar,wallTopNear,nearWall,farWall]);
+  const barLight=layout.reduced?.72:1;
+  bunkerGlow(ctx,x+width*.73,y+height*.26,width*.58,height*.30,'217,128,67',.38*barLight);
+  bunkerGlow(ctx,near[0]-width*.11,foot[1],width*.57,height*.28,'194,101,54',.24*barLight);
+  ctx.strokeStyle='#89808756';
+  ctx.lineWidth=Math.max(.65,height*.009);
+  ctx.beginPath();
+  ctx.moveTo(...wallTopFar);
+  ctx.lineTo(...wallTopNear);
+  ctx.lineTo(...nearWall);
+  ctx.stroke();
+  const tint=['#cb985f','#6a9688','#ab7480','#beaa84','#707e99','#ae7055'];
+  const bottles=layout.compact?7:10;
+  for(const [row,fraction] of [.48,.83].entries()){
+    const shelfA=mix(wallTopFar,farWall,fraction),shelfB=mix(wallTopNear,nearWall,fraction);
+    for(let i=0;i<bottles;i++){
+      const p=.043+(i+.23)/(bottles+.16)*.90;
+      const [bx,by]=mix(shelfA,shelfB,p);
+      const scale=.53+.55*p;
+      const bottleH=height*(.046+.032*Math.abs(Math.sin(i*1.94+row*.7)))*scale;
+      const bottleW=width*(.022+.016*Math.abs(Math.cos(i*3.49)))*scale;
+      ctx.fillStyle=tint[(i*3+row*2+i%4)%tint.length];
+      ctx.fillRect(bx-bottleW*.50,by-bottleH*.73,bottleW,bottleH*.71);
+      ctx.fillRect(bx-bottleW*.24,by-bottleH,bottleW*.48,bottleH*.31);
+      ctx.fillStyle='#ffdbab85';
+      ctx.fillRect(bx-bottleW*.34,by-bottleH*.62,bottleW*.18,bottleH*.34);
+    }
+    bunkerShape(ctx,'#80605a',[shelfA,shelfB,[shelfB[0],shelfB[1]+height*.022],[shelfA[0],shelfA[1]+height*.010]]);
+    ctx.strokeStyle='#ffc48fbf';
+    ctx.lineWidth=Math.max(.62,height*.009);
+    ctx.beginPath();
+    ctx.moveTo(...shelfA);
+    ctx.lineTo(...shelfB);
+    ctx.stroke();
+  }
+  const end=ctx.createLinearGradient(near[0],near[1],nearWall[0],wallFoot[1]);
+  end.addColorStop(0,'#58434b');
+  end.addColorStop(.31,'#3c303d');
+  end.addColorStop(1,'#222534');
+  bunkerShape(ctx,end,[near,nearWall,wallFoot,foot]);
+  const side=ctx.createLinearGradient(far[0],far[1],foot[0],foot[1]);
+  side.addColorStop(0,'#43363e');
+  side.addColorStop(.44,'#694a45');
+  side.addColorStop(.83,'#393340');
+  side.addColorStop(1,'#242735');
+  bunkerShape(ctx,side,[far,near,foot,farFoot]);
+  ctx.strokeStyle='#1210198a';
+  ctx.lineWidth=Math.max(.65,height*.008);
+  ctx.beginPath();
+  for(const p of [.085,.20,.34,.50,.66,.82,.94]){
+    ctx.moveTo(...mix(far,near,p));
+    ctx.lineTo(...mix(farFoot,foot,p));
+    ctx.moveTo(...mix(near,nearWall,p));
+    ctx.lineTo(...mix(foot,wallFoot,p));
+  }
+  ctx.stroke();
+  const countertop=ctx.createLinearGradient(far[0],far[1],near[0],near[1]);
+  countertop.addColorStop(0,'#725b60');
+  countertop.addColorStop(.48,'#a37b78');
+  countertop.addColorStop(1,'#806773');
+  bunkerShape(ctx,countertop,[far,farWall,nearWall,near]);
+  bunkerShape(ctx,'#9b6f67',[far,near,[near[0],near[1]+height*.031],[far[0],far[1]+height*.014]]);
+  bunkerShape(ctx,'#686075',[near,nearWall,[nearWall[0],nearWall[1]+height*.023],[near[0],near[1]+height*.031]]);
+  ctx.strokeStyle='#fab288ac';
+  ctx.lineWidth=Math.max(.72,height*.009);
+  ctx.beginPath();
+  ctx.moveTo(...far);
+  ctx.lineTo(...near);
+  ctx.stroke();
+  // A small end rail and stacked steel trays sit flat on the work surface.
+  ctx.strokeStyle='#bbc3d77e';
+  ctx.lineWidth=Math.max(.66,height*.0096);
+  ctx.beginPath();
+  ctx.moveTo(...mix(farWall,nearWall,.13));
+  ctx.lineTo(...mix(farWall,nearWall,.89));
+  ctx.stroke();
+  const trayA=mix(far,near,.70),trayB=mix(farWall,nearWall,.70);
+  const trayC=mix(farWall,nearWall,.88),trayD=mix(far,near,.88);
+  bunkerShape(ctx,'#383543',[mix(trayA,trayB,.35),mix(trayA,trayB,.79),mix(trayD,trayC,.77),mix(trayD,trayC,.35)]);
+  bunkerShape(ctx,'#e1ac7289',[[near[0]-width*.017,near[1]+height*.040],[near[0]+width*.052,near[1]+height*.010],
+    [near[0]+width*.050,near[1]+height*.050],[near[0]-width*.017,near[1]+height*.074]]);
+}
+
+function bunkerCrowdMemberCount(compact, band, pocket) {
+  return 5-band-Number(compact)+Number((pocket+band)%4===1);
+}
+
+function bunkerCrowdMemberPosition(centre,room,band,pocket,member,count) {
+  const salt=member*2.83+band*2.12+pocket*8.15;
+  return {salt,x:centre+room*((member+.5+Math.sin(salt*2.6)*.32)/count*2-1)};
+}
+
+function bunkerCrowdTrip(w,h,top,layout,bar,pockets,time) {
+  if(!bar||layout.reduced||time<=0)return null;
+  const cycle=Math.floor(time/31),age=time-cycle*31-1.6;
+  const arrival=4.3,leave=7.65,end=12.8;
+  if(age<0||age>=end)return null;
+  const band=2;
+  const pickupX=bunkerLimit(bar.pickupX??bar.x+bar.width*.34,w*.12,w*.98);
+  const pickupY=bunkerLimit(bar.pickupY??bar.y+bar.height*.86,top+(h-top)*.49,h+1);
+  // Choose only visible dancers near the aisle, preferably to the right of the booth.
+  const boothEdge=layout.booth?layout.booth.x+layout.booth.width+w*.012:w*.55;
+  const eligible=[];
+  for(const [pocket,[centre,room]] of pockets.entries()){
+    const count=bunkerCrowdMemberCount(layout.compact,band,pocket);
+    for(let member=0;member<count;member++){
+      const x=w*bunkerCrowdMemberPosition(centre,room,band,pocket,member,count).x;
+      if(x<=bar.aisleX+w*.013&&x<pickupX-w*.075)eligible.push({pocket,member,x});
+    }
+  }
+  const closest=eligible.sort((a,b)=>b.x-a.x).slice(0,4);
+  const outsideBooth=closest.filter(person=>person.x>=boothEdge);
+  const candidates=outsideBooth.length>=2?outsideBooth:closest.filter(person=>person.x>=w*.52);
+  if(!candidates.length)return null;
+  const {pocket,member}=candidates[(cycle+Math.floor(cycle/2))%candidates.length];
+  const approach=age<arrival,returning=age>leave;
+  const linear=approach?age/arrival:returning?1-(age-leave)/(end-leave):1;
+  const distance=linear*linear*(3-2*linear);
+  const stride=approach||returning?Math.sin(age*12)*Math.sin(Math.PI*linear):0;
+  const facing=approach?1:Math.cos(Math.PI*bunkerLimit((age-leave+.44)/.55));
+  const reach=age>arrival+.50&&age<leave-.44?Math.sin(Math.PI*bunkerLimit((age-arrival-.50)/(leave-arrival-.94))):0;
+  const cup=bunkerLimit((age-arrival-1.34)/.20)*bunkerLimit(distance/.32);
+  const rim=bunkerLimit((distance-.63)/.37);
+  return {band,pocket,member,pickupX,pickupY,aisleX:bar.aisleX,progress:distance,stride,facing,reach,cup,rim};
+}
+
+function bunkerCrowdPerson(ctx,person,trip) {
+  const {head,body,variation,raised,side,lift}=person;
+  const progress=trip?.progress??0,stride=trip?.stride??0;
+  const footX=person.x,footY=person.foot;
+  const aisle=Number.isFinite(trip?.aisleX)?trip.aisleX:(footX+(trip?.pickupX??footX))*.5;
+  const x=trip?(1-progress)**2*footX+2*(1-progress)*progress*aisle+progress**2*trip.pickupX:footX;
+  const yShift=trip?(trip.pickupY-footY)*progress:0;
+  const foot=footY+yShift;
+  const y=person.y+yShift+Math.abs(stride)*head*.10;
+  const neck=y+head*.64;
+  const hip=y+(foot-y)*.57;
+  const headOffset=(variation-.5)*head*.32+stride*head*.045;
+  const skull=x+headOffset;
+  const profile=(trip?.facing??0)*progress;
+  const step=stride*body*.31;
+  const shoulder=body*.82;
+  const leg=Math.max(head*.44,body*.24);
+  ctx.moveTo(x-body*.36-step,foot);
+  ctx.lineTo(x-body*.60,hip);
+  ctx.quadraticCurveTo(x-shoulder,neck+head*1.73,skull-head*.54,neck+head*.40);
+  ctx.bezierCurveTo(skull-head*(1.56-Math.min(0,profile)*.17),y-head*.47,skull-head*.75,y-head*(1.35+variation*.13),skull,y-head*(1.03+variation*.12));
+  ctx.bezierCurveTo(skull+head*.94,y-head*1.18,skull+head*(1.47+Math.max(0,profile)*.17),y-head*.09,skull+head*.55,neck+head*.40);
+  ctx.quadraticCurveTo(x+shoulder,neck+head*1.65,x+body*.57,hip);
+  ctx.lineTo(x+body*.34+step,foot);
+  ctx.lineTo(x+body*.34-leg+step,foot);
+  ctx.lineTo(x,hip+head*.44);
+  ctx.lineTo(x-body*.36+leg-step,foot);
+  ctx.closePath();
+  const order=trip?.reach??0,cup=trip?.cup??0;
+  let glass=null;
+  for(const facing of [-1,1]){
+    const dance=(raised&&side===facing?1:0)*(1-progress*.82);
+    const counter=facing===1?order:0,carrying=facing===1?cup:0;
+    const reach=Math.max(dance,counter,carrying*.77);
+    if(reach<=.001)continue;
+    const elbowX=x+facing*(head*.20+body*.63*reach);
+    const elbowY=neck+head*(.49-dance*.36-counter*.10);
+    const handX=x+facing*(head*.21+body*(.71+dance*.28+counter*.56)*reach);
+    const handY=Math.max(person.top+head*.42,neck+head*.65-lift*dance-head*(counter*.94+carrying*.17));
+    ctx.moveTo(x+facing*head*.65,neck+head*.73);
+    ctx.lineTo(elbowX-facing*head*.28,elbowY+head*.17);
+    ctx.lineTo(handX-facing*head*.22,handY+head*.48);
+    ctx.quadraticCurveTo(handX-facing*head*.28,handY-head*.27,handX+facing*head*.20,handY-head*.16);
+    ctx.lineTo(handX+facing*head*.30,handY+head*.54);
+    ctx.lineTo(elbowX+facing*head*.32,elbowY+head*.54);
+    ctx.lineTo(x+facing*body*.65,neck+head*1.60);
+    ctx.closePath();
+    if(carrying>.001)glass={x:handX,y:handY,head,opacity:carrying};
+  }
+  // The travelling pose is the same silhouette and clothing path as in the crowd.
+  return trip?{x,y,skull,head,neck,glass,rim:trip.rim}:null;
+}
+
+function bunkerCrowdGuestLight(ctx,guest) {
+  if(!guest)return;
+  const {x,y,skull,head,neck,rim,glass}=guest;
+  if(rim>.005){
+    ctx.strokeStyle=`rgba(225,153,100,${rim*.39})`;
+    ctx.lineWidth=Math.max(.56,head*.12);
+    ctx.lineCap='round';
+    ctx.beginPath();
+    ctx.moveTo(skull+head*.54,y-head*.77);
+    ctx.quadraticCurveTo(skull+head*1.13,y-head*.19,skull+head*.59,neck+head*.38);
+    ctx.quadraticCurveTo(x+head*1.22,neck+head*.64,x+head*1.47,neck+head*1.23);
+    ctx.stroke();
+  }
+  if(glass){
+    const width=Math.max(1.05,glass.head*.29),height=glass.head*.56;
+    bunkerShape(ctx,`rgba(173,164,151,${glass.opacity*.33})`,[[glass.x-width*.5,glass.y-height],[glass.x+width*.57,glass.y-height],
+      [glass.x+width*.34,glass.y],[glass.x-width*.33,glass.y]]);
+    ctx.fillStyle=`rgba(237,164,100,${glass.opacity*.60})`;
+    ctx.fillRect(glass.x-width*.26,glass.y-height*.68,width*.60,Math.max(.4,height*.15));
+  }
+}
+
+function drawBunkerCrowd(ctx,w,h,layout,look) {
+  if(w<2||h<2)return;
+  ctx.clearRect(0,0,w,h);
+  const top=bunkerLimit(layout.crowdTop,h*.64,h*.97),depth=h-top;
+  if(depth<7)return;
+  const {compact,reduced}=layout;
+  const bar=bunkerBarLayout(w,h,layout);
+  // The preview clock stops on pause. Keep the very same pose and route position at that time.
+  const time=reduced?0:Math.max(0,Number(look.time)||0);
+  const beat=reduced?0:Number(look.beat)||0;
+  const animate=!reduced&&(look.playing||time>0);
+  const energy=bunkerLimit(look.energy),red=bunkerLimit(look.red),fan=bunkerLimit(look.fan);
+  const pockets=compact?[[.05,.10],[.24,.104],[.445,.107],[.655,.089],[.92,.082]]:
+    [[.029,.088],[.188,.098],[.364,.086],[.513,.102],[.660,.092],[.821,.073],[.962,.083]];
+  const trip=bunkerCrowdTrip(w,h,top,layout,bar,pockets,time);
+  const fills=[['#241e2a','#161620'],['#191623','#10121c'],['#12121c','#0a0c15']];
+  const portrait=w<h*.9;
+  const headScales=compact?[.021,.033,.043]:[.021,.031,.029];
+  const floorBands=[.65,.84,1.015];
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0,top,w,depth);
+  ctx.clip();
+  ctx.lineJoin='round';
+  let guest=null;
+  // Groups keep distinct rhythm and spacing within each visible depth band.
+  for(let band=0;band<fills.length;band++){
+    const base=top+depth*(.15+band*.211);
+    const color=ctx.createLinearGradient(0,base-depth*.09,0,h);
+    color.addColorStop(0,fills[band][0]);
+    color.addColorStop(1,fills[band][1]);
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    for(const [index,[centre,room]] of pockets.entries()){
+      const together=Math.sin(time*(.89+index*.047)+index*1.72);
+      const count=bunkerCrowdMemberCount(compact,band,index);
+      const spacing=w*room*2/count;
+      for(let i=0;i<count;i++){
+        const {salt,x:baseX}=bunkerCrowdMemberPosition(centre,room,band,index,i,count);
+        const variation=.5+.5*Math.sin(salt*1.73);
+        const angle=Math.sin(salt+beat*(1.9+band*.54));
+        const sway=animate?(together*.66+angle*.34)*spacing*.113:0;
+        const x=w*baseX+sway;
+        const selected=trip?.band===band&&trip.pocket===index&&trip.member===i;
+        // Keep the near customer aisle open as well as the space behind the counter.
+        if(bar&&w*baseX>bar.aisleX+w*.013)continue;
+        const shoulderRoom=portrait&&band===2?.235:.335+.033*band;
+        const head=Math.max(1.6,Math.min(spacing*shoulderRoom,h*headScales[band]*(.86+.25*variation)));
+        const bob=animate?angle*head*(.075+energy*.20):0;
+        const groundJitter=.060*Math.sin(index*2.38+band*.82)+.082*(variation-.44);
+        const foot=top+depth*(floorBands[band]+groundJitter);
+        const heightAtDepth=(portrait?7.63:compact?2.60:3.59)+.51*variation;
+        const y=Math.max(top+head*1.18,foot-head*heightAtDepth+bob);
+        const body=Math.min(spacing*(.65+.083*band+.08*variation),head*(1.73+.33*variation));
+        const raised=(i+band*3+index*17)%11===2||(i+band+index*33)%13===7&&band>0;
+        const side=i%2===0?-1:1;
+        const lift=head*(1.24+.52*energy+.26*(animate?angle:0));
+        const pose=bunkerCrowdPerson(ctx,{x,y,foot,head,body,raised,side,lift,variation,top},selected?trip:null);
+        if(pose)guest=pose;
+      }
+    }
+    ctx.fill();
+    ctx.strokeStyle=`rgba(${fan>red?'134,159,197':'151,58,81'},${(.12+.09*Math.max(red,fan))*(reduced?.71:1)})`;
+    ctx.lineWidth=Math.max(.56,Math.min(w,h)*.00115);
+    ctx.stroke();
+  }
+  bunkerCrowdGuestLight(ctx,guest);
+  ctx.restore();
+}
+
+    return {drawBunkerRoom,drawBunkerLight,drawBunkerCrowd};
+  })();
+  const bunkerCueLooks = {
+    intro: {fan:.12, red:.52, spread:.45, hue:352},
+    groove: {fan:.16, red:.87, spread:.62, hue:351},
+    build: {fan:.38, red:.98, spread:.81, hue:345},
+    break: {fan:.07, red:.31, spread:.38, hue:282},
+    drop: {fan:1, red:.86, spread:1, hue:353},
+    release: {fan:.32, red:.72, spread:.60, hue:351}
+  };
+  const bunkerSourceLabels = {
+    ambient:"Ruhiges Licht, bis Tempo verfügbar ist.",
+    tempo:"Lichtwechsel nach geschätztem Takt.",
+    grid:"Licht am Beat-Raster. Songabschnitte werden geschätzt.",
+    audio:"Licht reagiert auf die lokale Tonauswertung.",
+    demo:"Bunker-Vorschau ohne Lichtakzente."
+  };
+  class BunkerWorld {
+    constructor(){
+      this.scenery=$("bunkerScenery");
+      this.wall=$("bunkerLedWall");
+      this.booth=$("bunkerBooth");
+      this.art=$("trackArtwork");
+      this.meta=$("trackSummary");
+      this.caption=$("homeLyrics");
+      this.layers=["bunkerRoom","bunkerLights","bunkerCrowd"].map(id=>({canvas:$(id),key:"",ctx:null}));
+      this.flashControl=$("bunkerFlashSetting");
+      this.status=$("bunkerSource");
+      this.director=new StageCueDirector();
+      this.enabled=false;
+      this.layout=null;
+      this.preview=null;
+      this.scene="intro";
+      this.light={...bunkerCueLooks.intro,scene:"intro",time:0,beat:0,phase:0,energy:.24,flash:0,playing:false};
+      this.time=0;
+      this.beat=0;
+      this.lastPaint=-Infinity;
+      this.flashAt=-Infinity;
+      this.lastFlashAt=-Infinity;
+      this.previous=null;
+    }
+
+    configure(enabled){
+      if(enabled===this.enabled)return;
+      this.enabled=enabled;
+      this.scenery.hidden=this.wall.hidden=this.booth.hidden=!enabled;
+      if(enabled){
+        const nodes=[this.art,this.meta,this.caption];
+        this.homes=nodes.filter(node=>node.parentNode).map(node=>({node,parent:node.parentNode,next:node.nextSibling}));
+        this.wall.append(...nodes);
+        this.time=this.beat=0;
+        this.light={...bunkerCueLooks.intro,scene:"intro",time:0,beat:0,phase:0,energy:.24,flash:0,playing:false};
+        this.scene="intro";
+        this.lastPaint=-Infinity;
+        for(const layer of this.layers)layer.canvas.hidden=false;
+      }else{
+        for(const {node,parent,next} of this.homes.reverse())parent.insertBefore(node,next);
+        this.homes=[];
+        this.flashControl.checked=false;
+        for(const layer of this.layers){releaseCanvasLayer(layer);layer.ctx=null}
+        this.preview=null;
+      }
+      stageLighting.preview=null;
+      stageLighting.resetTimeline();
+      stageLighting.hide();
+      this.invalidate();
+      this.suspend();
+    }
+
+    invalidate(){this.layout=null}
+
+    suspend(){
+      this.director.reset();
+      this.previous=null;
+      this.flashAt=-Infinity;
+      this.lastTick=null;
+      if(this.light)this.light.flash=0;
+    }
+
+    previewShow(now=performance.now()){
+      if(!this.enabled)return;
+      this.suspend();
+      this.preview={start:now,end:now+19600};
+      this.lastPaint=-Infinity;
+      startProgressAnimation();
+    }
+
+    measure(width,height,reduced,lowPower){
+      const read=node=>{
+        if(node.hidden)return null;
+        const {left:x,top:y,width,height}=node.getBoundingClientRect();
+        return width>1&&height>1?{x,y,width,height}:null;
+      };
+      const booth=read(this.booth);
+      const compact=width<650||height<480||lowPower;
+      const stageY=height*.767;
+      this.layout={width,height,dpr:window.devicePixelRatio||1,lowPower,stageY,compact,reduced,
+        crowdTop:height*(compact?.74:.72),targetX:booth?booth.x+booth.width/2:width*.5,wall:read(this.wall),booth,
+        readingZones:[this.art,this.meta,this.caption].map(read).filter(Boolean)};
+      const key=`${width}:${height}:${this.layout.dpr}:${lowPower}`;
+      for(const [index,layer] of this.layers.entries()){
+        if(layer.key===key)continue;
+        layer.key=key;
+        layer.ctx=fitCanvasLayer(layer,width,height,compact?1.23:1.55,index===0?1250000:lowPower?510000:820000);
+      }
+      const room=this.layers[0].ctx;
+      if(room?.createRadialGradient)BunkerScene.drawBunkerRoom(room,width,height,this.layout);
+    }
+
+    tick(now){
+      if(!this.enabled)return;
+      const width=window.innerWidth,height=window.innerHeight;
+      if(width<2||height<2)return;
+      const reduced=motionLevel()===0,lowPower=effectivePerformance()==="tv";
+      const noFlash=reduced||reducedFaceMotion.matches;
+      if(this.flashControl.disabled!==noFlash)this.flashControl.disabled=noFlash;
+      if(this.flashControl.disabled)this.flashControl.checked=false;
+      const geometry=!this.layout||width!==this.layout.width||height!==this.layout.height||this.layout.dpr!==(window.devicePixelRatio||1)||
+        reduced!==this.layout.reduced||lowPower!==this.layout.lowPower;
+      if(geometry)this.measure(width,height,reduced,lowPower);
+      if(now-this.lastPaint<(this.layout.compact?32:17)&&!geometry)return;
+      this.lastPaint=now;
+      const delta=this.lastTick===null?0:Math.min(96,now-this.lastTick);
+      this.lastTick=now;
+      if(this.preview&&now>=this.preview.end){this.preview=null;this.suspend()}
+      const preview=this.preview;
+      const dialog=[settings,library,lyrics].some(panel=>panel.classList.contains("open"));
+      const track=playback?.item,key=track?.uri||track?.id,device=playback?.device?.id;
+      const position=getCurrentPositionMs(),clock=beatEngine.state(now,true),revision=beatEngine.revision;
+      const playing=!dialog&&!!(preview||track&&playback?.is_playing);
+      const previous=this.previous;
+      const continuous=!!previous&&playing&&previous.playing&&previous.key===key&&previous.device===device&&previous.revision===revision&&
+        now-previous.now<=150&&(preview||Math.abs(position-previous.position-(now-previous.now))<350);
+      if(!continuous){this.flashAt=-Infinity;if(previous?.playing)this.director.reset()}
+      this.previous={key,device,revision,now,position,playing};
+      const demoBeat=preview?(now-preview.start)/445:0;
+      const cue=preview?this.director.demo(reduced?8:demoBeat):playing?this.director.update(now,clock,key,device,position,true):
+        this.director.cueFor("intro",0,0,1,"ambient");
+      const label=bunkerSourceLabels[cue.source];
+      if(this.status.textContent!==label)this.status.textContent=label;
+      const lightingLevel=runtime.newYear?.reservesSky ? .63 : 1;
+      const change=cue.name!==this.scene;
+      if(playing&&!reduced){
+        this.time+=delta/1000;
+        const rawBeat=preview?demoBeat:clock.phaseKnown?clock.beats:null;
+        this.beat=rawBeat??this.beat+delta/(beatEngine.bpm?clamp(clock.period,150,2000):920);
+      }
+      const flashReady=this.flashControl.checked&&!this.flashControl.disabled&&!preview&&continuous&&lightingLevel===1;
+      if(flashReady&&change&&cue.name==="drop"&&cue.source==="audio"&&now-this.lastFlashAt>=2200){
+        this.flashAt=this.lastFlashAt=now;
+      }
+      const flash=flashReady?Math.max(0,1-(now-this.flashAt)/180)**2:0;
+      this.scene=cue.name;
+      const target=bunkerCueLooks[this.scene];
+      const estimated=cue.source==="tempo"||cue.source==="grid";
+      const response=reduced?1:1-Math.exp(-delta/(change&&cue.name==="drop"?180:320));
+      const mix=(level,value)=>level+(value-level)*response;
+      const old=this.light;
+      const energy=mix(old.energy,cue.drive);
+      const paletteHue=cue.name==="build"&&cue.variant===2?236:target.hue;
+      this.light={scene:this.scene,time:this.time,beat:this.beat,energy,playing,flash,
+        phase:preview?demoBeat%1:clock.phase,
+        fan:mix(old.fan,target.fan*lightingLevel*(estimated&&cue.name==="drop"?.76:1)),
+        red:mix(old.red,target.red*lightingLevel),spread:mix(old.spread,target.spread),hue:mix(old.hue,paletteHue)};
+      if(!geometry&&!playing&&!old.playing&&!old.flash&&!change&&
+        Math.abs(target.fan*lightingLevel-old.fan)<.003&&Math.abs(target.red*lightingLevel-old.red)<.003&&
+        Math.abs(cue.drive-old.energy)<.003&&Math.abs(target.spread-old.spread)<.003&&Math.abs(paletteHue-old.hue)<.4)return;
+      const [,lights,crowd]=this.layers;
+      if(lights.ctx?.createRadialGradient)BunkerScene.drawBunkerLight(lights.ctx,width,height,this.layout,this.light);
+      if(crowd.ctx?.rect)BunkerScene.drawBunkerCrowd(crowd.ctx,width,height,this.layout,this.light);
+    }
+  }
+  const bunkerWorld=new BunkerWorld();
+  runtime.bunkerWorld=bunkerWorld;
+  $("previewBunker").addEventListener("click",()=>{closeSettingsPanel();bunkerWorld.previewShow()});
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState!=="visible"){
+      bunkerWorld.preview=null;
+      bunkerWorld.suspend();
+    }
+  });
+  window.addEventListener("pagehide",()=>{bunkerWorld.preview=null;bunkerWorld.suspend()});
+
   function refreshSceneGeometry(){
+    bunkerWorld.invalidate();
     sceneViewport.measure();festiveWorld.measureCover();runtime.viceWorld?.measureCover();winterSnow.geometryDirty=true;winterSnow.measure();faceScene.style.setProperty("--scene-flight",Math.min(190,(vibeFace.offsetWidth||200)*.65)+"px");
     if(!stageLighting.canvas.hidden)stageLighting.measure();
     const v=sceneViewport,face=vibeFace.getBoundingClientRect();
@@ -11572,6 +12616,9 @@ THE SOFTWARE.
     app.dataset.season=activeSeason();$("seasonSetting").value=activeSeason();
     configureEvening();
     configureWorkshop();
+    const inBunker=activeSeason()==="bunker";
+    bunkerWorld.configure(inBunker);
+    setText($("homeLyricsLabel"),inBunker?"Drei Lyricszeilen auf der LED-Wand":"Drei Lyricszeilen unter dem Smiley");
     syncNewYearControls(seasonChanged);
     if(seasonChanged&&activeSeason()==="evening"){
       resetVibeLyrics();
@@ -11718,7 +12765,7 @@ THE SOFTWARE.
     return vibeThemes.find(theme=>(theme.key!=="halloween"||facePreferences.halloween)&&(theme.key!=="christmas"||activeSeason()==="winter")&&variants.some(value=>theme.words.test(value)));
   }
   function queueEffect(event){
-    if(activeSeason()==="evening")return false;
+    if(activeSeason()==="evening"||activeSeason()==="bunker")return false;
     const now=performance.now();
     if(event.kind==="halloween"&&!facePreferences.halloween)return false;
     if(event.kind==="winter"&&activeSeason()!=="winter")return false;
@@ -11754,7 +12801,7 @@ THE SOFTWARE.
   }
   function tickEffects(now){
     const season=activeSeason();
-    if(season==="evening")return;
+    if(season==="evening"||season==="bunker")return;
     effects.queue=effects.queue.filter(event=>event.expires>now);
     if(now<vibeEggUntil){if(effects.active)clearHalloween();return}
     if(effects.active?.kind==="workshop"){
