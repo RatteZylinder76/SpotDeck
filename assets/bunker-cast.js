@@ -92,11 +92,12 @@ function shoulderContour(c,side,p) {
 
 const D=Math.PI/180,clamp=x=>Math.max(0,Math.min(1,x)),num=(x,d=0)=>Number.isFinite(x)?x:d;
 const ID=x=>Math.max(0,Math.min(17,Math.trunc(num(x))));
-const frameCache=new Map(),paintCache=new Map();let contourCache=new WeakMap(),surfaceUnavailable=false;
+const paintCache=new Map();let surfaceUnavailable=false;
 const model=(id,o)=>{const s=STYLES.indexOf(o.style);return s<0?CHARACTERS[id].move:STYLES[s]};
 function dancePose(id,o){
- const sty=model(id,o),f=Math.round(((num(o.phase)%1+1)%1)*48)%48,k=(id*6+STYLES.indexOf(sty))*48+f;
- let p=frameCache.get(k);if(!p){p=pose(CHARACTERS[id],id,sty,f/48);if(frameCache.size>=1152)frameCache.delete(frameCache.keys().next().value);frameCache.set(k,p)}return p;
+ // Evaluate the approved periodic rig at the exact musical phase of this frame.
+ // Geometry contains trigonometric curves and planted feet and needs no pose atlas.
+ return pose(CHARACTERS[id],id,model(id,o),num(o.phase));
 }
 // Solve two bones in the plane of the room. Keep the elbow below the wrist of the serving hand.
 function aim(p,tag,start,target,sign){
@@ -105,10 +106,11 @@ function aim(p,tag,start,target,sign){
  const end=[start[0]+dx/raw*len,start[1]+dy/raw*len],el=[start[0]+(dx*a-dy*bend*sign)/raw,start[1]+(dy*a+dx*bend*sign)/raw];
  p[tag+'Upper']=link(start,el,22);p[tag+'Fore']=link(el,end,20);return end;
 }
+const angleMix=(a,b,t)=>a+(((b-a+180)%360+360)%360-180)*t;
 function detailedPose(id,o){
  const normal=dancePose(id,o),m=o.motion;if(!m)return normal;
  const walk=clamp(num(m.walk)),reach=clamp(num(m.reach)),carry=clamp(num(m.carry)),stand=clamp(num(m.stand));
- const blend=Math.max(walk,reach,carry,stand);if(blend<=.001)return normal;
+ const blend=Math.max(walk,stand);if(blend===0&&reach===0&&carry===0)return normal;
  const c=CHARACTERS[id],dir=num(m.direction,1)<0?-1:1,step=(num(m.step)%1+1)%1;
  const pend=wave(step),bounce=1-Math.cos(4*Math.PI*step),base=normal.torso;
  const px=mix(base[0],dir*walk*1.1,blend),py=mix(base[1],2+bounce*2.15*walk,blend)+Math.min(24,Math.max(0,num(m.bend)))*blend,angle=mix(base[2],dir*(1.9*walk+reach*.9)+pend*walk*1.2,blend);
@@ -122,22 +124,35 @@ function detailedPose(id,o){
   const forward=t<.5?11.5-46*t:-11.5+23*(u-Math.sin(TAU*u)/TAU),lift=t<.5?0:Math.sin(Math.PI*u)**1.35;
   const hip=[px+s*c.hip*.56*(1-.18*walk),py-.8],N=normal[tag+'Shoe'];
   const ankle=[mix(N[0],s*(c.hip*.71+2.7)*(1-.55*walk)+dir*forward*walk,blend),mix(N[1],72-12*lift*walk,blend)];
-  const knee=[mix(hip[0],ankle[0],.49)+s*(2+.16*Math.min(24,Math.max(0,num(m.bend))))+dir*walk*(2+lift*6.2),mix(hip[1],ankle[1],.51)];
+  const oldKnee=normal[tag+'Shin'][0]-mix(normal[tag+'Thigh'][0],N[0],.49);
+  const knee=[mix(hip[0],ankle[0],.49)+mix(oldKnee,s*(2+.16*Math.min(24,Math.max(0,num(m.bend))))+dir*walk*(2+lift*6.2),blend),mix(hip[1],ankle[1],.51)];
   p[tag+'Thigh']=link(hip,knee,35);p[tag+'Shin']=link(knee,ankle,35);
   p[tag+'Shoe']=[...ankle,mix(N[2],-dir*walk*(7*Math.cos(TAU*t)),blend),s,1];
-  const orig=normal[tag+'Upper'],start=project(s*(c.w-2.85),-43.7);
-  const a=mix(orig[2],-s*14+dir*walk*((s<0?1:-1)*pend*24-3),blend), b=mix(normal[tag+'Fore'][2],-s*22+dir*walk*((s<0?1:-1)*pend*15-9),blend);
+  const orig=normal[tag+'Upper'],standing=project(s*(c.w-2.85),-43.7);
+  const start=[mix(orig[0],standing[0],blend),mix(orig[1],standing[1],blend)];
+  const a=angleMix(orig[2],-s*14+dir*walk*((s<0?1:-1)*pend*24-3),blend), b=angleMix(normal[tag+'Fore'][2],-s*22+dir*walk*((s<0?1:-1)*pend*15-9),blend);
   const toEl=rot(0,22,a),el=[start[0]+toEl[0],start[1]+toEl[1]],toW=rot(0,20,b),wrist=[el[0]+toW[0],el[1]+toW[1]];
-  p[tag+'Upper']=link(start,el,22);p[tag+'Fore']=link(el,wrist,20);p[tag+'Hand']=[...wrist,b,s,1];
-  if(s>0&&(reach>.001||carry>.001)){
-   const sc=Math.max(.0001,num(o.scale,1)),shift=rot(0,4,b);
+  p[tag+'Upper']=link(start,el,22);p[tag+'Fore']=link(el,wrist,20);const handAngle=angleMix(normal[tag+'Hand'][2],b,blend);p[tag+'Hand']=[...wrist,handAngle,s,1];
+  if(s>0&&(reach>0||carry>0)){
+   const sc=Math.max(.0001,num(o.scale,1)),shift=rot(0,4,handAngle);
    let grip=[wrist[0]+shift[0],wrist[1]+shift[1]];
    if(carry){grip=[mix(grip[0],px+c.w+11,carry),mix(grip[1],py-27+pend*walk*.8,carry)]}
    if(reach&&Number.isFinite(m.handX)&&Number.isFinite(m.handY)){
     grip=[mix(grip[0],(m.handX-num(o.x))/sc,reach),mix(grip[1],(m.handY-num(o.footY))/sc+78,reach)];
    }
-   const gripRot=mix(b,-14,Math.max(reach,carry)),offset=rot(0,4,gripRot);
-   const end=aim(p,tag,start,[grip[0]-offset[0],grip[1]-offset[1]],1);p[tag+'Hand']=[...end,gripRot,1,1];
+   const handle=Math.max(reach,carry),gripRot=angleMix(handAngle,-14,handle),offset=rot(0,4,gripRot);
+   const end=aim(p,tag,start,[grip[0]-offset[0],grip[1]-offset[1]],1);
+   if(handle>=1)p[tag+'Hand']=[...end,gripRot,1,1];
+   else{
+    // At low weights the IK elbow can lie on the other side of a straight
+    // arm. Blend the bone rotations on their shortest arcs, retaining contact
+    // at both joints and at the exact serving point at full extension.
+    const ua=angleMix(a,p[tag+'Upper'][2],handle),fa=angleMix(b,p[tag+'Fore'][2],handle);
+    const lu=mix(22,22*p[tag+'Upper'][4],handle),lf=mix(20,20*p[tag+'Fore'][4],handle);
+    const du=rot(0,lu,ua),df=rot(0,lf,fa),e=[start[0]+du[0],start[1]+du[1]];
+    p[tag+'Upper']=link(start,e,22);p[tag+'Fore']=link(e,[e[0]+df[0],e[1]+df[1]],20);
+    p[tag+'Hand']=[e[0]+df[0],e[1]+df[1],gripRot,1,1];
+   }
   }
  }
  return p;
@@ -168,9 +183,9 @@ function activate(ctx,path){if(path.steps){ctx.beginPath();for(const [fn,...args
 function fillPath(ctx,path,rule='nonzero'){if(path.native)ctx.fill(path.native,rule);else ctx.fill(rule)}
 function color(hex,light){
  if(hex==='none')return '';
- if(light===7)return hex;
- const warm=Math.floor(light/8)/2;const k=hex+light;let v=paintCache.get(k);if(v)return v;
- const value=parseInt(hex.slice(1),16),l=.13+.87*(light%8)/7;
+ if(light===31)return hex;
+ const warm=Math.floor(light/32)/2;const k=hex+light;let v=paintCache.get(k);if(v)return v;
+ const value=parseInt(hex.slice(1),16),l=.13+.87*(light%32)/31;
  const r=Math.min(255,Math.round((value>>16)*l*(1+.11*warm)+5*warm)),g=Math.min(255,Math.round(((value>>8)&255)*l*(1+.045*warm)+2*warm)),b=Math.min(255,Math.round((value&255)*l*(1-.07*warm)+4*(1-l)));
  v='#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);paintCache.set(k,v);return v;
 }
@@ -184,67 +199,66 @@ const compiled=Array(OPS.length);function renderOps(ctx,ids,level){
 }
 function surface(w,h){if(typeof OffscreenCanvas==='function')return new OffscreenCanvas(w,h);if(typeof document!=='undefined'&&document.createElement){const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;return canvas}return null}
 function transforms(ctx,v){ctx.translate(v[0],v[1]);ctx.rotate(v[2]*D);if(v[3]!==1||v[4]!==1)ctx.scale(v[3],v[4])}
-// A composed dancer changes shape with phase. Its lighting is applied when drawing and
-// therefore never invalidates the pose tile. Only the interacting guest needs independent limbs.
-const tiles=new Map(),tileBudget=32*1024*1024;let tileBytes=0;
-function paintPose(ctx,id,p,level){
- const c=CHARACTERS[id];let contours=contourCache.get(p);
- if(!contours){contours=['l','r'].map(side=>makePath(shoulderContour(c,side,p)));contourCache.set(p,contours)}
- for(let i=0;i<KEYS.length;i++){const k=KEYS[i];ctx.save();transforms(ctx,p[k]);
-  if(k.endsWith('Upper')){const path=contours[k[0]==='l'?0:1];activate(ctx,path);ctx.fillStyle=color(c.surface,level);fillPath(ctx,path)}
-  renderOps(ctx,c.pieces[i],level);ctx.restore();
- }
+// Paint the deforming part of the sleeve directly. The two inner edges follow the
+// torso while the outer edges follow the arm; a complete pre-rendered shoulder
+// would separate as the arm rises. Local coordinates stay continuous.
+function shoulder(ctx,c,s,p) {
+ const arm=p[s<0?'lUpper':'rUpper'],ch=p.torso,w=c.w*.265,a=(ch[2]-arm[2])*D;
+ const co=Math.cos(a),si=Math.sin(a),aa=-arm[2]*D,ox=ch[0]-arm[0],oy=ch[1]-arm[1];
+ const tx=ox*Math.cos(aa)-oy*Math.sin(aa),ty=ox*Math.sin(aa)+oy*Math.cos(aa);
+ const xx=(x,y)=>(tx+co*s*x*ch[3]-si*y*ch[4])/arm[3];
+ const yy=(x,y)=>(ty+si*s*x*ch[3]+co*y*ch[4])/arm[4];
+ const raise=(1-co)*.6,w0=c.w*.38,w1=c.w*.65,w2=c.w*.92,w3=c.w*.69;
+ ctx.beginPath();ctx.moveTo(xx(w0,-49.3),yy(w0,-49.3));
+ ctx.bezierCurveTo(xx(w1,-49.4-raise*.8),yy(w1,-49.4-raise*.8),s*(w+1.25),-2,s*(w+.55),5.5);
+ ctx.bezierCurveTo(s*(w+.2),9.25,s*w*.92,16.3,s*w*.83,21.8);
+ ctx.quadraticCurveTo(0,26.8,-s*w*.83,21.8);
+ ctx.bezierCurveTo(-s*w*.92,16,-s*w*.92,13.2,-s*w,9.4);
+ ctx.bezierCurveTo(-s*w*1.12,4.2,xx(w2,-32.1-raise),yy(w2,-32.1-raise),xx(w3,-27.5),yy(w3,-27.5));
+ ctx.lineTo(xx(w0,-32),yy(w0,-32));ctx.closePath();ctx.fill();
 }
-function tileBounds(p){
- let lo=p.head[0]-22,hi=p.head[0]+22,top=p.head[1]-43,bottom=70;
- for(const tag of ['l','r'])for(const [part,r] of [['Hand',10],['Fore',8],['Upper',9],['Shoe',9],['Thigh',9],['Shin',9]]){
-  const v=p[tag+part];lo=Math.min(lo,v[0]-r);hi=Math.max(hi,v[0]+r);top=Math.min(top,v[1]-r);bottom=Math.max(bottom,v[1]+r);
+// A head or decorated torso can contain dozens of paths. Cache those two
+// pieces when the character is small. A pre-baked full body would quantize
+// movement; arms, shoulders and shoes always follow their actual joint poses.
+const boxed={head:[-27,-48,54,77],torso:[-31,-58,62,81]},density=1.5;
+const cache=new Map(),budget=8*1024*1024;let bytes=0;
+function costume(id,level){
+ if(surfaceUnavailable)return null;const key=id*128+level;
+ let entry=cache.get(key);if(entry){cache.delete(key);cache.set(key,entry);return entry}
+ entry={bytes:0};
+ for(const [k,b] of Object.entries(boxed)){
+  const w=Math.ceil(b[2]*density),h=Math.ceil(b[3]*density),sheet=surface(w,h);
+  const c=sheet&&sheet.getContext?.('2d');
+  if(!c||typeof c.drawImage!=='function'){surfaceUnavailable=true;dispose(sheet);dispose(entry.head);return null}
+  c.scale(density,density);c.translate(-b[0],-b[1]);renderOps(c,CHARACTERS[id].pieces[KEYS.indexOf(k)],level);
+  entry[k]=sheet;if(typeof sheet.transferToImageBitmap==='function'){entry[k]=sheet.transferToImageBitmap();dispose(sheet)}
+  entry.bytes+=4*w*h;
  }
- lo=Math.min(lo,p.torso[0]-30);hi=Math.max(hi,p.torso[0]+30);
- return [Math.floor(lo-2),Math.floor(top-2),Math.ceil(hi+2),Math.ceil(bottom+2)];
-}
-function tileFor(id,p,sty,frame,density,warm){
- if(surfaceUnavailable)return null;
- const bucket=(density*4)|0,key=((((id*6+STYLES.indexOf(sty))*48+frame)*10+bucket)*2+warm);
- let entry=tiles.get(key);if(entry){tiles.delete(key);tiles.set(key,entry);return entry}
- const [x0,y0,x1,y1]=tileBounds(p),w=Math.ceil((x1-x0)*density)+2,h=Math.ceil((y1-y0)*density)+2;
- // Both panes share the same exact alpha edge. Draw the dim base first, then the
- // original colours with continuously variable alpha. This avoids palette flicker.
- const sheet=surface(w*2+2,h),t=sheet&&typeof sheet.getContext==='function'?sheet.getContext('2d'):null;
- if(!t){surfaceUnavailable=true;return null}
- t.save();t.scale(density,density);t.translate(-x0,-y0);paintPose(t,id,p,7);t.restore();
- t.drawImage(sheet,0,0,w,h,w+2,0,w,h);
- t.save();t.beginPath();t.rect(w+2,0,w,h);t.clip();t.globalCompositeOperation='source-atop';
- t.fillStyle=warm?'#493025':'#080b15';t.fillRect(w+2,0,w,h);t.restore();
- let bitmap=sheet;if(typeof sheet.transferToImageBitmap==='function'){bitmap=sheet.transferToImageBitmap();dispose(sheet)}
- entry={bitmap,bytes:(w*2+2)*h*4,w,h,x0,y0,worldW:w/density,worldH:h/density};
- while(tileBytes+entry.bytes>tileBudget&&tiles.size){const old=tiles.keys().next().value,item=tiles.get(old);tileBytes-=item.bytes;dispose(item.bitmap);tiles.delete(old)}
- tiles.set(key,entry);tileBytes+=entry.bytes;return entry;
+ while(bytes+entry.bytes>budget&&cache.size){const key=cache.keys().next().value,e=cache.get(key);dispose(e.head);dispose(e.torso);bytes-=e.bytes;cache.delete(key)}
+ cache.set(key,entry);bytes+=entry.bytes;return entry;
 }
 function draw(ctx,id,o={}){
  id=ID(id);const c=CHARACTERS[id],x=num(o.x),y=num(o.footY),sc=Math.max(.0001,num(o.scale,1)),light=clamp(num(o.light,.75)),warm=clamp(num(o.warm));
- const m=o.motion,active=m&&Math.max(num(m.stand),num(m.walk),num(m.reach),num(m.carry))>.001;
- // At scene scale, 24 samples per four-beat loop retain the step while greatly increasing
- // pose reuse. Close or foreground views retain all 48 samples from the artist's rig.
- let phase=num(o.phase),f=Math.round(((phase%1+1)%1)*(sc<.80?24:48))*(sc<.80?2:1)%48;
- const p=active?detailedPose(id,o):dancePose(id,{phase:f/48,style:o.style});
- // Capture at native figure size with a small amount of supersampling, bounded for 4K.
- const density=sc<.54?.5:sc<.88?.75:sc<1.40?1:1.25;
- // Large foreground dancers exceed the useful tile density. Vector draws keep edges crisp
- // and leave the bounded cache to the smaller repeated figures.
- const tile=active||sc>=1.23?null:tileFor(id,p,model(id,o),f,density,warm>.50?1:0);
- if(tile){const {bitmap,w,h,x0,y0,worldW,worldH}=tile,X=x+x0*sc,Y=y+(y0-78)*sc,W=worldW*sc,H=worldH*sc;
-  const lightMix=.13+.87*light,alpha=ctx.globalAlpha;
-  if(lightMix<.998){ctx.drawImage(bitmap,w+2,0,w,h,X,Y,W,H);ctx.globalAlpha=alpha*lightMix;}
-  ctx.drawImage(bitmap,0,0,w,h,X,Y,W,H);if(lightMix<.998)ctx.globalAlpha=alpha;
- }else{ctx.save();ctx.translate(x,y-78*sc);ctx.scale(sc,sc);paintPose(ctx,id,p,Math.round(light*7)+8*Math.round(warm*2));ctx.restore();}
+ const p=detailedPose(id,o),level=Math.round(light*31)+32*Math.round(warm*2);
+ ctx.save();ctx.translate(x,y-78*sc);ctx.scale(sc,sc);
+ const base=ctx.getTransform?.(),screenScale=base?Math.max(Math.hypot(base.a,base.b),Math.hypot(base.c,base.d)):sc;
+ const sheet=screenScale<1.23&&typeof ctx.drawImage==='function'?costume(id,level):null;
+ for(let i=0;i<KEYS.length;i++){const k=KEYS[i],v=p[k];
+  if(base){const co=Math.cos(v[2]*D),sn=Math.sin(v[2]*D);
+   ctx.setTransform((base.a*co+base.c*sn)*v[3],(base.b*co+base.d*sn)*v[3],(-base.a*sn+base.c*co)*v[4],(-base.b*sn+base.d*co)*v[4],base.e+base.a*v[0]+base.c*v[1],base.f+base.b*v[0]+base.d*v[1]);
+  }else{ctx.save();transforms(ctx,v)}
+  if(k.endsWith('Upper')){ctx.fillStyle=color(c.surface,level);shoulder(ctx,c,k[0]==='l'?-1:1,p)}
+  if(sheet&&sheet[k])ctx.drawImage(sheet[k],...boxed[k]);
+  else renderOps(ctx,c.pieces[i],level);if(!base)ctx.restore();
+ }
+ ctx.restore();
  const grip=rot(0,4,p.rHand[2]),head=rot(0,-18,p.head[2]);
  const world=(v,off)=>({x:x+(v[0]+off[0])*sc,y:y+(v[1]+off[1]-78)*sc});
  return {hand:world(p.rHand,grip),head:world(p.head,head),scale:sc};
 }
 const characters=Object.freeze(CHARACTERS.map(({name,look,move,scale})=>Object.freeze({name,look,move,scale})));
 function dispose(sheet){if(!sheet)return;if(typeof sheet.close==='function'){sheet.close();return}sheet.width=1;sheet.height=1}
-function release(){for(const e of tiles.values())dispose(e.bitmap);tiles.clear();tileBytes=0;frameCache.clear();paintCache.clear();contourCache=new WeakMap();surfaceUnavailable=false;}
+function release(){for(const e of cache.values()){dispose(e.head);dispose(e.torso)}cache.clear();bytes=0;paintCache.clear();surfaceUnavailable=false;}
 const api=Object.freeze({characters,draw,release,pose:(id,options={})=>detailedPose(ID(id),options)});
 root.BunkerCast=api;if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:window);
