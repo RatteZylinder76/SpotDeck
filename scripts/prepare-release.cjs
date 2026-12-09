@@ -15,6 +15,17 @@ const sha=value=>crypto.createHash('sha256').update(value).digest('hex');
 function canonical(html){
   return html.replace(/\r\n/g,'\n').replace(footerPattern,'<!-- RELEASE FOOTER -->').replace(releasePattern,'// APP RELEASE').replace(previewLinkPattern,'mouth-preview.html?v=RELEASE').replace(cspPattern,tag=>tag.replace(/script-src\s+[^;"]*/g,'script-src BUILD_HASHES'));
 }
+// Ship the first-party crowd renderer inside the already hash-authorized app.
+const sourcePath=path.join(root,'assets','bunker-cast.js');
+const castSource=fs.readFileSync(sourcePath,'utf8').replace(/\r\n/g,'\n').trimEnd();
+const castStart='/* BEGIN BUNKER CAST */',castEnd='/* END BUNKER CAST */';
+function bundleCast(html){
+  const first=html.indexOf(castStart),last=html.indexOf(castEnd);
+  if(first<0||last<=first||html.lastIndexOf(castStart)!==first||html.lastIndexOf(castEnd)!==last)throw Error('Missing or duplicated Bunker crowd bundle markers.');
+  return html.slice(0,first)+castStart+'\n'+castSource+'\n'+html.slice(last);
+}
+const indexOnDisk=original.get('index.html');
+original.set('index.html',bundleCast(indexOnDisk));
 const documents=pages.map(file=>file+'\0'+canonical(original.get(file)));
 const assets=voiceAssets.map(file=>file+'\0'+sha(fs.readFileSync(path.join(root,file))));
 const fingerprint=sha([...documents,...assets,fs.readFileSync(__filename,'utf8')].join('\0'));
@@ -45,11 +56,12 @@ index=index.replace(footerPattern,footer).replace(releasePattern,block).replace(
 const prepared=new Map(original);prepared.set('index.html',index);
 for(const file of pages)prepared.set(file,cspHashes(prepared.get(file)));
 if(check){
+  if(original.get('index.html')!==indexOnDisk)throw Error('The embedded crowd renderer is out of date.');
   if(saved.sourceId!==fingerprint||JSON.stringify(saved)!==JSON.stringify(release))throw Error('Release metadata does not match this source.');
   for(const file of pages)if(prepared.get(file)!==original.get(file))throw Error('Stale release stamp or CSP hash in '+file+'. Run the release preparation step.');
   console.log('Release '+release.version+' matches application source, footer and CSP hashes.');
 }else{
-  for(const file of pages)if(prepared.get(file)!==original.get(file))fs.writeFileSync(path.join(root,file),prepared.get(file));
+  for(const file of pages)if(prepared.get(file)!==(file==='index.html'?indexOnDisk:original.get(file)))fs.writeFileSync(path.join(root,file),prepared.get(file));
   fs.writeFileSync(metadataPath,JSON.stringify(release,null,2)+'\n');
   console.log('Prepared release '+release.version+'.');
 }

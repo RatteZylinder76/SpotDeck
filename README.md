@@ -16,6 +16,12 @@
   * **Keyboard Shortcuts:** Control playback with the spacebar, and toggle fullscreen with `F`.
   * **Secure PKCE Authentication:** Uses modern, secure Proof Key for Code Exchange (PKCE) for Spotify authorization without exposing a client secret.
 
+### Techno-Bunker
+
+Choose **Techno-Bunker** in the theme settings to put the DJ behind the booth. The audience uses 18 character designs with six dance styles. People near the camera can overlap the booth, and guests keep their outfit when they leave their group to collect a drink. The party controls fade independently of the scene.
+
+The editable character art, poses and Canvas renderer live in `scripts/crowd-design/`. After editing them, run `node scripts/crowd-design/build-bunker-cast.cjs` to regenerate `assets/bunker-cast.js`. Release preparation embeds that file in the player so the theme opens without an extra asset request.
+
 ## 👀 Preview
 
 The bottom of Settings shows the version embedded in the actual loaded page. Release metadata lives in `release.json`; it does not fetch a newer version number that could misidentify an older cached page. Before publishing an application change, run `node scripts/prepare-release.cjs --bump`, then `node scripts/prepare-release.cjs --check` and the integration suites. Versions use `YYYY.MM.DD.sequence`, with the release date in Europe/Berlin. Preparation updates the footer, source fingerprint, comparison link and inline-script CSP hashes. The GitHub release check detects stale stamps or changed source under the previous version. Re-run preparation after generating the standalone mouth comparison.

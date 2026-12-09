@@ -5,12 +5,20 @@ assert(settings.indexOf('id="appVersion"')>settings.indexOf('id="logoutBtn"'),'V
 assert(settings.includes('Version '+release.version),'The visible footer identifies this embedded release');
 assert(!/fetch\([^)]*(?:commits|release\.json)/.test(html),'The version does not substitute a newer remote version for a cached document');
 function command(root,...args){return cp.spawnSync(process.execPath,[path.join(root,'scripts/prepare-release.cjs'),...args],{cwd:root,encoding:'utf8'})}
+const crowdBuild=cp.spawnSync(process.execPath,[path.join(repo,'scripts/crowd-design/build-bunker-cast.cjs'),'--check'],{cwd:repo,encoding:'utf8'});
+assert.equal(crowdBuild.status,0,crowdBuild.stderr);
 assert.equal(command(repo,'--check').status,0,'The repository release stamp and CSP hashes are current');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'spotdeck-release-check-'));
 try{
   fs.mkdirSync(path.join(dir,'scripts'));
   fs.mkdirSync(path.join(dir,'voice'));
-  for(const file of ['index.html','mouth-preview.html','indexOLD.html','indexnoclock.html','release.json','scripts/prepare-release.cjs','voice/microphone.js','voice/whisper-worker.mjs','voice/natural-voice.mjs'])fs.copyFileSync(path.join(repo,file),path.join(dir,file));
+  fs.mkdirSync(path.join(dir,'assets'));
+  for(const file of ['assets/bunker-cast.js','index.html','mouth-preview.html','indexOLD.html','indexnoclock.html','release.json','scripts/prepare-release.cjs','voice/microphone.js','voice/whisper-worker.mjs','voice/natural-voice.mjs'])fs.copyFileSync(path.join(repo,file),path.join(dir,file));
+  assert.equal(command(dir,'--check').status,0,'Fixture contains every release input');
+  const crowd=path.join(dir,'assets/bunker-cast.js');
+  fs.appendFileSync(crowd,'\n// changed crowd drawing\n');
+  assert.notEqual(command(dir,'--check').status,0,'A changed crowd renderer cannot ship as a stale inline bundle');
+  fs.copyFileSync(path.join(repo,'assets/bunker-cast.js'),crowd);
   const worker=path.join(dir,'voice/whisper-worker.mjs');
   fs.appendFileSync(worker,'\n// changed voice worker\n');
   assert.notEqual(command(dir,'--check').status,0,'An updated voice worker needs a new release');
