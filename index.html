@@ -1112,45 +1112,48 @@
     #bunkerScenery > canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     #bunkerRoom{z-index:0} #bunkerLights{z-index:3} #bunkerCrowd{z-index:4}
     .app[data-season="bunker"]{--bg:#18171e;--accent:#f2a3af;--glass:#28242fdb;--glass2:#1b1922f5;--glass-clear:#d7c5e11a;--glass-edge:#d6b7cd4d;
-      --bunker-side:23vw;--bunker-wall-top:40dvh;--bunker-wall-height:24dvh;--bunker-booth-side:34vw;--bunker-face-size:min(25vw,31dvh,310px);
+      /* Coordinates share the 1600 × 900 stage camera. Tall screens retain a level floor and a circular DJ. */
+      --bunker-unit-y:min(.111111111dvh,.103125vw);--bunker-origin-y:calc(45dvh - 405 * var(--bunker-unit-y));
+      --bunker-wall-x:28.875vw;--bunker-wall-width:39.3125vw;--bunker-wall-top:calc(var(--bunker-origin-y) + 300 * var(--bunker-unit-y));--bunker-wall-height:calc(189 * var(--bunker-unit-y));
+      --bunker-face-size:calc(163 * var(--bunker-unit-y));
       --bunker-pixel-pitch:clamp(2px,.46vmin,4px)}
     .app[data-season="bunker"] :is(.bg,.tint,.shade){visibility:hidden}
     .app[data-season="bunker"] .now{display:block;padding:0;filter:none}
     .app[data-season="bunker"] .shell{pointer-events:none}
     .app[data-season="bunker"]:not([data-controls-hidden="true"]) .shell :is(.controls,.timeline){pointer-events:auto}
     .app[data-season="bunker"] .ctrl.primary{background:#f2a3af;color:#26131d}
-    #bunkerLedWall{position:fixed;z-index:1;left:max(var(--bunker-side),var(--safe-l));right:max(var(--bunker-side),var(--safe-r));
-      top:var(--bunker-wall-top);height:var(--bunker-wall-height);padding:clamp(6px,1.9vmin,24px);display:grid;align-content:center;align-items:center;
-      grid-template-columns:clamp(30px,8.5dvh,100px) minmax(0,1.05fr) minmax(24px,.92fr) minmax(0,1.8fr);gap:clamp(5px,1.1vw,17px);pointer-events:none;
+    #bunkerLedWall{position:fixed;z-index:1;left:var(--bunker-wall-x);width:var(--bunker-wall-width);
+      top:var(--bunker-wall-top);height:var(--bunker-wall-height);padding:clamp(4px,.95vmin,15px);display:grid;align-content:center;align-items:center;
+      grid-template-columns:10% minmax(0,1.05fr) minmax(10px,.4fr) minmax(0,1.18fr);gap:clamp(3px,.64vmin,10px);pointer-events:none;
       font-family:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
     #bunkerLedWall::before,#bunkerLedWall::after{content:"";position:absolute;inset:0;pointer-events:none}
     #bunkerLedWall::before{z-index:-1;background:
       radial-gradient(ellipse at 50% 104%,#6285c632,transparent 58%),linear-gradient(112deg,#63132a48,transparent 50%,#2d4d7b29);
       mask-image:radial-gradient(circle closest-side,#000 58%,#000b 77%,transparent 99%);mask-size:var(--bunker-pixel-pitch) var(--bunker-pixel-pitch)}
-    #bunkerLedWall::after{opacity:.72;background:
+    #bunkerLedWall::after{opacity:.48;background:
       repeating-linear-gradient(90deg,transparent 0 calc(100% / 6 - .8px),#090811 calc(100% / 6 - .8px) calc(100% / 6)),
       repeating-linear-gradient(0deg,transparent 0 calc(50% - .8px),#0b0a15 calc(50% - .8px) 50%)}
     #bunkerLedWall :is(.art-wrap,.meta,#homeLyrics){
       mask-image:radial-gradient(circle closest-side,#000 61%,#000d 82%,transparent 100%);mask-size:var(--bunker-pixel-pitch) var(--bunker-pixel-pitch)}
-    #bunkerLedWall .art-wrap{width:100%;max-width:none;filter:none}
+    #bunkerLedWall .art-wrap{width:100%;height:auto;max-height:none;max-width:none;filter:none}
     #bunkerLedWall #art{position:relative;border-radius:0;filter:saturate(.72) contrast(1.09)}
     #bunkerLedWall .art-wrap[data-led-cover="true"] #art{filter:opacity(0)}
     #bunkerCoverPixels{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;filter:saturate(.85) contrast(1.08);pointer-events:none}
     #bunkerLedWall .context{font-size:clamp(9px,1.24vmin,17px);color:#eab5aa;margin-bottom:.34em;letter-spacing:.045em;text-transform:uppercase}
     #bunkerLedWall .context svg{display:none}
-    #bunkerLedWall #title{--song-title-size:clamp(13px,3.04vmin,38px);line-height:1.04;display:block;
+    #bunkerLedWall #title{--song-title-size:clamp(12px,2.4vmin,32px);line-height:1.04;display:block;
       text-transform:uppercase;letter-spacing:.045em;color:#ffdcab;text-shadow:0 0 7px #fb917bb0}
-    #bunkerLedWall #artists{font-size:clamp(10px,1.68vmin,21px);color:#efc3b9;margin-top:.32em;letter-spacing:.03em;text-transform:uppercase}
+    #bunkerLedWall #artists{font-size:clamp(8px,1.42vmin,18px);color:#efc3b9;margin-top:.32em;letter-spacing:.03em;text-transform:uppercase}
     #bunkerLedWall #spotifySyncNotice{font-size:clamp(9px,1.18vmin,15px);line-height:1.22;margin-top:.38em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-    #bunkerLedWall .meta{position:relative;max-height:calc(var(--bunker-wall-height) - 3.8vmin);overflow:visible}
+    #bunkerLedWall .meta{position:relative;max-height:calc(var(--bunker-wall-height) - 2vmin);overflow:visible}
     #bunkerLedWall .party-progress{position:absolute;top:calc(100% + .5em);left:0;width:100%;height:3px;margin:0}
-    #bunkerLedWall #homeLyrics{grid-column:4;--line-size:clamp(11px,2.1vmin,26px);width:100%;height:clamp(43px,15dvh,132px);min-width:0;
+    #bunkerLedWall #homeLyrics{grid-column:4;--line-size:clamp(10px,1.9vmin,24px);width:100%;height:62%;min-height:clamp(38px,9dvh,105px);min-width:0;
       text-align:left;padding:0 0 0 clamp(4px,.9vw,13px);border-inline-start:1px solid #f3d9e32c;color:#ffe5bd;letter-spacing:.04em;text-transform:uppercase}
     #bunkerLedWall .home-lyric-context{color:#d6c6d9;opacity:.76}
     #bunkerLedWall .home-lyrics-lines{inset-inline:clamp(4px,.9vw,13px) 0}
     #bunkerLedWall .home-lyric-current{text-shadow:0 0 7px #ffb47d85}
     #bunkerDj{position:absolute;inset:0;z-index:2;pointer-events:none}
-    #bunkerDj .face-panel{position:fixed;top:calc(67.6dvh - var(--bunker-face-size) * .78);left:50%;translate:-50% 0;
+    #bunkerDj .face-panel{position:fixed;top:calc(var(--bunker-origin-y) + 391 * var(--bunker-unit-y));left:49.3875vw;translate:-50% 0;
       width:var(--bunker-face-size);height:var(--bunker-face-size);margin:0;padding:0;display:flex;align-items:center;justify-content:center;overflow:visible}
     #bunkerDj .face-panel::before{content:"";position:absolute;inset:64% 14% 25%;
       clip-path:polygon(0 100%,11% 42%,37% 0,63% 0,89% 42%,100% 100%);background:linear-gradient(90deg,#1d1922,#37303a 52%,#1d1922)}
@@ -1159,18 +1162,20 @@
     #bunkerDj :is(.face-scene,.face-easteregg){visibility:hidden}
     #bunkerHeadphones{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     #bunkerDj #bunkerHeadphones{display:block}
-    #bunkerBooth{position:fixed;top:66.6dvh;left:var(--bunker-booth-side);right:var(--bunker-booth-side);height:10dvh;visibility:hidden;pointer-events:none}
+    #bunkerBooth{position:fixed;top:calc(var(--bunker-origin-y) + 503 * var(--bunker-unit-y));left:35.875vw;width:27vw;height:calc(93 * var(--bunker-unit-y));visibility:hidden;pointer-events:none}
     .app[data-season="bunker"] #connect{left:max(5vw,var(--safe-l));top:auto;bottom:max(15dvh,calc(var(--safe-b) + 52px));transform:none}
     .app:not([data-season="bunker"]) .bunker-controls,.app[data-season="bunker"] .stage-lighting-global{display:none}
     @media (max-height:475px) and (orientation:landscape){
-      .app[data-season="bunker"]{--bunker-side:15vw;--bunker-wall-top:37dvh;--bunker-wall-height:27dvh;--bunker-pixel-pitch:2px}
+      .app[data-season="bunker"]{--bunker-pixel-pitch:1.55px}
       .app[data-season="bunker"] #connect{font-size:12px;padding:10px 12px}
     }
     @media (orientation:portrait){
-      .app[data-season="bunker"]{--bunker-side:12vw;--bunker-wall-top:36.5dvh;--bunker-wall-height:25.5dvh;--bunker-booth-side:29vw;--bunker-face-size:min(36vw,22dvh,260px)}
-      #bunkerLedWall{grid-template-columns:clamp(38px,13vw,68px) minmax(0,1fr);grid-template-areas:"cover details" "lyrics lyrics";gap:4px 9px;align-content:start}
+      .app[data-season="bunker"]{--bunker-wall-x:18.53125vw;--bunker-wall-width:60vw;
+        --bunker-wall-height:clamp(108px,calc(290 * var(--bunker-unit-y)),188px);
+        --bunker-wall-top:calc(var(--bunker-origin-y) + 489 * var(--bunker-unit-y) - var(--bunker-wall-height));--bunker-pixel-pitch:1.55px}
+      #bunkerLedWall{grid-template-columns:clamp(28px,8vw,52px) minmax(0,1fr);grid-template-areas:"cover details" "lyrics lyrics";grid-template-rows:minmax(0,1fr) minmax(0,.95fr);gap:2px 6px;padding:4px 6px calc(66 * var(--bunker-unit-y));align-content:start}
       #bunkerLedWall .art-wrap{grid-area:cover} #bunkerLedWall .meta{grid-area:details;max-height:clamp(50px,13dvh,106px)}
-      #bunkerLedWall #homeLyrics{grid-area:lyrics;height:clamp(40px,8.5dvh,69px);text-align:center;border:0;padding:0}
+      #bunkerLedWall #homeLyrics{grid-area:lyrics;height:100%;min-height:0;--line-size:clamp(9px,2.4vw,16px);text-align:center;border:0;padding:0}
       .app[data-season="bunker"] #connect{left:50%;transform:translateX(-50%);white-space:nowrap;bottom:max(15dvh,calc(var(--safe-b) + 64px))}
     }
 
@@ -1618,7 +1623,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.09.5" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.09.6" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1779,7 +1784,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.09.5</strong>
+        <strong id="appVersion">Version 2026.12.09.6</strong>
         <span id="appReleaseDate">Stand: 09.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2463,7 +2468,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.09.5","releasedAt":"2026-12-09","sourceId":"15d295ad33697d284fb1f4a928b71747c891519ec52767bf5727a1d7273831df"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.09.6","releasedAt":"2026-12-09","sourceId":"612583955595806878b9892d778a2a13bf044c74664e14723e5b2979ba6d3ed3"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -11980,474 +11985,119 @@ function bunkerGlow(ctx, x, y, rx, ry, rgb, opacity) {
   ctx.restore();
 }
 
+// Canonical art coordinates. The file is a self-contained, editable vector atlas.
+// The same mapping is used for the wall, floor, dancers, service and lights.
+function bunkerStageFrame(w,h) {
+  const scaleX=w/1600, scaleY=Math.min(h/900,scaleX*1.65),y=(h-900*scaleY)*.45;
+  return {x:0,y,scaleX,scaleY,point:(x,v)=>[x*scaleX,y+v*scaleY]};
+}
+const bunkerTiles={
+  room:[0,0,0,0,1600,900],booth:[0,906,542,478,508,158],counter:[512,906,1065,506,424,345],
+  attendant:[942,906,1301,478,96,226],tap:[1044,906,1270,523,78,79],
+  stoolFar:[1126,906,1089,583,65,112],stoolNear:[1196,906,1185,658,86,151],
+  wall:[0,1258,446,276,662,238]
+};
+let bunkerAtlas=null,bunkerAtlasRequest=null,bunkerArtFailed=false;
+function bunkerLoadVenue(ready) {
+  if(bunkerAtlas||bunkerAtlasRequest||bunkerArtFailed||typeof Image!=='function')return;
+  const img=new Image();bunkerAtlasRequest=img;
+  img.onload=()=>{
+    if(bunkerAtlasRequest!==img)return;
+    bunkerAtlasRequest=null;
+    try{
+      const cached=document.createElement('canvas');
+      cached.width=img.naturalWidth;cached.height=img.naturalHeight;
+      const paint=cached.getContext('2d');if(!paint)throw Error('2D');
+      paint.drawImage(img,0,0);bunkerAtlas=cached;
+    }catch{bunkerAtlas=img}
+    ready();
+  };
+  img.onerror=()=>{if(bunkerAtlasRequest===img){bunkerAtlasRequest=null;bunkerArtFailed=true;}};
+  const rev=typeof APP_RELEASE==='object'?APP_RELEASE.sourceId:'room-v1';
+  img.src='./assets/bunker-venue.svg?v='+encodeURIComponent(rev);
+}
+function bunkerReleaseVenue(){
+  if(bunkerAtlasRequest){bunkerAtlasRequest.onload=bunkerAtlasRequest.onerror=null;bunkerAtlasRequest=null;}
+  if(bunkerAtlas?.getContext)bunkerAtlas.width=bunkerAtlas.height=1;
+  bunkerAtlas=null;bunkerArtFailed=false;
+}
+function bunkerPaintTile(ctx,key,frame) {
+  if(!bunkerAtlas||!ctx.drawImage)return false;
+  const [col,row,x,y,width,height]=bunkerTiles[key],[left,top]=frame.point(x,y);
+  ctx.drawImage(bunkerAtlas,col,row,width,height,left,top,width*frame.scaleX,height*frame.scaleY);
+  return true;
+}
+function bunkerDrawAttendant(ctx,w,h,bar){
+  const scale=bar.frame.scaleY;
+  return bunkerPaintTile(ctx,'attendant',{scaleX:scale,scaleY:scale,point:(x,y)=>[bar.staff[0]+(x-1353.41)*scale,bar.staff[1]+(y-739.54)*scale]});
+}
 function bunkerRig(w,h,stageY,compact) {
-  const count=compact?5:7;
-  return Array.from({length:count},(_,index)=>{
-    const fraction=index/(count-1);
-    const fan=Math.abs(fraction-.5)*2;
-    return {x:w*(.084+fraction*.832),y:Math.min(h*.195,stageY*.27)+h*.033*fan**1.5};
-  });
+  const f=bunkerStageFrame(w,h),row=compact?[144,442,747,1067,1462]:[144,293,442,747,1067,1218,1462];
+  return row.map(value=>{const [x,y]=f.point(value,141);return {x,y};});
 }
-
 function bunkerRoomGeometry(w,h,layout) {
-  const stageY=bunkerLimit(layout.stageY,h*.43,h*.94);
-  const vanish=bunkerLimit(layout.targetX,w*.37,w*.64);
-  const wall=layout.wall;
-  const leftInset=wall&&wall.width>8?wall.x-w*.042:vanish-w*.264;
-  const rightInset=wall&&wall.width>8?wall.x+wall.width+w*.042:vanish+w*.264;
-  const wallLeft=bunkerLimit(Math.min(vanish-w*.264,leftInset),w*.08,vanish-w*.20);
-  const wallRight=bunkerLimit(Math.max(vanish+w*.264,rightInset),vanish+w*.20,w*.92);
-  const deckBack=stageY-h*.024,deckFront=stageY+h*.017,fasciaBottom=stageY+h*.032;
-  const deckSpan=Math.min(w*.254,(wallRight-wallLeft)*.47);
-  const floorAt=(x,side=1)=>{
-    const far=side<0?wallLeft:wallRight,near=side<0?0:w;
-    return stageY+(h*.998-stageY)*bunkerLimit((x-far)/(near-far));
-  };
-  return {stageY,vanish,wallLeft,wallRight,deckBack,deckFront,fasciaBottom,deckSpan,floorAt};
+  const f=bunkerStageFrame(w,h),px=(a)=>a*f.scaleX,py=(a)=>f.y+a*f.scaleY;
+  return {stageY:py(573),vanish:px(820),wallLeft:px(394),wallRight:px(1120),deckBack:py(555),deckFront:py(602),fasciaBottom:py(613),deckSpan:px(260),
+    floorAt:x=>py(573+(x<px(394)?(394-x/f.scaleX)*.12:x>px(1120)?(x/f.scaleX-1120)*.26:0))};
 }
-
-function bunkerDisplayHousing(ctx,box,w,h) {
-  if(!box||box.width<8||box.height<8)return;
-  const {x,y,width,height}=box;
-  const right=x+width,bottom=y+height,unit=Math.min(w,h);
-  const reveal=bunkerLimit(unit*.011,2.6,8.5);
-  const wall=ctx.createLinearGradient(0,y-reveal,0,bottom+reveal);
-  wall.addColorStop(0,'#444047');
-  wall.addColorStop(.47,'#382f38');
-  wall.addColorStop(1,'#433039');
-  // The concrete reveal is inset between the rear wall's columns.
-  bunkerShape(ctx,wall,[[x-reveal*1.65,y-reveal],[right+reveal*1.5,y-reveal],
-    [right+reveal*1.5,bottom+reveal*1.2],[x-reveal*1.65,bottom+reveal*1.2]]);
-  bunkerShape(ctx,'#26262f',[[x-reveal*1.42,y-reveal*.81],[right+reveal*1.28,y-reveal*.81],
-    [right+reveal*.48,y+reveal*.56],[x-reveal*.46,y+reveal*.56]]);
-  bunkerShape(ctx,'#13151e',[[x-reveal*.76,y-reveal*.46],[right+reveal*.75,y-reveal*.46],
-    [right+reveal*.75,bottom+reveal*.38],[x-reveal*.76,bottom+reveal*.38]]);
-  const display=ctx.createLinearGradient(x,y,right,bottom);
-  display.addColorStop(0,'#141a26');
-  display.addColorStop(.43,'#15141e');
-  display.addColorStop(1,'#1b1420');
-  ctx.fillStyle=display;
-  ctx.fillRect(x,y,width,height);
-  const moduleWidth=width/6,moduleHeight=height/2;
-  const seam=bunkerLimit(unit*.0018,.6,1.7);
-  for(let row=0;row<2;row++){
-    for(let column=0;column<6;column++){
-      const left=x+column*moduleWidth,top=y+row*moduleHeight;
-      const panel=ctx.createLinearGradient(left,top,left+moduleWidth,top+moduleHeight);
-      panel.addColorStop(0,column<3?'#46253850':'#2d405052');
-      panel.addColorStop(.58,row===0?'#161c2e1f':'#47284532');
-      panel.addColorStop(1,'#0e0d1a42');
-      ctx.fillStyle=panel;
-      ctx.fillRect(left+seam,top+seam,moduleWidth-seam*2,moduleHeight-seam*2);
-      ctx.fillStyle='#695b722f';
-      ctx.fillRect(left+seam,top+seam,moduleWidth-seam*2,seam*.39);
-    }
-  }
-  // A narrow cement sill catches light across the whole wall, including the recess.
-  bunkerShape(ctx,'#6a555d61',[[x-reveal*1.5,bottom+reveal*.62],[right+reveal*1.5,bottom+reveal*.62],
-    [right+reveal*1.21,bottom+reveal*1.14],[x-reveal*1.20,bottom+reveal*1.14]]);
-  ctx.strokeStyle='#6d465248';
-  ctx.lineWidth=Math.max(.56,reveal*.10);
-  ctx.beginPath();
-  ctx.moveTo(x-reveal*1.6,bottom+reveal*1.17);
-  ctx.lineTo(right+reveal*1.6,bottom+reveal*1.17);
-  ctx.stroke();
-}
-
-function bunkerDrawPlatform(ctx,w,h,room,reduced) {
-  const {vanish,deckBack,deckFront,fasciaBottom,deckSpan}=room;
-  const backLeft=vanish-deckSpan*.88,backRight=vanish+deckSpan*.88;
-  const nearLeft=vanish-deckSpan,nearRight=vanish+deckSpan;
-  const floor=ctx.createLinearGradient(0,deckBack,0,deckFront);
-  floor.addColorStop(0,'#4a4650');
-  floor.addColorStop(.42,'#514650');
-  floor.addColorStop(1,'#3b3b47');
-  bunkerGlow(ctx,vanish,fasciaBottom,deckSpan*1.09,h*.032,'7,9,16',.57);
-  const deck=[[backLeft,deckBack],[backRight,deckBack],[nearRight,deckFront],[nearLeft,deckFront]];
-  bunkerShape(ctx,floor,deck);
-  ctx.save();
-  ctx.beginPath();
-  ctx.moveTo(...deck[0]);
-  for(const point of deck.slice(1))ctx.lineTo(...point);
-  ctx.closePath();
-  ctx.clip();
-  bunkerGlow(ctx,vanish-deckSpan*.53,deckFront,deckSpan*.52,h*.032,'194,70,89',reduced?.10:.17);
-  bunkerGlow(ctx,vanish+deckSpan*.29,deckFront,deckSpan*.66,h*.039,'176,195,231',reduced?.085:.14);
-  ctx.strokeStyle='#1718226e';
-  ctx.lineWidth=Math.max(.68,h*.00112);
-  ctx.beginPath();
-  for(const portion of [.19,.35,.50,.66,.82]){
-    ctx.moveTo(backLeft+(backRight-backLeft)*portion,deckBack);
-    ctx.lineTo(nearLeft+(nearRight-nearLeft)*portion,deckFront);
-  }
-  const far=deckBack+(deckFront-deckBack)*.55;
-  ctx.moveTo(nearLeft+(backLeft-nearLeft)*.45,far);
-  ctx.lineTo(nearRight+(backRight-nearRight)*.45,far);
-  ctx.stroke();
-  ctx.strokeStyle='#c0b3b334';
-  ctx.lineWidth=.65;
-  ctx.beginPath();
-  for(let i=0;i<38;i++){
-    const t=.5+.5*Math.sin(i*18.73);
-    const x=nearLeft+(nearRight-nearLeft)*t;
-    const y=deckBack+(deckFront-deckBack)*(.12+.76*(.5+.5*Math.cos(i*13.39)));
-    ctx.moveTo(x,y);
-    ctx.lineTo(x+w*(.0028+.003*Math.abs(Math.sin(i))),y-h*.001);
-  }
-  ctx.stroke();
-  ctx.restore();
-  const edge=ctx.createLinearGradient(0,deckFront,0,fasciaBottom);
-  edge.addColorStop(0,'#343541');
-  edge.addColorStop(.28,'#242630');
-  edge.addColorStop(1,'#151823');
-  bunkerShape(ctx,edge,[[nearLeft,deckFront],[nearRight,deckFront],[nearRight,fasciaBottom],[nearLeft,fasciaBottom]]);
-  ctx.strokeStyle='#a88e969a';
-  ctx.lineWidth=Math.max(.73,h*.00185);
-  ctx.beginPath();
-  ctx.moveTo(nearLeft,deckFront);
-  ctx.lineTo(nearRight,deckFront);
-  ctx.stroke();
-}
-
-function bunkerDrawBooth(ctx,w,h,box,room,reduced) {
-  if(!box||box.width<8||box.height<8)return;
-  const {deckBack,deckFront}=room;
-  const width=box.width,height=box.height;
-  const x=box.x,right=x+width;
-  const base=bunkerLimit(box.y+height,deckBack+h*.007,deckFront-h*.010);
-  const top=base-height,underside=top+height*.31;
-  const unit=Math.min(w,h),trim=bunkerLimit(unit*.0044,.76,4.2);
-  const leftFoot=x+width*.046,rightFoot=right-width*.040;
-  bunkerGlow(ctx,x+width*.515,base+h*.002,width*.59,h*.014,'2,5,12',.69);
-  bunkerGlow(ctx,x+width*.52,base+h*.010,width*.43,h*.018,'157,166,200',reduced?.095:.15);
-  // The case has an inset back, exposed feet and load-bearing aluminium edges.
-  const face=ctx.createLinearGradient(0,underside,0,base);
-  face.addColorStop(0,'#222532');
-  face.addColorStop(.38,'#373644');
-  face.addColorStop(.76,'#272933');
-  face.addColorStop(1,'#151923');
-  bunkerShape(ctx,face,[[leftFoot,underside],[rightFoot,underside-height*.028],
-    [rightFoot-width*.006,base-height*.073],[leftFoot+width*.008,base-height*.073]]);
-  bunkerShape(ctx,'#252936',[[rightFoot,underside-height*.028],[right-width*.014,underside-height*.111],
-    [right-width*.014,base-height*.18],[rightFoot-width*.006,base-height*.073]]);
-  const footWidth=width*.063;
-  for(const foot of [leftFoot+width*.064,rightFoot-width*.069]){
-    const shadowWidth=footWidth*.76;
-    bunkerEllipse(ctx,'#10121ccc',foot,base,shadowWidth,height*.042);
-    ctx.fillStyle='#1b1e2b';
-    ctx.fillRect(foot-footWidth*.46,base-height*.218,footWidth*.92,height*.218);
-    ctx.fillStyle='#626572ba';
-    ctx.fillRect(foot-footWidth*.46,base-height*.201,trim,height*.181);
-    ctx.fillStyle='#10101a';
-    ctx.fillRect(foot-footWidth*.61,base-height*.027,footWidth*1.22,height*.027);
-  }
-  const panelLeft=leftFoot+width*.19,panelRight=rightFoot-width*.18;
-  const panelTop=underside+height*.117,panelHeight=height*.356;
-  ctx.fillStyle='#181b28';
-  ctx.fillRect(panelLeft,panelTop,panelRight-panelLeft,panelHeight);
-  ctx.strokeStyle='#77809142';
-  ctx.lineWidth=trim*.53;
-  ctx.strokeRect(panelLeft,panelTop,panelRight-panelLeft,panelHeight);
-  for(let i=0;i<8;i++){
-    const band=panelTop+(i+.7)/8*panelHeight;
-    ctx.fillStyle=i%2?'#555c6a4d':'#77758548';
-    ctx.fillRect(panelLeft+width*.013,band,panelRight-panelLeft-width*.026,trim*.37);
-  }
-  for(const plate of [leftFoot+width*.072,rightFoot-width*.077]){
-    ctx.fillStyle='#6d6c77';
-    ctx.fillRect(plate-width*.014,underside+height*.086,width*.028,height*.088);
-    ctx.fillStyle='#161b26';
-    ctx.fillRect(plate-width*.0085,underside+height*.102,width*.017,height*.043);
-  }
-  const backLeft=x+width*.079,backRight=right-width*.061;
-  const table=ctx.createLinearGradient(0,top,0,underside);
-  table.addColorStop(0,'#313746');
-  table.addColorStop(.48,'#53505d');
-  table.addColorStop(1,'#3e414d');
-  bunkerShape(ctx,table,[[backLeft,top],[backRight,top-height*.037],[right,underside-height*.075],[x,underside]]);
-  bunkerShape(ctx,'#232634',[[x,underside],[right,underside-height*.075],
-    [right,underside+height*.002],[x,underside+height*.075]]);
-  ctx.strokeStyle='#a0a9bc9c';
-  ctx.lineWidth=Math.max(.67,trim*.61);
-  ctx.beginPath();
-  ctx.moveTo(x,underside-height*.009);
-  ctx.lineTo(right,underside-height*.084);
-  ctx.stroke();
-  for(const fraction of [.244,.753]){
-    const deckX=x+width*fraction,deckY=top+height*.139;
-    const rx=width*.111,ry=height*.107;
-    bunkerEllipse(ctx,'#171b26',deckX,deckY,rx,ry);
-    bunkerEllipse(ctx,'#555865',deckX,deckY-height*.012,rx*.83,ry*.80);
-    bunkerEllipse(ctx,'#242833',deckX,deckY-height*.016,rx*.70,ry*.64);
-    bunkerEllipse(ctx,'#a4a8b8b2',deckX,deckY-height*.016,rx*.083,ry*.144);
-    ctx.fillStyle='#e081907b';
-    ctx.fillRect(deckX+rx*.83,deckY-height*.039,Math.max(.7,trim*.55),Math.max(.6,height*.017));
-  }
-  const mixer=x+width*.50;
-  bunkerShape(ctx,'#242734',[[mixer-width*.078,top+height*.049],[mixer+width*.078,top+height*.047],
-    [mixer+width*.088,top+height*.255],[mixer-width*.088,top+height*.267]]);
-  for(let i=0;i<5;i++){
-    const slider=mixer+(i-2)*width*.029;
-    ctx.fillStyle='#676d7a';
-    ctx.fillRect(slider,top+height*.087,trim*.43,height*.137);
-    ctx.fillStyle=i%2?'#e0958c':'#a6c1cc';
-    ctx.fillRect(slider-trim*.53,top+height*(.109+(i*3%4)*.027),trim*1.4,height*.031);
-  }
-}
-
-function bunkerCellarConcrete(ctx,w,h,compact) {
-  // Pairs of pores and grazed aggregate remain attached to the static room layer.
-  for(let i=0;i<(compact?710:1440);i++){
-    const salt=i*2.319789;
-    const u=Math.sin(salt*12.971+.72)*13217.97;
-    const v=Math.sin(salt*7.133+1.79)*9731.32;
-    const x=(u-Math.floor(u))*w,y=(v-Math.floor(v))*h;
-    const chip=.42+.81*Math.abs(Math.sin(salt*2.7));
-    ctx.fillStyle=i%3===0?'#aaa8a122':'#07080c27';
-    ctx.fillRect(x,y,chip*(i%9===0?2.45:1.04),chip*.72);
-  }
-}
-
-function bunkerCellarWall(ctx,w,h,room,side,compact) {
-  const near=side<0?0:w,far=side<0?room.wallLeft:room.wallRight;
-  const nearHead=h*.197,farHead=room.stageY*.515;
-  const nearFloor=h*.998,farFloor=room.floorAt(far,side);
-  const wall=ctx.createLinearGradient(near,0,far,0);
-  wall.addColorStop(0,side<0?'#49454c':'#57434a');
-  wall.addColorStop(.24,'#40373c');
-  wall.addColorStop(.68,'#2f2c33');
-  wall.addColorStop(1,'#191a22');
-  bunkerShape(ctx,wall,[[near,nearHead],[far,farHead],[far,farFloor],[near,nearFloor]]);
-  const point=(across,down)=>{
-    const x=near+(far-near)*across;
-    const edgeTop=nearHead+(farHead-nearHead)*across;
-    const edgeBottom=nearFloor+(farFloor-nearFloor)*across;
-    return [x,edgeTop+(edgeBottom-edgeTop)*down];
-  };
-  ctx.strokeStyle='#09090e95';
-  ctx.lineWidth=Math.max(.65,h*.00108);
-  ctx.beginPath();
-  const courses=compact?5:7;
-  for(let row=1;row<courses;row++){
-    const down=row/courses;
-    ctx.moveTo(...point(0,down));
-    ctx.lineTo(...point(1,down));
-    for(let i=0;i<5;i++){
-      const across=(i+.28+(row%2)*.48)/5.5;
-      if(across>.94)continue;
-      ctx.moveTo(...point(across,down));
-      ctx.lineTo(...point(across,down+1/courses));
-    }
-  }
-  ctx.stroke();
-  ctx.strokeStyle='#a092902b';
-  ctx.lineWidth=Math.max(.56,h*.00084);
-  ctx.beginPath();
-  for(let row=1;row<courses;row++){
-    const down=(row+.026)/courses;
-    ctx.moveTo(...point(0,down));
-    ctx.lineTo(...point(1,down));
-  }
-  ctx.stroke();
-  for(let row=1;row<courses;row++){
-    for(let i=0;i<(compact?3:6);i++){
-      const across=(i+.26+(row%2)*.42)/(compact?3.5:6.5);
-      const [x,y]=point(across,(row-.42)/courses);
-      const r=Math.max(.63,h*.00212*(1-across*.63));
-      bunkerEllipse(ctx,'#100e14b9',x,y,r,r*.75);
-      bunkerEllipse(ctx,'#a8927a36',x+r*.41,y+r*.48,r*.55,r*.18);
-    }
-  }
-  // Black utility pipe and anchors follow the wall into the back of the cellar.
-  const pipeNear=point(0,.29),pipeFar=point(.96,.30),size=Math.max(1.3,Math.min(w,h)*.006);
-  ctx.lineCap='round';
-  for(const [color,lineWidth,offset] of [['#090a0f',size,0],['#555259',size*.28,-size*.24]]){
-    ctx.strokeStyle=color;
-    ctx.lineWidth=lineWidth;
-    ctx.beginPath();
-    ctx.moveTo(pipeNear[0],pipeNear[1]+offset);
-    ctx.lineTo(pipeFar[0],pipeFar[1]+offset);
-    ctx.stroke();
-  }
-  ctx.fillStyle='#77758072';
-  for(const across of [.115,.38,.63,.79,.92]){
-    const [x,y]=point(across,.295);
-    ctx.fillRect(x-size*.17,y-size*.59,size*.34,size*1.1);
-  }
-}
-
-function bunkerCellarVault(ctx,w,h,room,compact) {
-  const {vanish,stageY,wallLeft,wallRight}=room;
-  const roof=ctx.createLinearGradient(0,0,0,stageY*.74);
-  roof.addColorStop(0,'#383940');
-  roof.addColorStop(.35,'#302d35');
-  roof.addColorStop(.82,'#222128');
-  roof.addColorStop(1,'#241d26');
-  ctx.fillStyle=roof;
-  ctx.beginPath();
-  ctx.moveTo(0,0);
-  ctx.lineTo(w,0);
-  ctx.lineTo(w,h*.282);
-  ctx.bezierCurveTo(w*.888,h*.236,wallRight+w*.044,stageY*.54,wallRight,stageY*.64);
-  ctx.quadraticCurveTo(vanish,stageY*.31,wallLeft,stageY*.64);
-  ctx.bezierCurveTo(wallLeft-w*.044,stageY*.54,w*.145,h*.244,0,h*.282);
-  ctx.closePath();
-  ctx.fill();
-
-  const distances=compact?[1,.77,.53,.26,.04]:[1,.83,.65,.47,.29,.07];
-  const dimension=(distance)=>({
-    halfLeft:w*.631+(vanish-wallLeft-w*.631)*distance,
-    halfRight:w*.631+(wallRight-vanish-w*.631)*distance,
-    spring:h*(.411+.025*distance),rise:h*(.526-distance*.288),
-    floor:h*(1.021-distance*(1.021-stageY/h)),
-    slab:h*(.065-.035*distance),mass:w*(.044-.023*distance)
-  });
-  const point=(dimensions,portion,inset=0)=>{
-    const angle=Math.PI*(1-portion);
-    const span=portion<.5?dimensions.halfLeft:dimensions.halfRight;
-    return [vanish+Math.cos(angle)*(span-inset*.44),dimensions.spring-Math.sin(angle)*(dimensions.rise-inset)];
-  };
-  const segments=compact?22:34;
-  for(const distance of distances){
-    const beam=dimension(distance);
-    const inner=Array.from({length:segments+1},(_,i)=>point(beam,i/segments,beam.slab));
-    const outer=Array.from({length:segments+1},(_,i)=>point(beam,i/segments,-beam.slab*.23));
-    const surface=ctx.createLinearGradient(0,beam.spring-beam.rise,0,beam.spring);
-    surface.addColorStop(0,'#5d595b');
-    surface.addColorStop(.24,'#49464c');
-    surface.addColorStop(.68,'#39343b');
-    surface.addColorStop(1,'#302d34');
-    bunkerShape(ctx,surface,[...outer,...inner.slice().reverse()]);
-    const soffit=ctx.createLinearGradient(0,beam.spring-beam.rise*.86,0,beam.spring+beam.slab*.72);
-    soffit.addColorStop(0,'#0e1119');
-    soffit.addColorStop(.56,'#24232c');
-    soffit.addColorStop(1,'#382d35');
-    bunkerShape(ctx,soffit,[...inner,...inner.slice().reverse().map(([x,y])=>[vanish+(x-vanish)*.952,y+beam.slab*.41])]);
-    ctx.strokeStyle='#9f8c8449';
-    ctx.lineWidth=Math.max(.65,beam.slab*.057);
-    ctx.beginPath();
-    ctx.moveTo(...outer[0]);
-    for(const joint of outer.slice(1))ctx.lineTo(...joint);
-    ctx.stroke();
-    for(const side of [-1,1]){
-      const span=side<0?beam.halfLeft:beam.halfRight;
-      const outerX=vanish+side*(span+beam.mass*.49),inside=vanish+side*(span-beam.mass*.33);
-      const foot=beam.floor,capital=beam.spring+beam.slab*.54;
-      const column=ctx.createLinearGradient(outerX,0,inside,0);
-      column.addColorStop(0,'#0d1017');
-      column.addColorStop(.34,'#444048');
-      column.addColorStop(.75,'#575059');
-      column.addColorStop(1,'#473841');
-      bunkerShape(ctx,column,[[outerX,beam.spring-beam.slab*.19],[inside,beam.spring+beam.slab*.15],[inside,foot],[outerX,foot+beam.slab*.19]]);
-      bunkerShape(ctx,'#1c1c24',[[inside,capital],[inside-side*beam.mass*.58,capital+beam.slab*.29],
-        [inside-side*beam.mass*.52,foot-beam.slab*.16],[inside,foot]]);
-      bunkerShape(ctx,'#50434a',[[outerX+side*beam.mass*.14,capital-beam.slab*.34],[inside-side*beam.mass*.54,capital],
-        [inside-side*beam.mass*.53,capital+beam.slab*.19],[outerX+side*beam.mass*.11,capital-beam.slab*.13]]);
-      ctx.strokeStyle='#a79a8541';
-      ctx.lineWidth=Math.max(.66,beam.slab*.052);
-      ctx.beginPath();
-      ctx.moveTo(inside-side*beam.mass*.52,capital+beam.slab*.16);
-      ctx.lineTo(inside-side*beam.mass*.48,foot-beam.slab*.16);
-      ctx.stroke();
-    }
-  }
-}
-
 function drawBunkerRoom(ctx,w,h,layout) {
   if(w<2||h<2)return;
-  const {compact,reduced}=layout;
-  const roomGeometry=bunkerRoomGeometry(w,h,layout);
-  const {stageY,vanish,wallLeft,wallRight}=roomGeometry;
-  const unit=Math.min(w,h),haze=reduced?.57:1;
-  ctx.clearRect(0,0,w,h);
-  ctx.save();
-  ctx.lineJoin='round';
-  const room=ctx.createLinearGradient(0,0,0,h);
-  room.addColorStop(0,'#26262c');
-  room.addColorStop(.33,'#171922');
-  room.addColorStop(.73,'#15141c');
-  room.addColorStop(1,'#101218');
-  ctx.fillStyle=room;
-  ctx.fillRect(0,0,w,h);
-
-  // Poured wall panels catch a little reflected light under the low ceiling.
-  const back=ctx.createLinearGradient(0,stageY*.30,0,stageY);
-  back.addColorStop(0,'#171921');
-  back.addColorStop(.42,'#3b3b44');
-  back.addColorStop(.85,'#312a34');
-  back.addColorStop(1,'#221d28');
-  ctx.fillStyle=back;
-  ctx.fillRect(wallLeft,stageY*.28,wallRight-wallLeft,stageY*.72);
-  ctx.strokeStyle='#10121b9f';
-  ctx.lineWidth=Math.max(.7,h*.00126);
-  ctx.beginPath();
-  for(let i=1;i<13;i++){
-    const x=wallLeft+(wallRight-wallLeft)*i/13;
-    ctx.moveTo(x,stageY*.30);
-    ctx.lineTo(x,stageY);
+  ctx.clearRect(0,0,w,h);ctx.save();
+  const f=bunkerStageFrame(w,h);
+  // On a tall display the camera sees more of the dark ceiling above the rig
+  // and more floor between the near guests. Build that geometry in perspective;
+  // stretching a one-pixel cross section creates conspicuous vertical bands.
+  const ceiling='#1d202a',underfoot='#242630';
+  ctx.fillStyle=ceiling;ctx.fillRect(0,0,w,h);
+  const end=f.y+900*f.scaleY;
+  if(f.y>0){
+    const sky=ctx.createLinearGradient(0,0,0,f.y),lit=ctx.createLinearGradient(0,end,0,h);
+    sky.addColorStop(0,'#131721');sky.addColorStop(.64,'#20232d');sky.addColorStop(1,ceiling);
+    lit.addColorStop(0,underfoot);lit.addColorStop(1,'#11161e');
+    ctx.fillStyle=sky;ctx.fillRect(0,0,w,Math.ceil(f.y));
+    ctx.fillStyle=lit;ctx.fillRect(0,Math.floor(end),w,Math.ceil(h-end)+1);
+    ctx.save();ctx.beginPath();ctx.rect(0,0,w,Math.ceil(f.y));ctx.clip();
+    for(const [a,b] of [[-.35,.20],[-.04,.34],[.24,.44],[.71,.56],[1.08,.72],[1.35,.86]]){
+      const beam=ctx.createLinearGradient(0,0,0,f.y);
+      beam.addColorStop(0,'#45404c');beam.addColorStop(.76,'#33313c');beam.addColorStop(1,ceiling);
+      ctx.strokeStyle=beam;ctx.lineWidth=Math.max(.6,w*.004);
+      ctx.beginPath();ctx.moveTo(a*w,0);ctx.lineTo(b*w,f.y);ctx.stroke();
+    }
+    for(const y of [f.y*.35,f.y*.75]){
+      const rib=ctx.createLinearGradient(0,y-.12*w,0,y+.04*w);
+      rib.addColorStop(0,'#4c4652');rib.addColorStop(1,'#21232e');
+      ctx.strokeStyle=rib;ctx.lineWidth=Math.max(1,w*.008);ctx.beginPath();
+      ctx.moveTo(-w*.03,y+.05*w);ctx.quadraticCurveTo(w*.44,y-.11*w,w*1.04,y+.07*w);ctx.stroke();
+    }
+    ctx.restore();
+    const [vx,vy]=f.point(820,378),reach=(h-vy)/(end-vy);
+    for(const fx of [-.26,-.04,.17,.37,.60,.82,1.04,1.27]){
+      const x=fx*w;ctx.strokeStyle='#35333c';ctx.lineWidth=Math.max(.65,w*.0014);
+      ctx.beginPath();ctx.moveTo(x,end);ctx.lineTo(vx+(x-vx)*reach,h);ctx.stroke();
+    }
   }
-  for(const fraction of [.56,.68,.82,.96]){
-    ctx.moveTo(wallLeft,stageY*fraction);
-    ctx.lineTo(wallRight,stageY*fraction);
+  if(!bunkerPaintTile(ctx,'room',f)){
+    // Usable lightweight room while the local file is decoding or unavailable.
+    const grd=ctx.createLinearGradient(0,0,0,h);grd.addColorStop(0,'#1b2029');grd.addColorStop(.59,'#383740');grd.addColorStop(1,'#1c2028');
+    ctx.fillStyle=grd;ctx.fillRect(0,0,w,h);
+    const p=f.point;
+    bunkerShape(ctx,'#393944',[p(394,225),p(1120,225),p(1120,573),p(394,573)]);
+    bunkerShape(ctx,'#292a33',[p(394,573),p(1120,573),[w,h],[0,h]]);
+    bunkerShape(ctx,'#262832',[p(544,557),p(1030,557),p(1060,612),p(518,612)]);
   }
-  ctx.stroke();
-  bunkerCellarWall(ctx,w,h,roomGeometry,-1,compact);
-  bunkerCellarWall(ctx,w,h,roomGeometry,1,compact);
-
-  const floor=ctx.createLinearGradient(0,stageY,0,h);
-  floor.addColorStop(0,'#51454e');
-  floor.addColorStop(.18,'#3e3643');
-  floor.addColorStop(.70,'#302e38');
-  floor.addColorStop(1,'#242631');
-  bunkerShape(ctx,floor,[[0,h*.998],[wallLeft,stageY],[wallRight,stageY],[w,h*.998],[w,h],[0,h]]);
-  ctx.strokeStyle='#080b125b';
-  ctx.lineWidth=Math.max(.72,unit*.00145);
-  ctx.beginPath();
-  for(const fraction of [.05,.18,.32,.49,.67,.83,.96]){
-    ctx.moveTo(vanish+(w*fraction-vanish)*.48,stageY+4);
-    ctx.lineTo(w*fraction,h);
+  if(f.y>0){
+    const fade=Math.min(f.y*.36,95*f.scaleY),top=ctx.createLinearGradient(0,f.y,0,f.y+fade);
+    top.addColorStop(0,ceiling);top.addColorStop(1,'#1d202a00');ctx.fillStyle=top;ctx.fillRect(0,f.y-1,w,fade+1);
+    const bottom=ctx.createLinearGradient(0,end-fade,0,end);
+    bottom.addColorStop(0,'#24263000');bottom.addColorStop(1,underfoot);ctx.fillStyle=bottom;ctx.fillRect(0,end-fade,w,fade+1);
   }
-  for(const fraction of [.11,.24,.42,.68]){
-    const y=stageY+(h-stageY)*fraction;
-    const left=wallLeft*(1-fraction);
-    const right=wallRight+(w-wallRight)*fraction;
-    ctx.moveTo(left,y);
-    ctx.lineTo(right,y);
+  const b=layout.wall;
+  if(b&&b.width>1&&b.height>1){
+    const scaleX=b.width/629,scaleY=b.height/189;
+    if(!bunkerPaintTile(ctx,'wall',{scaleX,scaleY,point:(x,y)=>[b.x+(x-462)*scaleX,b.y+(y-300)*scaleY]})){
+      ctx.fillStyle='#24232d';ctx.fillRect(b.x-2,b.y-2,b.width+4,b.height+4);
+    }
   }
-  ctx.stroke();
-
-  bunkerCellarVault(ctx,w,h,roomGeometry,compact);
-  bunkerCellarConcrete(ctx,w,h,compact);
-  // Reflected light helps read the concrete and floor even during the quieter cues.
-  bunkerGlow(ctx,vanish,stageY*.89,w*.43,h*.32,'174,38,53',.27*haze);
-  bunkerGlow(ctx,w*.17,stageY*.66,w*.23,h*.27,'174,53,67',.21*haze);
-  bunkerGlow(ctx,w*.83,stageY*.72,w*.23,h*.30,'168,48,69',.23*haze);
-  bunkerGlow(ctx,w*.46,h*.142,w*.50,h*.185,'137,142,179',.135*haze);
-  bunkerGlow(ctx,w*.42,stageY+h*.12,w*.31,h*.091,'123,142,179',.14*haze);
-
-  bunkerDisplayHousing(ctx,layout.wall,w,h);
-  bunkerDrawPlatform(ctx,w,h,roomGeometry,reduced);
-  bunkerDrawBooth(ctx,w,h,layout.booth,roomGeometry,reduced);
-  const rig=bunkerRig(w,h,stageY,compact);
-  const tube=Math.max(2.5,unit*.0095);
-  for(const [color,lineWidth,offset] of [['#090c13',tube*1.55,0],['#76737d81',Math.max(.7,unit*.0016),-tube*.30]]){
-    ctx.strokeStyle=color;
-    ctx.lineWidth=lineWidth;
-    ctx.beginPath();
-    ctx.moveTo(rig[0].x-w*.032,rig[0].y-tube+offset);
-    for(const point of rig)ctx.lineTo(point.x,point.y-tube+offset);
-    ctx.lineTo(rig.at(-1).x+w*.032,rig.at(-1).y-tube+offset);
-    ctx.stroke();
-  }
-  ctx.strokeStyle='#16171f';
-  ctx.lineWidth=Math.max(1.15,tube*.21);
-  ctx.beginPath();
-  for(const [index,point] of rig.entries()){
-    ctx.moveTo(point.x,point.y-tube*.83);
-    ctx.lineTo(point.x+h*.004,Math.max(h*.052,point.y-h*(.075+index%2*.017)));
-  }
-  ctx.stroke();
-  bunkerDrawBar(ctx,w,h,layout);
   ctx.restore();
 }
 
@@ -12468,8 +12118,10 @@ function drawBunkerLight(ctx,w,h,layout,look) {
   if(w<2||h<2)return;
   ctx.clearRect(0,0,w,h);
   const {compact,reduced}=layout;
-  const stageY=bunkerLimit(layout.stageY,h*.43,h*.94),focus=bunkerLimit(layout.targetX,w*.23,w*.77);
-  const frontY=stageY+h*.049;
+  const frame=bunkerStageFrame(w,h),[focus,stageY]=frame.point(790,553),frontY=stageY;
+  if(!bunkerPaintTile(ctx,'booth',frame)){
+    const p=frame.point;bunkerShape(ctx,'#31303a',[p(600,509),p(978,509),p(1003,531),p(987,593),p(605,593),p(579,531)]);
+  }
   const short=Math.min(w,h),active=!reduced&&look.playing;
   const time=active&&Number.isFinite(look.time)?look.time:0;
   const beat=active&&Number.isFinite(look.beat)?look.beat:0;
@@ -12528,8 +12180,7 @@ function drawBunkerLight(ctx,w,h,layout,look) {
 
   // Wide side-plane accents cut from separate, visible floor fixtures into the room.
   for(const direction of [-1,1]){
-    const x=focus+direction*w*.26;
-    const y=frontY-h*(direction<0?.024:.008);
+    const [x,y]=frame.point(direction<0?316:1092,547);
     const wingX=focus+direction*w*.64;
     const middleX=focus+direction*w*(.23+Math.sin(time*.49)*.043);
     const power=red*(.18+.36*fan+hit*.12);
@@ -12557,7 +12208,7 @@ function drawBunkerLight(ctx,w,h,layout,look) {
     const fraction=i/(count-1)*2-1;
     const sway=active?Math.sin(time*.73+fraction*4)*(.019+.028*energy):0;
     const angle=-Math.PI*.5+fraction*arc+sway;
-    const sx=focus+fraction*short*.133,sy=frontY+short*.012*Math.abs(fraction);
+    const [sx,sy]=frame.point((fraction<0?555:1018)+fraction*9,555);
     const ex=sx+Math.cos(angle)*throwLength,ey=sy+Math.sin(angle)*throwLength;
     const strength=fan*(.36+hit*.13)*(1-.13*Math.abs(fraction));
     const rim=short*(.049+.084*spread);
@@ -12568,7 +12219,7 @@ function drawBunkerLight(ctx,w,h,layout,look) {
   if(fan>.02){
     bunkerGlow(ctx,focus,frontY,short*.32,short*.12,'192,214,254',fan*(.18+hit*.14));
     for(let i=-2;i<=2;i++){
-      const x=focus+i*short*.054,y=frontY+Math.abs(i)*short*.004;
+      const [x,y]=frame.point((i<0?555:1018)+(i<0?i+1:i-1)*6,555);
       const lamp=Math.max(2.2,short*.0075);
       ctx.fillStyle='#16171d';
       ctx.fillRect(x-lamp,y,lamp*2,lamp*.72);
@@ -12606,104 +12257,21 @@ function bunkerServiceClock(time,reduced) {
 
 function bunkerBarLayout(w,h,layout) {
   if(layout.bar===false)return null;
-  const room=bunkerRoomGeometry(w,h,layout);
-  const width=w*(layout.compact?.256:.236);
-  const left=w-width-w*.018;
-  const y=Math.max(h*.58,room.stageY-h*.157);
-  const box=layout.bar&&layout.bar.width>8&&layout.bar.height>8?layout.bar:{x:left,y,width,height:h*.989-y};
-  if(box.height<15)return null;
-  const x=box.x,span=box.width;
-  const rearX=bunkerLimit(x+span*.49,room.wallRight,Math.max(room.wallRight,w*.937));
-  const nearX=bunkerLimit(x+span*.99,rearX+w*.025,w*.993);
-  const rearFoot=[rearX,room.floorAt(rearX)],wallFoot=[nearX,room.floorAt(nearX)];
-  const farBackFoot=[rearX-span*.27,rearFoot[1]+h*.015];
-  const nearBackFoot=[nearX-span*.29,Math.min(h*.977,wallFoot[1]+h*.007)];
-  const farFoot=[farBackFoot[0]-span*.19,farBackFoot[1]+h*.020];
-  const foot=[nearBackFoot[0]-span*.205,Math.min(h*.991,nearBackFoot[1]+h*.014)];
-  const up=(point,height)=>[point[0],point[1]-height];
-  const far=up(farFoot,h*.079),near=up(foot,h*.123);
-  const farBack=up(farBackFoot,h*.079),nearBack=up(nearBackFoot,h*.123);
-  const farShelf=up(rearFoot,h*.113),nearShelf=up(wallFoot,h*.160);
-  const farShelfTop=up(rearFoot,h*.221),nearShelfTop=up(wallFoot,h*.343);
-  const pass=.75;
-  const frontService=bunkerBarPoint(far,near,pass),backService=bunkerBarPoint(farBack,nearBack,pass);
-  const [serviceX,serviceY]=bunkerBarPoint(frontService,backService,.11);
-  const frontGround=bunkerBarPoint(farFoot,foot,pass);
-  const staffLine=bunkerBarPoint(rearFoot,wallFoot,.60);
-  const staffFloor=bunkerBarPoint(farBackFoot,nearBackFoot,.60);
-  const staff=bunkerBarPoint(staffFloor,staffLine,.49);
-  const tap=bunkerBarPoint(bunkerBarPoint(farBack,nearBack,.52),bunkerBarPoint(far,near,.52),.28);
-  const floorGap=Math.min(h*.035,Math.max(Math.min(w,h)*.023,w*.014));
-  return {...box,far,near,farBack,nearBack,farBackFoot,nearBackFoot,farFoot,foot,rearFoot,wallFoot,
-    farShelf,nearShelf,farShelfTop,nearShelfTop,staff,tap,serviceX,serviceY,
-    pickupX:frontGround[0]-floorGap,
-    pickupY:Math.min(h*.997,Math.max(frontGround[1]+h*.015,layout.crowdTop+(h-layout.crowdTop)*.70)),
-    aisleX:Math.min(x-w*.035,frontGround[0]-floorGap*1.6)
-  };
-}
-
-function bunkerDrawBar(ctx,w,h,layout) {
-  const bar=bunkerBarLayout(w,h,layout);
-  if(!bar)return;
-  const {farShelfTop,nearShelfTop,farShelf,nearShelf,rearFoot,wallFoot,farBackFoot,nearBackFoot,farFoot,foot}=bar;
-  const light=layout.reduced?.68:1;
-  const aisle=ctx.createLinearGradient(farBackFoot[0],farBackFoot[1],wallFoot[0],wallFoot[1]);
-  aisle.addColorStop(0,'#44404a');
-  aisle.addColorStop(.58,'#55444b');
-  aisle.addColorStop(1,'#383743');
-  bunkerShape(ctx,aisle,[farBackFoot,rearFoot,wallFoot,nearBackFoot]);
-  ctx.strokeStyle='#9f8d8a53';
-  ctx.lineWidth=Math.max(.56,h*.00175);
-  ctx.beginPath();
-  for(const fraction of [.16,.34,.54,.73,.92]){
-    ctx.moveTo(...bunkerBarPoint(farBackFoot,nearBackFoot,fraction));
-    ctx.lineTo(...bunkerBarPoint(rearFoot,wallFoot,fraction));
-  }
-  ctx.stroke();
-  bunkerShape(ctx,'#100e19a8',[farFoot,foot,[foot[0]+w*.076,foot[1]+h*.007],nearBackFoot,farBackFoot]);
-  bunkerGlow(ctx,foot[0]-w*.029,foot[1],w*.17,h*.045,'190,102,63',.20*light);
-
-  const brick=ctx.createLinearGradient(farShelfTop[0],farShelfTop[1],nearShelf[0],nearShelf[1]);
-  brick.addColorStop(0,'#282731');
-  brick.addColorStop(.44,'#4e383b');
-  brick.addColorStop(1,'#2d2932');
-  bunkerShape(ctx,brick,[farShelfTop,nearShelfTop,wallFoot,rearFoot]);
-  const [glowX,glowY]=bunkerBarPoint(farShelfTop,nearShelf,.67);
-  bunkerGlow(ctx,glowX,glowY,bar.width*.64,bar.height*.29,'214,117,57',.30*light);
-  ctx.strokeStyle='#24232d';
-  ctx.lineWidth=Math.max(.9,h*.0035);
-  ctx.beginPath();
-  for(const fraction of [.08,.40,.73,.94]){
-    const upper=bunkerBarPoint(farShelfTop,nearShelfTop,fraction);
-    const lower=bunkerBarPoint(farShelf,nearShelf,fraction);
-    ctx.moveTo(...upper);
-    ctx.lineTo(...lower);
-  }
-  ctx.stroke();
-  const shades=['#c58d5b','#668d80','#88616e','#b9a17c','#677789','#b17963'];
-  const count=layout.compact?7:10;
-  for(const [row,level] of [.36,.71,.98].entries()){
-    const a=bunkerBarPoint(farShelfTop,farShelf,level),b=bunkerBarPoint(nearShelfTop,nearShelf,level);
-    for(let i=0;i<count;i++){
-      const p=.060+(i+.29)/(count+.15)*.861;
-      const [x,y]=bunkerBarPoint(a,b,p);
-      const scale=.59+.51*p;
-      const height=h*(.016+.010*Math.abs(Math.sin(i*2.7+row)))*scale;
-      const width=bar.width*(.023+.013*Math.abs(Math.cos(i*2.8)))*scale;
-      ctx.fillStyle=shades[(i+2*row+Math.floor(i/3))%shades.length];
-      ctx.fillRect(x-width*.5,y-height*.72,width,height*.72);
-      ctx.fillRect(x-width*.23,y-height,width*.46,height*.33);
-      ctx.fillStyle='#ffcb9c62';
-      ctx.fillRect(x-width*.35,y-height*.61,width*.18,height*.46);
-    }
-    bunkerShape(ctx,'#82635e',[a,b,[b[0],b[1]+h*.009],[a[0],a[1]+h*.004]]);
-    ctx.strokeStyle='#edb28898';
-    ctx.lineWidth=Math.max(.63,h*.00175);
-    ctx.beginPath();
-    ctx.moveTo(...a);
-    ctx.lineTo(...b);
-    ctx.stroke();
-  }
+  const frame=bunkerStageFrame(w,h),point=frame.point;
+  const p=(t,i,H)=>{const z=300+460*t;return point(820+z*(1-i*.82),378+z*(.65-.4*.62*H));};
+  const far=p(.244,.323,1.046),near=p(.813,.323,1.046),farBack=p(.244,.102,1.046),nearBack=p(.813,.102,1.046);
+  const farFoot=p(.244,.323,0),foot=p(.813,.323,0),farBackFoot=p(.244,.102,0),nearBackFoot=p(.813,.102,0);
+  const [serviceX,serviceY]=point(1232.97,594.39),[pickupX,pickupY]=point(1164.35,739.84);
+  const stools=[[.381,.447],[.752,.451]].map(([position,inset])=>{
+    const [x,foot]=p(position,inset,0),u=(300+460*position)*.004*.62;
+    return {position,x,foot,rise:77*u*frame.scaleY,width:29*u*frame.scaleX};
+  });
+  const staff=p(.557,.050,0);
+  return {frame,far,near,farBack,nearBack,farBackFoot,nearBackFoot,farFoot,foot,
+    x:farFoot[0],y:far[1],width:nearBackFoot[0]-farFoot[0],height:foot[1]-far[1],
+    staff,staffShoulder:[staff[0]-20.69*frame.scaleY,staff[1]-172.25*frame.scaleY],staffHeight:241.4*frame.scaleY,
+    tap:p(.562,.145,1.06),tapSpout:point(1293.04,573.57),serviceX,serviceY,pickupX,pickupY,
+    aisleX:point(1103,740)[0],stools,glassSize:6.25*Math.min(frame.scaleX,frame.scaleY)};
 }
 
 function bunkerCounterGlass(ctx,x,y,r,liquid,opacity=1) {
@@ -12726,6 +12294,7 @@ function bunkerCounterGlass(ctx,x,y,r,liquid,opacity=1) {
 }
 
 function bunkerDrawCounterFront(ctx,w,h,bar) {
+  if(bunkerPaintTile(ctx,'counter',bar.frame))return;
   const {far,near,farBack,nearBack,farFoot,foot,nearBackFoot}=bar;
   const side=ctx.createLinearGradient(far[0],far[1],foot[0],foot[1]);
   side.addColorStop(0,'#4a383a');
@@ -12760,6 +12329,7 @@ function bunkerDrawCounterFront(ctx,w,h,bar) {
 }
 
 function bunkerDrawBarTap(ctx,bar,scale) {
+  if(bunkerPaintTile(ctx,'tap',bar.frame))return bar.tapSpout;
   const [x,y]=bar.tap,r=scale;
   const neckX=x-r*.74,neckY=y-r*2.13;
   bunkerEllipse(ctx,'#2a2534',x,y,r*1.21,r*.43);
@@ -12792,6 +12362,8 @@ function bunkerDrawBarTap(ctx,bar,scale) {
 
 function bunkerDrawStools(ctx,w,h,bar,compact,positions=compact?[.26,.94]:[.24,.47,.94]) {
   for(const position of positions){
+    const seat=bar.stools.find(stool=>stool.position===position);
+    if(seat&&bunkerPaintTile(ctx,position<.5?'stoolFar':'stoolNear',bar.frame))continue;
     const [footX,footY]=bunkerBarPoint(bar.farFoot,bar.foot,position);
     const x=footX-bar.width*(.086+.024*position),y=Math.min(h*.997,footY+h*.018);
     const width=Math.min(w*.021,h*.030)*(.67+position*.33);
@@ -12818,24 +12390,38 @@ function drawBunkerService(ctx,w,h,layout,look) {
   const bar=bunkerBarLayout(w,h,layout);
   if(!bar)return;
   const {age}=bunkerServiceClock(look.time,layout.reduced);
-  const [x,feet]=bar.staff;
+  const [restX,feet]=bar.staff;
   const size=bunkerBarStaffSize(w,h,bar);
-  const glassSize=Math.max(1.2,size*.31);
+  const glassSize=bar.glassSize??Math.max(1.2,size*.31);
   const ready=bunkerServiceEase((age-4.10)/.55)*(1-bunkerServiceEase((age-6.14)/.35));
   const pour=bunkerServiceEase((age-4.75)/.15)*(1-bunkerServiceEase((age-5.38)/.16));
   const place=bunkerServiceEase((age-5.44)/.62);
-  const tap=[bar.tap[0]-glassSize*1.91,bar.tap[1]+glassSize*.22];
+  const tap=bar.tapSpout?[bar.tapSpout[0],bar.tap[1]]:[bar.tap[0]-glassSize*1.91,bar.tap[1]+glassSize*.22];
   const hand=bunkerBarPoint(tap,[bar.serviceX,bar.serviceY],place);
+  // Three-quarter profile: step along the work aisle to pass the drink. The
+  // torso follows the shoulder, so the wrist never stretches across the whole bar.
+  const exit=bar.staffShoulder||[restX-size*.63,feet-size*3.86];
+  const restGrip=[exit[0]-size*.58,exit[1]+size*.68];
+  const grip=bunkerBarPoint(restGrip,[hand[0],hand[1]-glassSize*.35],ready);
+  const reachLimit=size*1.83;
+  const stride=ready*Math.min(size*2.7,Math.max(0,exit[0]-grip[0]-reachLimit*.90));
+  const x=restX-stride,ax=exit[0]-stride,ay=exit[1];
+  const dx=grip[0]-ax,dy=grip[1]-ay,dis=Math.max(.001,Math.hypot(dx,dy));
+  const limb=Math.min(dis,reachLimit),ux=dx/dis,uy=dy/dis,elbowBend=Math.sqrt(Math.max(0,(reachLimit*.5)**2-(limb*.5)**2));
+  const elbow=[ax+ux*limb*.5+uy*elbowBend,ay+uy*limb*.5-ux*elbowBend];
+  const handPoint=[ax+ux*limb,ay+uy*limb];
   const time=Number.isFinite(look.time)?Math.max(0,look.time):0;
   const stance=layout.reduced?0:Math.sin(time*.91)*size*.13;
   const headY=feet-size*(5.0+ready*.074);
   const shoulder=headY+size*1.22;
   const hip=feet-size*2.1;
-  const handX=x-size*.91+(hand[0]-x+size*.91)*ready;
-  const handY=shoulder+size*1.61+(hand[1]-shoulder-size*1.61)*ready;
   ctx.save();
   ctx.lineJoin='round';
   ctx.lineCap='round';
+  ctx.save();ctx.translate(-stride,0);
+  const illustrated=bunkerDrawAttendant(ctx,w,h,bar);
+  ctx.restore();
+  if(!illustrated){
   bunkerEllipse(ctx,'#1310197c',x,feet,size*1.58,size*.29);
   ctx.strokeStyle='#292530';
   ctx.lineWidth=size*.54;
@@ -12865,23 +12451,22 @@ function drawBunkerService(ctx,w,h,layout,look) {
   bunkerShape(ctx,'#a57464',[[faceX-size*.66,headY-size*.12],[faceX-size*.86,headY+size*.18],
     [faceX-size*.62,headY+size*.30]]);
   bunkerEllipse(ctx,'#211b25',faceX-size*.48,headY+size*.045,size*.073,size*.068);
-  ctx.strokeStyle='#714d4b';
-  ctx.lineWidth=size*.34;
+  }
+  ctx.strokeStyle='#936b57';
+  ctx.lineWidth=size*.255;
   ctx.beginPath();
-  ctx.moveTo(x-size*.76,shoulder+size*.62);
-  ctx.quadraticCurveTo(x+(handX-x)*.49-size*.26,shoulder+size*1.32,handX,handY-size*.18);
-  ctx.stroke();
+  ctx.moveTo(ax,ay);ctx.lineTo(...elbow);ctx.lineTo(...handPoint);ctx.stroke();
+  ctx.strokeStyle='#bb8a6e';ctx.lineWidth=size*.183;
+  ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(...elbow);ctx.lineTo(...handPoint);ctx.stroke();
   bunkerDrawCounterFront(ctx,w,h,bar);
   const spout=bunkerDrawBarTap(ctx,bar,glassSize*1.36);
   // The arm and tools above the worktop are drawn after its front face has occluded the apron.
   if(ready>.008){
-    ctx.strokeStyle='#8c625a';
-    ctx.lineWidth=Math.max(1.05,size*.23);
-    ctx.beginPath();
-    ctx.moveTo((x+handX)*.5,shoulder+size*1.30);
-    ctx.quadraticCurveTo(handX+size*.24,handY-size*.59,handX,handY-size*.27);
-    ctx.stroke();
-    bunkerEllipse(ctx,'#b7806d',handX,handY-size*.22,size*.17,size*.14);
+    // Only the wrist and hand cross the lip; the apron stays behind it.
+    const wrist=bunkerBarPoint(elbow,handPoint,.60);
+    ctx.strokeStyle='#bb8a6e';ctx.lineWidth=Math.max(.75,size*.175);
+    ctx.beginPath();ctx.moveTo(...wrist);ctx.lineTo(...handPoint);ctx.stroke();
+    bunkerEllipse(ctx,'#bf9074',handPoint[0],handPoint[1],size*.134,size*.100);
   }
   if(pour>.008){
     ctx.strokeStyle=`rgba(235,166,102,${pour*.87})`;
@@ -12891,9 +12476,12 @@ function drawBunkerService(ctx,w,h,layout,look) {
     ctx.quadraticCurveTo(tap[0]+glassSize*.20,spout[1]+glassSize*.54,tap[0],tap[1]-glassSize*.91);
     ctx.stroke();
   }
-  const stored=[bunkerBarPoint(bar.farBack,bar.nearBack,.25),bunkerBarPoint(bar.farBack,bar.nearBack,.30),
-    bunkerBarPoint(bar.farBack,bar.nearBack,.36)];
-  for(const [gx,gy] of stored)bunkerCounterGlass(ctx,gx,gy,glassSize*.73,0,.70);
+  if(!illustrated){
+    for(const f of [.25,.30,.36]){
+      const [gx,gy]=bunkerBarPoint(bar.farBack,bar.nearBack,f);
+      bunkerCounterGlass(ctx,gx,gy,glassSize*.73,0,.70);
+    }
+  }
   if(age>=4.51&&age<6.32){
     const glass=bunkerBarPoint(tap,[bar.serviceX,bar.serviceY],place);
     const rise=Math.sin(place*Math.PI)*glassSize*.53;
@@ -12902,56 +12490,39 @@ function drawBunkerService(ctx,w,h,layout,look) {
   ctx.restore();
 }
 
+// Floor anchors, standing heights and moves from the approved 1600 × 900 room drawing.
+// Only the feet undergo the scene projection. Body and head proportions remain anatomical.
+const bunkerDanceFloor=[
+  [[10,465,645,191.62,0.58,'bounce'],[2,505,658,205.92,0.29,'groove'],[16,551,649,195.91,0.71,'lean'],[11,598,677,178.75,0.86,'house'],[3,968,677,181.61,0.23,'shuffle'],[8,1025,644,204.49,0.67,'groove'],[4,1064,659,215.93,0.37,'lean']],
+  [[1,390,686,217.26,0.61,'wave'],[13,430,700,228.62,0.4,'groove'],[12,548,694,215.84,0.81,'shuffle'],[7,593,722,230.04,0.14,'lean'],[5,691,741,231.46,0.52,'groove'],[9,929,728,224.36,0.93,'lean'],[17,988,707,241.40,0.44,'house'],[15,1066,719,252.76,0.05,'bounce']],
+  [[0,271,766,272.13,0.59,'groove'],[6,326,755,262.26,0.81,'shuffle'],[14,461,776,286.23,0.11,'wave'],[9,511,786,284.82,0.29,'lean'],[11,650,804,262.26,0.72,'house'],[1,749,810,267.90,0.93,'lean'],[2,903,793,273.54,0.12,'bounce'],[0,1036,791,283.41,0.33,'lean']],
+  [[8,163,861,332.58,0.82,'groove'],[4,224,878,356.04,0.37,'lean'],[5,377,878,340.86,0.71,'house'],[17,568,856,320.16,0.23,'groove'],[3,686,907,347.76,0.53,'shuffle'],[0,884,888,339.48,0.41,'lean'],[14,1017,879,353.28,0.74,'wave']],
+  [[16,28,973,451.52,0.82,'lean'],[6,141,989,432.48,0.34,'shuffle'],[12,426,1028,486.88,0.07,'groove'],[7,768,970,401.20,0.66,'wave'],[10,1006,1044,495.04,0.35,'bounce'],[15,1583,1014,507.28,0.19,'lean']]
+];
 const bunkerCrowdPlans=new WeakMap();
 function bunkerCrowdPlan(w,h,layout) {
   const prior=bunkerCrowdPlans.get(layout);
   if(prior&&prior.width===w&&prior.height===h)return prior;
-  const room=bunkerRoomGeometry(w,h,layout),bar=bunkerBarLayout(w,h,layout);
-  // A DJ table is approximately waist high. Its measured case, the bar and the
-  // fixed DJ panel provide scale references independently of the Party dock.
-  const table=bunkerLimit(layout.booth?.height??h*.10,h*.078,h*.14);
-  const dj=layout.face?Math.min(layout.face.width,layout.face.height):0;
-  const farBar=bar?bar.farFoot[1]-bar.far[1]:h*.079;
-  const nearBar=bar?bar.foot[1]-bar.near[1]:h*.123;
-  const nearStage=bunkerLimit(Math.max(table*1.73,farBar*1.89,dj*.55),h*.151,h*.222);
-  const front=bunkerLimit(Math.max(nearStage*1.48,nearBar*2.08,dj*.82),h*.23,h*.315);
-  const first=room.fasciaBottom+h*.006,last=h*.991;
-  // The lens also sees people standing in front of the bottom edge of the
-  // image. Project their complete bodies before the viewport crops them.
-  const heightAt=y=>y<=last?nearStage+(front-nearStage)*bunkerLimit((y-first)/Math.max(1,last-first)):
-    Math.min(h*.556,front+1.58*(y-last));
-  const groups=[[1,8,2,14,6,17,4,10,12],[9,15,7,11,3,13,16,5,0],
-    [17,3,10,0,9,1,7,13],[6,14,4,11,2,15,8],[16,5,12,7,1,6]];
-  const lanes=[[.027,.149,.206,.321,.475,.539,.685,.803,.975],
-    [.058,.103,.240,.385,.440,.600,.698,.783,.914],
-    [.020,.193,.263,.421,.548,.630,.828,.941],
-    [.056,.172,.347,.479,.568,.755,.981],[.001,.184,.396,.497,.881,1]];
-  const caps=layout.lowPower?[6,6,5,5,4]:layout.compact?[7,7,6,6,5]:[9,9,8,7,6];
-  const moves=['groove','shuffle','wave','house','lean','bounce'];
-  const people=[];
-  for(let band=0;band<5;band++){
-    const close=band===4,base=close?h*1.14:first+(last-first)*[.085,.325,.61,.931][band];
-    const height=heightAt(base),depth=bunkerLimit((base-room.stageY)/Math.max(1,h*.998-room.stageY));
-    const left=room.wallLeft*(1-depth)+(close?0:height*.061);
-    const wallRight=room.wallRight+(w-room.wallRight)*depth-height*.064;
-    const right=bar?Math.min(wallRight,bar.aisleX-height*(close?.11:.056)):wallRight;
-    const width=Math.max(1,right-left);
-    const count=Math.max(1,Math.min(caps[band],Math.floor(width/(height*(close?.27:[.26,.265,.29,.30][band])))+1));
-    for(let i=0;i<count;i++){
-      const group=groups[band],pick=Math.round(i*(group.length-1)/Math.max(1,count-1)),id=group[pick],slotId=band*16+pick;
-      const seed=(slotId*.61803398875+.19)%1;
-      const foot=close?h*[1.155,1.116,1.174,1.133,1.19,1.231][pick]:
-        base+(last-first)*Math.sin(slotId*5.13+band)*.053;
-      const localD=bunkerLimit((foot-room.stageY)/Math.max(1,h*.998-room.stageY));
-      const lx=room.wallLeft*(1-localD)+height*.035;
-      const slot=lanes[band][pick];
-      let x=Math.max(lx,left+width*slot);
-      if(close&&pick===0)x=w*.016;
-      // Very near silhouettes frame the room. Keep the warm service opening clear.
-      if(close&&pick===group.length-1)x=w/h>1.15?w*.986:right-height*.13;
-      const c=BunkerCast.characters[id],stature=c.scale*(band<2?1:.978+.046*seed);
-      const style=band<2?c.move:moves[(id+band+pick)%moves.length];
-      people.push({id,slotId,x,foot,height:heightAt(foot)*stature,stature,style,phase:seed,band});
+  const room=bunkerRoomGeometry(w,h,layout),bar=bunkerBarLayout(w,h,layout),frame=bunkerStageFrame(w,h);
+  const portrait=h>w,people=[];
+  const compactCounts=layout.lowPower?[4,4,5,4,4]:portrait?[3,3,4,4,3]:[6,7,7,6,5];
+  // The handover reference is a 1.80 m person at y=739.84. Interpolating from
+  // the same horizon keeps a walking dancer continuous in scale all the way
+  // between the dance floor and counter, including the cropped first row.
+  const projectedHeight=(artY)=>Math.max(1,(artY-378)*(.004*.62*180/.65));
+  const heightAt=y=>projectedHeight((y-frame.y)/frame.scaleY)*frame.scaleY;
+  for(let band=0;band<bunkerDanceFloor.length;band++){
+    const row=bunkerDanceFloor[band];
+    const visible=portrait||layout.compact||layout.lowPower?Math.min(compactCounts[band],row.length):row.length;
+    for(let i=0;i<visible;i++){
+      const index=Math.round(i*(row.length-1)/Math.max(1,visible-1)),[id,artX,artY,artHeight,phase,style]=row[index];
+      const slotId=band*16+index,[x,anchoredFoot]=frame.point(artX,artY);
+      // Tall displays see beyond the bottom of the landscape composition.
+      // Continue only the nearest groups onto the visible foreground floor.
+      const extraFloor=Math.max(0,h-(frame.y+900*frame.scaleY));
+      const foot=anchoredFoot+extraFloor*[0,0,.12,.48,1.08][band];
+      const stature=artHeight/projectedHeight(artY);
+      people.push({id,slotId,x,foot,height:heightAt(foot)*stature,stature,style,phase,band});
     }
   }
   const plan={width:w,height:h,room,bar,people,heightAt};
@@ -12971,7 +12542,7 @@ function bunkerCrowdTrip(w,h,top,layout,bar,plan,time) {
   const outbound=age<arrive,returning=age>leave&&age<home;
   const part=outbound?age/arrive:returning?(age-leave)/(home-leave):0;
   const progress=outbound?bunkerServiceEase(part):returning?1-bunkerServiceEase(part):age<=leave?1:0;
-  const ctrlX=bar.aisleX,ctrlY=Math.min(h*.992,Math.max(guest.foot,bar.pickupY)+h*.009);
+  const ctrlX=Math.min(bar.pickupX,Math.max(guest.x,bar.aisleX)),ctrlY=Math.min(h*.992,Math.max(guest.foot,bar.pickupY)+h*.009);
   const pickupY=bar.pickupY;
   const atBar=plan.heightAt(pickupY)*guest.stature/160;
   const pickupX=Math.max(bar.pickupX,bar.serviceX-atBar*37.5);
@@ -12996,7 +12567,7 @@ function bunkerCrowdTrip(w,h,top,layout,bar,plan,time) {
 
 function bunkerBarStaffSize(w,h,bar){
   const front=bunkerBarPoint(bar.farFoot,bar.foot,.60),top=bunkerBarPoint(bar.far,bar.near,.60);
-  return Math.max(1,(front[1]-top[1])*1.78/5.91);
+  return Math.max(1,Number.isFinite(bar.staffHeight)?bar.staffHeight/5.91:(front[1]-top[1])*1.78/5.91);
 }
 
 function drawBunkerCrowd(ctx,w,h,layout,look) {
@@ -13010,9 +12581,7 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
     const t=trip&&trip.slotId===p.slotId?trip:null;
     return {p,t,x:t?t.x:p.x,foot:t?t.foot:p.foot,scale:t?t.scale:p.height/160};
   });
-  const seats=bar?(layout.compact?[.26,.94]:[.24,.47,.94]).map(position=>({
-    seat:position,foot:Math.min(h*.997,bunkerBarPoint(bar.farFoot,bar.foot,position)[1]+h*.018)
-  })):[];
+  const seats=bar?bar.stools.map(({position,foot})=>({seat:position,foot})):[];
   ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
   for(const {x,foot,scale} of render){
     if(foot>h+3*scale)continue;
@@ -13037,14 +12606,14 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
       reach,handX:pocket?x+12*scale:t.handX,handY:pocket?foot-76*scale:t.handY}:undefined;
     const pose=BunkerCast.draw(ctx,p.id,{x,footY:foot,scale,style:p.style,phase:playhead,light,warm:spill,motion});
     if(t&&t.hold>0){
-      const size=bunkerBarStaffSize(w,h,bar)*.31,liquid=1-.80*bunkerServiceEase((t.age-9)/10);
+      const size=bar.glassSize??bunkerBarStaffSize(w,h,bar)*.31,liquid=1-.80*bunkerServiceEase((t.age-9)/10);
       bunkerCounterGlass(ctx,pose.hand.x,pose.hand.y,size,liquid,t.hold);
     }
   }
   ctx.restore();
 }
 
-    return {drawBunkerRoom,drawBunkerLight,drawBunkerCrowd,bunkerCrowdPlan};
+    return {drawBunkerRoom,drawBunkerLight,drawBunkerCrowd,bunkerCrowdPlan,bunkerStageFrame,bunkerLoadVenue,bunkerReleaseVenue};
   })();
   const bunkerCueLooks = {
     intro: {fan:.12, red:.52, spread:.45, hue:352},
@@ -13097,6 +12666,7 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
       if(enabled){
         const nodes=[this.art,this.meta,this.caption,this.facePanel];
         this.homes=nodes.filter(node=>node.parentNode).map(node=>({node,parent:node.parentNode,next:node.nextSibling}));
+        BunkerScene.bunkerLoadVenue(()=>{if(this.enabled){this.invalidate();this.lastPaint=-Infinity;startProgressAnimation();}});
         this.wall.append(this.art,this.meta,this.caption);
         this.dj.append(this.facePanel);
         this.updateCover();
@@ -13114,6 +12684,7 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
         this.flashControl.checked=false;
         for(const layer of this.layers){releaseCanvasLayer(layer);layer.ctx=null}
         globalThis.BunkerCast?.release?.();
+        BunkerScene.bunkerReleaseVenue();
         this.preview=null;
       }
       stageLighting.preview=null;
@@ -13176,9 +12747,9 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
       };
       const booth=read(this.booth);
       const compact=width<650||height<480||lowPower;
-      const stageY=height*.775;
+      const stage=BunkerScene.bunkerStageFrame(width,height),stageY=stage.point(820,573)[1];
       this.layout={width,height,dpr:window.devicePixelRatio||1,lowPower,stageY,compact,reduced,
-        crowdTop:height*(compact?.74:.72),targetX:booth?booth.x+booth.width/2:width*.5,wall:read(this.wall),booth,
+        crowdTop:stage.point(820,626)[1],targetX:stage.point(790,553)[0],wall:read(this.wall),booth,
         face:read(this.facePanel),readingZones:[this.art,this.meta,this.caption].map(read).filter(Boolean)};
       const key=`${width}:${height}:${this.layout.dpr}:${lowPower}`;
       for(const [index,layer] of this.layers.entries()){
