@@ -53,10 +53,10 @@ function renderer() {
     },
     reportSeat:at=>paint.push({kind:'seat',at}),reportGlass:(x,y,liquid,opacity)=>glasses.push({x,y,liquid,opacity}),
   });
-  return {scene,frame(layout,time) {
+  return {scene,frame(layout,time,overrides={}) {
     paint.length=glasses.length=0;
     scene.drawBunkerCrowd(ctx,layout.width,layout.height,layout,
-      {time,beat:time*2.08,phase:.21,energy:.67,red:.72,fan:.9,spread:.82,playing:true});
+      {time,beat:time*2.08,phase:.21,energy:.67,red:.72,fan:.9,spread:.82,playing:true,...overrides});
     assert.equal(ctx.globalAlpha,.86,'Crowd must restore its caller’s opacity');
     return {paint:paint.slice(),people:paint.filter(p=>p.kind==='person'),glasses:glasses.slice()};
   }};
@@ -153,4 +153,21 @@ test('The same dancer walks out, meets the served glass with their actual hand, 
       const second=visitor(at(offset+7.99+31));assert(second&&second.slotId!==guest.slotId,'Another real guest makes the next trip');
     }
   }
+});
+
+test('A beat-grid correction leaves the dance phase on its own continuous clock',()=>{
+  const r=renderer(),l=viewport(1600,900);
+  const a=r.frame(l,1,{beat:2,danceBeat:2}),b=r.frame(l,1+1/60,{beat:39,danceBeat:2+1/30});
+  for(const [i,p] of a.people.entries()){
+    const advance=b.people[i].options.phase-p.options.phase;
+    assert(advance>0&&advance<=1/120+1e-9,'Smooth leg/arm phase despite a new beat reference');
+  }
+});
+test('Returning to a group releases the pocket gesture before the visitor resumes a normal pose',()=>{
+  const r=renderer(),l=viewport(1600,900),at=age=>r.frame(l,1.6+age);
+  const previous=at(21.65),visitor=previous.people.find(p=>p.options.motion);
+  assert(visitor);assert.equal(previous.glasses.length,0);
+  assert(visitor.options.motion.reach<.03&&visitor.options.motion.carry===0);
+  const back=at(21.71),ordinary=back.people.find(p=>p.slotId===visitor.slotId);
+  assert(ordinary&&!ordinary.options.motion);assert.equal(visitor.at,ordinary.at);
 });

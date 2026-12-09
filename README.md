@@ -20,6 +20,8 @@
 
 Choose **Techno-Bunker** in the theme settings to put the DJ behind the booth. The audience uses 18 character designs with six dance styles. People near the camera can overlap the booth, and guests keep their outfit when they leave their group to collect a drink. The party controls fade independently of the scene.
 
+The crowd follows the beat with continuous movement between steps. The regular player targets 60 crowd frames per second, including on landscape phones. TV mode targets 30. Actual frame rates depend on the device.
+
 The booth stands on a raised platform. The serving counter and stools are set into the right-hand wall. Guests on their way to the bar follow the same perspective as the people on the dance floor. To edit the architecture, open the layered vector drawing in `assets/bunker-venue.svg`. The stage screen continues to show the current track and synchronized lyrics when available.
 
 The editable character art, poses and Canvas renderer live in `scripts/crowd-design/`. After editing them, run `node scripts/crowd-design/build-bunker-cast.cjs` to regenerate `assets/bunker-cast.js`. Release preparation embeds the character renderer in the player. The venue drawing loads when the Bunker opens.
