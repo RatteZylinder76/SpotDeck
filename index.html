@@ -1157,7 +1157,7 @@
     #bunkerDj .vibe-face{width:var(--bunker-face-size);min-width:0;pointer-events:auto}
     #bunkerDj .face-orb{opacity:.58;filter:none;background:radial-gradient(ellipse,#15131c,transparent 75%)}
     #bunkerDj :is(.face-scene,.face-easteregg){visibility:hidden}
-    #bunkerHeadphones{display:none;position:absolute;inset:12% 18% 0;width:64%;height:auto;overflow:visible;pointer-events:none}
+    #bunkerHeadphones{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     #bunkerDj #bunkerHeadphones{display:block}
     #bunkerBooth{position:fixed;top:66.6dvh;left:var(--bunker-booth-side);right:var(--bunker-booth-side);height:10dvh;visibility:hidden;pointer-events:none}
     .app[data-season="bunker"] #connect{left:max(5vw,var(--safe-l));top:auto;bottom:max(15dvh,calc(var(--safe-b) + 52px));transform:none}
@@ -1407,8 +1407,19 @@
         <aside class="face-panel" id="playerFacePanel" aria-label="Vibe Face">
           <div class="vibe-face paused" id="vibeFace" role="button" tabindex="0" aria-label="Animiertes Musikgesicht">
             <span id="newYearFaceHat" aria-hidden="true"></span>
-            <svg id="bunkerHeadphones" aria-hidden="true" viewBox="0 0 100 74" fill="none"><path d="M8 52V40a42 39 0 0 1 84 0v12" stroke="#9f91a3" stroke-width="4" stroke-linecap="round"/><path d="M8 42h5v24H8a6 6 0 0 1-6-6V48a6 6 0 0 1 6-6Zm79 0h5a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6h-5Z" fill="#302b36" stroke="#9889a3" stroke-width="1.7"/></svg>
             <div class="face-orb" aria-hidden="true"></div>
+            <svg id="bunkerHeadphones" aria-hidden="true" viewBox="0 0 100 100" fill="none">
+              <path d="M15 43C15 2 85 2 85 43" stroke="#17141f" stroke-width="5.6" stroke-linecap="round"/>
+              <path d="M15 42C15 1 85 1 85 42" stroke="#998da6" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M27.5 18C38 10.1 62 10.1 72.5 18" stroke="#504858" stroke-width="3.5" stroke-linecap="round"/>
+              <g id="bunkerHeadphoneLeft">
+                <path d="M14 38L13.5 45H18L17.6 38Z" fill="#887b92" stroke="#272230" stroke-width=".8"/>
+                <rect x="9.3" y="42" width="10.8" height="16" rx="4.7" fill="#322a3d" stroke="#998da6" stroke-width="1.1"/>
+                <rect x="16.4" y="42.5" width="4" height="15" rx="1.85" fill="#191622" stroke="#65586d" stroke-width=".7"/>
+                <path d="M12.5 46.5V53.2" stroke="#b587a0" stroke-width=".9" stroke-linecap="round"/>
+              </g>
+              <use href="#bunkerHeadphoneLeft" transform="translate(100 0) scale(-1 1)"/>
+            </svg>
             <div class="face-eye left" id="faceEyeLeft"></div>
             <div class="face-eye right" id="faceEyeRight"></div>
             <svg class="face-mouth" id="faceMouth" viewBox="0 0 100 50" aria-hidden="true">
@@ -1607,7 +1618,7 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.09.3" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.09.4" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
@@ -1768,7 +1779,7 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.09.3</strong>
+        <strong id="appVersion">Version 2026.12.09.4</strong>
         <span id="appReleaseDate">Stand: 09.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
@@ -2452,7 +2463,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.09.3","releasedAt":"2026-12-09","sourceId":"0ae9b1d5b3026add2ff56a182f7f03e6d34395a5adf6da452e7f6a78145001d1"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.09.4","releasedAt":"2026-12-09","sourceId":"294bf3d752b49345e8d7259984159251ffa41a57166de61659666c85900c5ab9"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -12699,12 +12710,16 @@ function bunkerCrowdPerson(ctx,person,trip) {
   const skull=shoulderX+(person.headShift??0)*quiet+(variation-.5)*head*.12;
   const shape=person.shape??Math.floor(variation*3.99);
   const neck=y+head*.86,shoulderY=y+head*(1.34+(shape===2?.08:0));
-  const hip=Math.min(foot-head*.95,y+head*(3.52+variation*.35));
+  const stature=Math.max(head*2,foot-y+head*1.03),legShare=.43+variation*.035;
+  const hip=Math.min(foot-head*.8,Math.max(shoulderY+head*.78,foot-stature*legShare));
   const shoulder=body*(shape===0?.81:shape===1?.71:shape===2?.87:.75);
   const waist=body*(shape===1?.43:shape===2?.59:.51);
   const pelvis=body*(shape===1?.58:.55);
   const headWidth=head*(shape===1?.87:shape===2?1.01:.95);
   const turn=((person.turn??0)*(1-progress)+(trip?.facing??0)*progress)*.10;
+  // Independent source-over paints keep overlapping heads/hair from cancelling
+  // each other inside a band-wide nonzero path. Two fills per person suffice.
+  ctx.beginPath();
 
   // Head, neck and clothing are separate overlapping masses, not one triangular cutout.
   if(shape===3){
@@ -12713,17 +12728,6 @@ function bunkerCrowdPerson(ctx,person,trip) {
     ctx.quadraticCurveTo(skull+head*.20,y+head*1.56,skull+head*.90,y+head*1.69);
     ctx.bezierCurveTo(skull+head*1.13,y+head*.59,skull+head*.96,y-head*.51,skull+head*.49,y-head*.91);
     ctx.closePath();
-  }
-  ctx.moveTo(skull-headWidth,y-head*.15);
-  ctx.bezierCurveTo(skull-headWidth*1.05,y-head*.78,skull-head*.54,y-head*(shape===0?1.13:1.04),skull+head*turn,y-head*1.03);
-  ctx.bezierCurveTo(skull+headWidth*.76,y-head*1.10,skull+headWidth*1.11,y-head*.53,skull+headWidth,y+head*.07);
-  ctx.bezierCurveTo(skull+headWidth*.92,y+head*.60,skull+head*.42,y+head*.94,skull+head*.04,y+head*.91);
-  ctx.bezierCurveTo(skull-head*.48,y+head*.90,skull-headWidth*.98,y+head*.43,skull-headWidth,y-head*.15);
-  ctx.closePath();
-  if(shape===1){
-    ctx.moveTo(skull+head*.37,y-head*.86);
-    ctx.bezierCurveTo(skull+head*.25,y-head*1.46,skull+head*1.10,y-head*1.44,skull+head*1.02,y-head*.84);
-    ctx.quadraticCurveTo(skull+head*.76,y-head*.57,skull+head*.37,y-head*.86);ctx.closePath();
   }
   ctx.moveTo(skull-head*.35,neck-head*.16);ctx.lineTo(skull-head*.34,shoulderY);
   ctx.lineTo(skull+head*.38,shoulderY);ctx.lineTo(skull+head*.34,neck-head*.16);ctx.closePath();
@@ -12750,7 +12754,8 @@ function bunkerCrowdPerson(ctx,person,trip) {
   for(const side of [-1,1]){
     const startX=hipX+side*body*.28,kneeX=startX+side*head*.08+step*(side<0?1:-.55);
     const endX=x+side*body*.29+step*(side<0?.85:-.65);
-    limb(startX,hip-head*.05,kneeX,hip+(foot-hip)*.54,endX,foot,head*(shape===1?.30:.38),head*.27);
+    limb(startX,hip-head*.05,kneeX,hip+(foot-hip)*.51,endX,foot,
+      head*(shape===1?.42:shape===2?.57:.49),head*(shape===1?.31:shape===2?.43:.36));
   }
 
   let glass=null,serviceHand=null;
@@ -12778,9 +12783,23 @@ function bunkerCrowdPerson(ctx,person,trip) {
     const along=(upper*upper-lower*lower+distance*distance)/(2*distance),bend=Math.sqrt(Math.max(0,upper*upper-along*along));
     const ex=sx+dx/distance*along-dy/distance*bend*side,ey=sy+dy/distance*along+dx/distance*bend*side;
     limb(sx,sy,ex,ey,hx,hy,head*(shape===2?.31:.25),head*.18);
-    ctx.moveTo(hx+head*.205,hy);ctx.ellipse(hx,hy,head*.205,head*.245,side*.18,0,Math.PI*2);ctx.closePath();
+    ctx.moveTo(hx+head*.205,hy);ctx.ellipse(hx,hy,head*.205,head*.245,side*.18,0,Math.PI*2,true);ctx.closePath();
     if(side>0){serviceHand={x:hx,y:hy};if(carrying>.001)glass={x:hx,y:hy,head,opacity:carrying};}
   }
+  ctx.fill();ctx.beginPath();
+  // Paint the opaque skull last, separately from the opposing-winding hair mass.
+  ctx.moveTo(skull-headWidth,y-head*.15);
+  ctx.bezierCurveTo(skull-headWidth*1.05,y-head*.78,skull-head*.54,y-head*(shape===0?1.13:1.04),skull+head*turn,y-head*1.03);
+  ctx.bezierCurveTo(skull+headWidth*.76,y-head*1.10,skull+headWidth*1.11,y-head*.53,skull+headWidth,y+head*.07);
+  ctx.bezierCurveTo(skull+headWidth*.92,y+head*.60,skull+head*.42,y+head*.94,skull+head*.04,y+head*.91);
+  ctx.bezierCurveTo(skull-head*.48,y+head*.90,skull-headWidth*.98,y+head*.43,skull-headWidth,y-head*.15);
+  ctx.closePath();
+  if(shape===1){
+    ctx.moveTo(skull+head*.37,y-head*.86);
+    ctx.bezierCurveTo(skull+head*.25,y-head*1.46,skull+head*1.10,y-head*1.44,skull+head*1.02,y-head*.84);
+    ctx.quadraticCurveTo(skull+head*.76,y-head*.57,skull+head*.37,y-head*.86);ctx.closePath();
+  }
+  ctx.fill();
   return trip?{x,y,skull,head,neck,glass,rim:trip.rim,shape,hand:serviceHand}:null;
 }
 
@@ -12820,11 +12839,12 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
   const fills=[['#15151f','#101119'],['#0d1018','#080b13'],['#080a11','#04060b']];
   const portrait=w<h*.9,headScales=compact?[.019,.031,.056]:[.018,.027,.039];
   const levels=[.12,.42,.71],floorBands=[.65,.94,1.22];
-  ctx.save();ctx.beginPath();ctx.rect(0,top,w,depth);ctx.clip();ctx.lineJoin='round';
+  ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  ctx.beginPath();ctx.rect(0,top,w,depth);ctx.clip();ctx.lineJoin='round';
   let guest=null;
   for(let band=0;band<fills.length;band++){
     const color=ctx.createLinearGradient(0,top+depth*levels[band],0,h);
-    color.addColorStop(0,fills[band][0]);color.addColorStop(1,fills[band][1]);ctx.fillStyle=color;ctx.beginPath();
+    color.addColorStop(0,fills[band][0]);color.addColorStop(1,fills[band][1]);ctx.fillStyle=color;
     for(const [index,[centre,room]] of pockets.entries()){
       const count=bunkerCrowdMemberCount(compact,band,index),spacing=w*room*2/count;
       for(let i=0;i<count;i++){
@@ -12853,8 +12873,8 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
         if(pose)guest=pose;
       }
     }
-    // Near-black filled masses, without an outline around every dancer.
-    ctx.fill();
+    // Each person owns two opaque paints; never combine adjacent heads and
+    // clothing into one compound path with cancelling winding directions.
   }
   bunkerCrowdGuestLight(ctx,guest);ctx.restore();
 }
