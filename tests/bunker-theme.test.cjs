@@ -100,24 +100,37 @@ function addParentLinks(h) {
   return {wall, originals};
 }
 
-test('Techno Bunker uses the existing theme picker and has one home lyrics view', () => {
+test('Techno Bunker keeps the accessible player wall between the room and light layers', () => {
   const picker = html.match(/<select\b[^>]*id="seasonSetting"[^>]*>([\s\S]*?)<\/select>/)?.[1];
   assert.match(picker ?? '', /<option value="bunker">/);
   assert.equal([...html.matchAll(/\bid="homeLyrics"/g)].length, 1, 'The same home lyrics are reused by every theme');
-  assert.match(html, /<div\b[^>]*id="bunkerScenery"[^>]*aria-hidden="true"/);
-  for (const id of surfaces) assert.match(html, new RegExp(`<canvas\\b[^>]*id="${id}"`));
+  const sceneStart = html.search(/<div\b[^>]*id="bunkerScenery"/);
+  const sceneEnd = html.search(/<canvas\b[^>]*id="newYearCanvas"/);
+  assert(sceneStart >= 0 && sceneEnd > sceneStart);
+  const scene = html.slice(sceneStart, sceneEnd);
+  assert(!/aria-hidden="true"/.test(scene.slice(0,scene.indexOf('>'))), 'Stage text is available to assistive technology');
+  for (const id of surfaces) assert.match(scene, new RegExp(`<canvas\\b(?=[^>]*id="${id}")(?=[^>]*aria-hidden="true")`));
+  for (const id of ['bunkerRoom','bunkerLedWall','bunkerLights','bunkerCrowd','bunkerBooth']) assert(scene.includes(`id="${id}"`));
+  assert(scene.indexOf('id="bunkerRoom"') < scene.indexOf('id="bunkerLedWall"'));
+  assert(scene.indexOf('id="bunkerLedWall"') < scene.indexOf('id="bunkerLights"'));
   const css = html.match(/<style\b[^>]*>([\s\S]*?)<\/style>/)?.[1] ?? '';
   const blocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
   const layerOf = id => blocks.flatMap(([,selector,body]) =>
     selector.includes(`#${id}`) ? [...body.matchAll(/z-index\s*:\s*(\d+)/g)].map(([,level])=>Number(level)) : []);
-  for (const [order, id] of surfaces.entries()) {
+  for (const [order, id] of ['bunkerRoom','bunkerLedWall','bunkerLights','bunkerCrowd'].entries()) {
     const indexes = layerOf(id);
     assert(indexes.includes(order), `${id} has a defined stacking level`);
   }
+  assert(blocks.some(([,selector,body]) => selector.trim() === '#bunkerBooth' && /visibility\s*:\s*hidden/.test(body)),
+    'The invisible booth marker supplies geometry for the rendered booth');
   assert(blocks.some(([,selector,body]) => selector.trim() === '#bunkerScenery' &&
     /isolation\s*:\s*isolate/.test(body) && /pointer-events\s*:\s*none/.test(body)));
   const shellAbove = blocks.some(([,selector,body]) => selector.trim() === '.shell' && /z-index\s*:\s*[1-9]/.test(body));
-  assert(shellAbove && layerOf('bunkerScenery').includes(0), 'The non-interactive scenery is behind the player shell');
+  assert(shellAbove && layerOf('bunkerScenery').includes(0), 'The stage scenery is behind the player controls');
+  assert(blocks.some(([,selector,body]) => selector.includes('bunker') && selector.includes('.face-panel') &&
+    /position\s*:\s*fixed/.test(body) && /width\s*:/.test(body) && /height\s*:/.test(body)));
+  assert(blocks.some(([,selector,body]) => selector.includes('bunker') && /party-progress|#partyProgress/.test(selector) &&
+    /position\s*:\s*absolute/.test(body)), 'The Party progress bar is out of the LED wall layout flow');
 });
 
 test('Bunker paints on the main animation loop and preserves stage lighting across theme and reload', () => {
@@ -216,6 +229,42 @@ test('Bunker preview advances without Spotify, ends, and respects reduced motion
   h.document.visibilityState = 'hidden';
   h.event(h.document, 'visibilitychange');
   assert.equal(h.frames.size, 0);
+});
+
+test('Hiding and waking Party controls skips the Bunker face transition and preserves stage anchors', () => {
+  const h = fixture({preferences:{season:'bunker',party:true}});
+  const dock = h.document.createElement('div');
+  const face = h.nodes.get('vibeFace');
+  let faceLayoutReads = 0;
+  let faceAnimations = 0;
+  const panel = {
+    getBoundingClientRect() { faceLayoutReads++; return face.getBoundingClientRect(); },
+    animate() { faceAnimations++; return {cancel(){}}; },
+  };
+  h.document.querySelector = selector => selector === '.controls' ? dock : selector === '.face-panel' ? panel : null;
+  h.run('renderPlayback({item:{type:"track",id:"bunker-party",duration_ms:120000},device:{id:"speaker"},progress_ms:30000,is_playing:true},{forceClock:true})');
+  h.step(7500, 100);
+  const anchors = () => h.run('JSON.stringify({wall:runtime.bunkerWorld.layout.wall,booth:runtime.bunkerWorld.layout.booth})');
+  const geometry = anchors();
+  const readsBefore = faceLayoutReads;
+  h.step(650, 50);
+  assert.equal(h.nodes.get('app').dataset.controlsHidden, 'true');
+  assert.equal(dock.inert, true);
+  assert.equal(h.nodes.get('partyProgress').hidden, false);
+  assert(Number(h.nodes.get('partyProgress').getAttribute('aria-valuenow')) > 25);
+  assert.equal(anchors(), geometry);
+  assert.equal(faceLayoutReads, readsBefore);
+  assert.equal(faceAnimations, 0);
+  assert.equal(h.run('partyPresentation.faceBounds'), null);
+
+  h.event(h.document, 'pointermove');
+  h.step(80, 40);
+  assert.equal(h.nodes.get('app').dataset.controlsHidden, 'false');
+  assert.equal(dock.inert, false);
+  assert.equal(anchors(), geometry);
+  assert.equal(faceLayoutReads, readsBefore);
+  assert.equal(faceAnimations, 0);
+  assert.equal(h.frames.size, 1);
 });
 
 test('Preview ignores the session flash opt-in while ordinary motion is available', () => {
