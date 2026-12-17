@@ -1110,6 +1110,7 @@
 
     #bunkerScenery{position:fixed;inset:0;z-index:0;isolation:isolate;pointer-events:none}
     #bunkerScenery > canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    #edgeLightCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
     #bunkerRoom{z-index:0} #bunkerLights{z-index:3} #bunkerCrowd{z-index:4}
     .app[data-season="bunker"]{--bg:#18171e;--accent:#f2a3af;--glass:#28242fdb;--glass2:#1b1922f5;--glass-clear:#d7c5e11a;--glass-edge:#d6b7cd4d;
       /* Coordinates share the 1600 × 900 stage camera. Tall screens retain a level floor and a circular DJ. */
@@ -1312,6 +1313,256 @@
       .library-search-label{margin-bottom:7px}
     }
 
+    .edge-preferences { padding: 0 0 12px; }
+    .edge-preferences[hidden], .edge-colors[hidden] { display: none; }
+    .edge-colors { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; margin-block: .8rem; }
+    .edge-colors label { display: flex; align-items: center; gap: .6rem; font-size: .9rem; }
+    .edge-colors input { inline-size: 2.4rem; block-size: 1.9rem; cursor: pointer; }
+    .edge-range { display: grid; grid-template-columns: 1fr auto; gap: .35rem; margin-top: .9rem; font-size: .9rem; }
+    .edge-range output { font-variant-numeric: tabular-nums; color: var(--muted); }
+    .edge-range input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--accent); }
+      /* The Randlicht views share the live artwork, track and lyric elements. */
+    #edgeViewPicker, #edgeEmptySleeve { display:none }
+    .edge-theme #app {
+      --bg:#0e1014;
+      --accent:var(--edge-color-a,#ffb285);
+      --glass:#22232ae8;
+      --glass2:#17191ff5;
+      --glass-edge:#d6d4dd37;
+      --glass-clear:#d3d4dc0b;
+      --edge-dock-height:62px;
+      --edge-frame-pad:clamp(22px,6vw,120px);
+    }
+    .edge-theme #app .bg { inset:-3%;opacity:.18;filter:blur(40px) saturate(.8);transform:none }
+    .edge-theme #app .tint {
+      background:radial-gradient(ellipse at 18% 55%,rgba(var(--edge-rgb-a,255,147,94),.10),transparent 60%),
+        radial-gradient(ellipse at 84% 7%,rgba(var(--edge-rgb-b,163,124,250),.10),transparent 54%);
+    }
+    .edge-theme #app .shade { background:linear-gradient(180deg,#0b0c1340,transparent 28%,#090a0d70) }
+    .edge-theme #edgeViewPicker {
+      position:fixed; z-index:40; top:calc(var(--safe-t) + 15px); left:50%; transform:translateX(-50%);
+      display:inline-flex; gap:2px; padding:3px; border:1px solid #ffffff27; border-radius:12px;
+      background:#191a20e8; box-shadow:0 4px 13px #0003;
+      transition:opacity .28s,visibility .28s;
+    }
+    #edgeViewPicker button {
+      display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:36px;
+      padding:0 12px; color:#d5d4db; font-size:12px; font-weight:650; border-radius:8px; background:transparent; cursor:pointer;
+    }
+    #edgeViewPicker svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.55; stroke-linecap:round; stroke-linejoin:round }
+    #edgeViewPicker button[aria-pressed="true"] { color:#191820;background:#f1eae4;box-shadow:0 1px 5px #0005 }
+    #edgeViewPicker button:focus-visible { outline:2px solid var(--accent);outline-offset:2px }
+    @media (hover:hover) { #edgeViewPicker button[aria-pressed="false"]:hover { background:#ffffff14;color:#fff } }
+    .edge-theme .app[data-controls-hidden="true"] #edgeViewPicker { opacity:0;visibility:hidden;pointer-events:none }
+    .edge-theme #app .shell {
+      --dock-slot:var(--edge-dock-height);--party-top:72px;
+      padding-inline:calc(var(--safe-l) + var(--edge-frame-pad)) calc(var(--safe-r) + var(--edge-frame-pad));
+      padding-bottom:calc(var(--safe-b) + clamp(8px,2vh,22px));
+    }
+    .edge-theme #app .now {
+      position:static;display:grid;align-content:center;justify-content:center;align-items:center;
+      grid-template-columns:min(31vw,49dvh,445px) min(39vw,550px);
+      grid-template-areas:'art details' 'art lyrics';grid-template-rows:auto auto;
+      column-gap:clamp(36px,6vw,110px);row-gap:0;padding:12px 0;
+    }
+    .edge-theme #app #trackArtwork {
+      grid-area:art;justify-self:center;align-self:center;isolation:isolate;
+      width:100%;height:auto;max-height:none;max-width:none;filter:none;
+    }
+    .edge-theme #app #trackArtwork::before {
+      content:"";position:absolute;z-index:-1;inset:2% -10% 2% 14%;border-radius:50%;
+      background:repeating-radial-gradient(circle,#ffffff20 0 .45px,transparent 1px 3.5px),
+        conic-gradient(from 25deg,#16191f,#48444a 12%,#151720 25%,#20212a 46%,#505058 58%,#12141a 77%,#16191f);
+      box-shadow:0 0 0 1px #ffffff19,3px 8px 26px #0006;
+    }
+    .edge-theme #app #edgeEmptySleeve {
+      display:block;position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;
+    }
+    .edge-theme #app #trackArtwork { border-radius:4px;box-shadow:0 19px 48px #0006 }
+    .edge-theme #app #art { border-radius:inherit;box-shadow:0 0 0 1px #ffffff1f }
+    .edge-theme #app #trackSummary { grid-area:details;align-self:end;width:100%;max-height:min(34dvh,290px);text-align:left;overflow:visible }
+    .edge-theme #app .context {
+      justify-content:flex-start;gap:8px;margin:0 0 clamp(9px,1.3vh,17px);color:#e4ced1;
+      font:600 clamp(10px,1.25vmin,16px)/1.35 ui-monospace,"SFMono-Regular",Consolas,monospace;
+      text-transform:uppercase;letter-spacing:.13em;
+    }
+    .edge-theme #app .context svg { display:none }
+    .edge-theme #app .context::before { content:"";flex:none;width:17px;height:2px;background:var(--accent) }
+    .edge-theme #app #album { overflow:hidden;text-overflow:ellipsis }
+    .edge-theme #app #title { --song-title-size:clamp(30px,min(5vw,7.5dvh),90px);line-height:1.02;letter-spacing:-.052em;font-weight:650;text-wrap:balance;color:#fffaf6 }
+    .edge-theme #app #artists { margin-top:.56em;color:#d4ccd3;font-size:clamp(14px,2.4vmin,26px);font-weight:430;line-height:1.25 }
+    .edge-theme #app #playerFacePanel { display:contents }
+    .edge-theme #app #vibeFace {
+      position:fixed;z-index:2;right:calc(var(--safe-r) + clamp(16px,3vw,54px));bottom:calc(var(--safe-b) + 23px);
+      width:clamp(36px,6.7vmin,72px);filter:none;opacity:.72;pointer-events:auto;
+    }
+    .edge-theme #app #homeLyrics {
+      grid-area:lyrics;align-self:start;justify-self:start;margin-top:clamp(14px,2.4vh,24px);
+      width:100%;height:clamp(68px,12dvh,118px);text-align:left;padding:0;
+      --line-size:clamp(14px,2.6vmin,30px);color:#fff9f4;
+    }
+    .edge-theme #app .home-lyrics-lines { left:0;right:0 }
+    .edge-theme #app .home-lyric-context { color:#e7dce0;opacity:.64 }
+    .edge-theme #app .timeline { width:min(73%,550px) }
+    .edge-theme #app .track::before,.edge-theme #app #barInner { height:3px }
+    .edge-theme #app #barInner { background:#f6e1d3 }
+    .edge-theme #app .controls {
+      min-height:var(--edge-dock-height);height:var(--edge-dock-height);width:min(100%,330px);padding:3px 12px;gap:5px;
+      border:1px solid #ffffff1c;background:#17171de8;box-shadow:0 4px 18px #0004;
+    }
+    .edge-theme #app .controls::before,.edge-theme #app .controls .ctrl::before { display:none }
+    .edge-theme #app .controls .ctrl { width:42px;height:42px;color:#edebec;background:transparent;border:0;box-shadow:none }
+    .edge-theme #app .controls .ctrl.primary { width:48px;height:48px;background:#f6eae2;color:#232023 }
+    .edge-theme #app .controls .ctrl.active { color:var(--accent) }
+    .edge-theme #app .controls svg { width:20px;height:20px }
+    .edge-theme #app.disconnected .now { filter:none }
+    .edge-theme #app.disconnected :is(.timeline,.controls) { visibility:hidden }
+    .edge-theme #app.disconnected #connect {
+      left:50%;top:auto;bottom:calc(var(--safe-b) + clamp(15px,3vh,36px));transform:translateX(-50%);
+      white-space:nowrap;background:#f0e5dc;color:#211d21;
+    }
+    /* The cinema view lets the actual sleeve occupy the viewport; the text sits in a dark lower margin. */
+    .edge-theme[data-edge-view="immersive"] #app .now {
+      align-content:end;justify-content:start;grid-template-columns:min(70vw,770px);
+      grid-template-areas:'details' 'lyrics';padding-bottom:clamp(8px,3.8dvh,52px);
+    }
+    .edge-theme[data-edge-view="immersive"] #app #trackArtwork {
+      position:fixed;z-index:-1;inset:0;width:100%;height:100%;aspect-ratio:auto;
+      border-radius:0;box-shadow:none;pointer-events:none;
+    }
+    .edge-theme[data-edge-view="immersive"] #app #art { object-position:50% 46%;box-shadow:none }
+    .edge-theme[data-edge-view="immersive"] #app #trackArtwork::before { display:none }
+    .edge-theme[data-edge-view="immersive"] #app #trackArtwork::after {
+      content:"";position:absolute;z-index:3;inset:0;
+      background:linear-gradient(90deg,#090a1247,transparent 80%),linear-gradient(0deg,#08090df2 0%,#08090dce 14%,#08090d70 39%,transparent 73%,#08090d38);
+    }
+    .edge-theme[data-edge-view="immersive"] #app #title { --song-title-size:clamp(34px,min(6.6vw,9dvh),110px) }
+    .edge-theme[data-edge-view="immersive"] #app #homeLyrics { margin-top:1.8dvh;height:clamp(57px,10.5dvh,98px) }
+    /* Lyrics take the centre of the composition. The artwork becomes a small album credit below them. */
+    .edge-theme[data-edge-view="lyrics"] #app .now {
+      grid-template-columns:clamp(42px,8vmin,84px) minmax(0,1fr);grid-template-areas:'lyrics lyrics' 'art details';
+      width:min(100%,1020px);justify-self:center;column-gap:clamp(14px,2.2vw,28px);row-gap:clamp(22px,4dvh,52px);
+    }
+    .edge-theme[data-edge-view="lyrics"] #app #trackArtwork::before { display:none }
+    .edge-theme[data-edge-view="lyrics"] #app #trackSummary { align-self:center;max-height:18dvh }
+    .edge-theme[data-edge-view="lyrics"] #app .context { display:none }
+    .edge-theme[data-edge-view="lyrics"] #app #title { --song-title-size:clamp(18px,3.2vmin,38px);text-wrap:initial }
+    .edge-theme[data-edge-view="lyrics"] #app #artists { font-size:clamp(12px,1.8vmin,20px);margin-top:.32em }
+    .edge-theme[data-edge-view="lyrics"] #app #homeLyrics { --line-size:clamp(24px,6.3vmin,78px);height:clamp(125px,36dvh,310px);margin:0 }
+    .edge-theme[data-edge-view="lyrics"] #app .home-lyric-current { letter-spacing:-.045em;font-weight:650 }
+    .edge-theme[data-edge-view="lyrics"] #app .home-lyric-context { color:#c6bbc6;opacity:.68 }
+    @media (max-width:680px) and (orientation:portrait) {
+      .edge-theme #app { --edge-frame-pad:clamp(20px,7vw,44px);--edge-dock-height:56px }
+      .edge-theme #edgeViewPicker { top:calc(var(--safe-t) + 73px) }
+      .edge-theme #app .shell { --party-top:126px;padding-top:calc(var(--safe-t) + 126px - 95px * var(--party-expansion)) }
+      .edge-theme #app .now { grid-template-columns:minmax(0,1fr);grid-template-areas:'art' 'details' 'lyrics';grid-template-rows:auto auto auto;gap:0;justify-items:center }
+      .edge-theme #app #trackArtwork { width:min(56vw,29dvh,290px);margin-bottom:clamp(12px,2.8dvh,26px) }
+      .edge-theme #app #trackSummary { text-align:center;max-height:21dvh }
+      .edge-theme #app .context { justify-content:center;margin-bottom:6px;font-size:10px }
+      .edge-theme #app #title { --song-title-size:clamp(24px,7vw,43px) }
+      .edge-theme #app #homeLyrics { text-align:center;--line-size:clamp(12px,4.4vw,20px);height:clamp(49px,8.5dvh,80px);margin-top:8px }
+      .edge-theme #app .timeline { width:100% }
+      .edge-theme #app .controls { width:min(78vw,300px);padding-inline:7px;gap:0 }
+      .edge-theme #app #vibeFace { width:32px;right:calc(var(--safe-r) + 4px);bottom:calc(var(--safe-b) + 16px) }
+      .edge-theme[data-edge-view="immersive"] #app .now { grid-template-columns:minmax(0,1fr);grid-template-areas:'details' 'lyrics';grid-template-rows:auto auto }
+      .edge-theme[data-edge-view="immersive"] #app #trackArtwork { margin:0 }
+      .edge-theme[data-edge-view="immersive"] #app #trackSummary,.edge-theme[data-edge-view="immersive"] #app #homeLyrics { text-align:left }
+      .edge-theme[data-edge-view="immersive"] #app .context { justify-content:flex-start }
+      .edge-theme[data-edge-view="lyrics"] #app .now { grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto auto;gap:24px 12px }
+      .edge-theme[data-edge-view="lyrics"] #app #trackArtwork { width:100%;margin:0 }
+      .edge-theme[data-edge-view="lyrics"] #app :is(#homeLyrics,#trackSummary) { text-align:left }
+    }
+    @media (max-height:500px) and (orientation:landscape) {
+      .edge-theme #app { --edge-dock-height:46px;--edge-frame-pad:clamp(24px,6vw,68px) }
+      .edge-theme #app .shell { --party-top:56px;padding-top:calc(var(--safe-t) + 56px - 40px * var(--party-expansion));padding-bottom:calc(var(--safe-b) + 6px) }
+      .edge-theme #edgeViewPicker { top:calc(var(--safe-t) + 9px) }
+      #edgeViewPicker button { min-height:32px;padding:0 9px }
+      .edge-theme #app .now { grid-template-columns:min(29vw,48dvh) min(42vw,540px);padding-block:3px;column-gap:6vw }
+      .edge-theme #app .context { font-size:10px;margin-bottom:6px }
+      .edge-theme #app #title { --song-title-size:clamp(22px,7.6dvh,38px) }
+      .edge-theme #app #artists { font-size:13px;margin-top:4px }
+      .edge-theme #app #homeLyrics { margin-top:7px;height:clamp(43px,14dvh,65px);--line-size:clamp(12px,3.8dvh,18px) }
+      .edge-theme #app .controls { width:266px;padding:0 5px }
+      .edge-theme #app .controls .ctrl { width:40px;height:40px }
+      .edge-theme #app .controls .ctrl.primary { width:42px;height:42px }
+      .edge-theme #app .timeline { width:min(62%,420px) }
+      .edge-theme #app .track { height:16px }
+      .edge-theme #app .times { height:13px;font-size:10px }
+      .edge-theme #app #vibeFace { bottom:calc(var(--safe-b) + 8px) }
+      .edge-theme[data-edge-view="lyrics"] #app .now { width:min(100%,690px);row-gap:10px }
+      .edge-theme[data-edge-view="lyrics"] #app #homeLyrics { height:clamp(72px,33dvh,134px);--line-size:clamp(22px,7.5dvh,38px) }
+    }
+    @media (max-width:640px) and (orientation:landscape) {
+      .edge-theme #edgeViewPicker { left:calc(var(--safe-l) + 12px);transform:none }
+      .edge-theme #app .status-pill { display:none }
+      .edge-theme .app[data-party="true"] #edgeViewPicker { top:auto;bottom:calc(var(--safe-b) + 6px) }
+      .edge-theme .app[data-party="true"] #edgeViewPicker button { padding:0 6px;font-size:10px }
+      .edge-theme .app[data-party="true"] #edgeViewPicker svg { display:none }
+    }
+    @media (prefers-reduced-motion:reduce) { .edge-theme #edgeViewPicker { transition:none } }
+
+    #edgeWordStage { display:none }
+    .edge-theme[data-edge-view="trail"] #app .bg { inset:0;transform:none;filter:saturate(.90);opacity:.86 }
+    .edge-theme[data-edge-view="trail"] #app .tint {
+      background:linear-gradient(180deg,#11101a4a,#100e1a79 32%,#12101c82 65%,#0d0c16ca),
+        linear-gradient(90deg,#100d1c41,transparent 62%,#11101d26);
+    }
+    .edge-theme[data-edge-view="trail"] #app .shade { background:linear-gradient(0deg,#09091265,transparent 22%) }
+    .edge-theme[data-edge-view="trail"] #app .now {
+      width:min(100%,1250px);justify-self:center;grid-template-columns:clamp(38px,6.8vmin,68px) minmax(0,1fr);
+      grid-template-areas:'trail trail' 'art details';grid-template-rows:auto auto;
+      column-gap:clamp(12px,1.8vmin,22px);row-gap:clamp(16px,2.7dvh,36px);
+    }
+    .edge-theme[data-edge-view="trail"] #app #trackArtwork { width:100%;margin:0 }
+    .edge-theme[data-edge-view="trail"] #app #trackArtwork::before,.edge-theme[data-edge-view="trail"] #app :is(.context,#homeLyrics) { display:none }
+    .edge-theme[data-edge-view="trail"] #app #trackSummary { align-self:center;text-align:left;max-height:14dvh }
+    .edge-theme[data-edge-view="trail"] #app #title { --song-title-size:clamp(17px,2.8vmin,33px);text-wrap:initial }
+    .edge-theme[data-edge-view="trail"] #app #artists { font-size:clamp(11px,1.9vmin,19px);margin-top:.3em }
+    .edge-theme[data-edge-view="trail"] #edgeWordStage {
+      display:grid;place-items:center;position:relative;grid-area:trail;justify-self:stretch;
+      width:100%;height:clamp(140px,45dvh,470px);isolation:isolate;overflow:hidden;
+      --edge-word-size:clamp(18px,4vmin,48px);
+    }
+    #edgeWordLines,#edgeWordTokens { position:absolute;inset:0;width:100%;height:100%;pointer-events:none }
+    #edgeWordLines { overflow:visible;fill:none;stroke:rgba(var(--edge-rgb-a,255,147,94),.52);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round }
+    #edgeWordTokens .edge-word {
+      position:absolute;transform:translate(-50%,-50%);white-space:nowrap;line-height:1.15;
+      color:#d6cdd7;font-size:var(--edge-word-size);font-weight:550;letter-spacing:-.025em;
+      text-shadow:0 2px 6px #100f17,0 0 15px #100f17;
+      transition:color .2s,text-shadow .2s;
+    }
+    #edgeWordTokens .edge-word:is(.is-current,[data-current="true"]) { color:#fff9f2;text-shadow:0 0 18px rgba(var(--edge-rgb-a,255,147,94),.46),0 2px 4px #0e1018 }
+    #edgeWordTokens .edge-word.is-past { color:#c0b9c9 }
+    #edgeWordFallback { position:relative;margin:0;text-align:center;max-width:30em;color:#e4dae4;font-size:clamp(14px,2.8vmin,26px);font-weight:520 }
+    @media (max-width:980px) and (orientation:landscape) {
+      .edge-theme #edgeViewPicker { left:46%;top:calc(var(--safe-t) + 10px);transform:translateX(-50%) }
+      #edgeViewPicker button { padding:0 8px;min-height:34px }
+      #edgeViewPicker svg { display:none }
+    }
+    @media (max-width:680px) and (orientation:landscape) {
+      .edge-theme #app .mini-actions { gap:4px;right:calc(var(--safe-r) + 10px) }
+      .edge-theme #app .mini { width:36px;height:36px }
+      .edge-theme #app .status-pill { max-width:110px;overflow:hidden }
+      .edge-theme #app #edgeViewPicker { left:45%;top:calc(var(--safe-t) + 10px);bottom:auto;transform:translateX(-50%) }
+      .edge-theme #app #edgeViewPicker button { padding:0 6px;font-size:11px }
+      .edge-theme #app #partyExit { padding:8px 10px;min-height:36px;font-size:10px }
+    }
+    @media (max-width:545px) and (orientation:landscape) {
+      .edge-theme #app #edgeViewPicker svg { display:block }
+      .edge-theme #app #edgeViewPicker span { display:none }
+      .edge-theme #app #edgeViewPicker button { min-width:30px }
+    }
+    @media (max-width:680px) and (orientation:portrait) {
+      .edge-theme[data-edge-view="trail"] #app .now { grid-template-columns:40px minmax(0,1fr);row-gap:16px }
+      .edge-theme[data-edge-view="trail"] #edgeWordStage { height:clamp(155px,40dvh,400px);--edge-word-size:clamp(15px,4.7vw,24px) }
+    }
+    @media (max-height:500px) and (orientation:landscape) {
+      .edge-theme[data-edge-view="trail"] #app .now { row-gap:8px;grid-template-columns:34px minmax(0,1fr) }
+      .edge-theme[data-edge-view="trail"] #edgeWordStage { height:clamp(88px,44dvh,198px);--edge-word-size:clamp(14px,4.4dvh,23px) }
+    }
+    #edgeWordStage[data-motion="still"] .edge-word { transition:none }
+    @media (prefers-reduced-motion:reduce) { #edgeWordTokens .edge-word { transition:none } }
+
 </style>
 </head>
 <body>
@@ -1323,6 +1574,7 @@
   <canvas id="eveningBackdrop" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="eveningRain" aria-hidden="true" hidden width="1" height="1"></canvas>
   <canvas id="workshopBackdrop" aria-hidden="true" hidden width="1" height="1"></canvas>
+  <canvas id="edgeLightCanvas" aria-hidden="true" hidden width="1" height="1"></canvas>
   <div id="bunkerScenery" hidden>
     <canvas id="bunkerRoom" aria-hidden="true" hidden width="1" height="1"></canvas>
     <div id="bunkerLedWall" role="group" aria-label="LED-Wand der Bühne" hidden></div>
@@ -1345,6 +1597,21 @@
   <div id="newYearBanner" hidden><span id="newYearLabel" role="status" aria-live="polite"></span><span id="newYearDigits" role="timer" aria-live="off"></span></div>
   <button class="glass glass-clear" id="showExit" aria-label="Show-Modus beenden und Bedienung anzeigen" hidden>×</button>
   <button class="glass glass-clear" id="partyExit" aria-label="Party-Modus beenden" hidden>Party-Modus beenden</button>
+
+  <div id="edgeViewPicker" role="group" aria-label="Randlicht-Ansicht">
+    <button id="edgeViewSleeve" type="button" data-edge-view-choice="sleeve" aria-pressed="true" aria-label="Cover-Ansicht">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="12" height="14" rx="1.5"/><path d="M15.5 5a5.6 5.6 0 0 1 0 10M5.5 13.8h4"/></svg><span>Cover</span>
+    </button>
+    <button id="edgeViewImmersive" type="button" data-edge-view-choice="immersive" aria-pressed="false" aria-label="Kino-Ansicht">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7V4h4m7 0h4v3m0 6v3h-4m-7 0h-4v-3"/><path d="m8 7 5 3-5 3z"/></svg><span>Kino</span>
+    </button>
+    <button id="edgeViewLyrics" type="button" data-edge-view-choice="lyrics" aria-pressed="false" aria-label="Lyrics-Ansicht">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h9M4 10h13M4 15h7"/><path d="M1 9v2"/></svg><span>Lyrics</span>
+    </button>
+    <button id="edgeViewTrail" type="button" data-edge-view-choice="trail" aria-pressed="false" aria-label="Wortspur-Ansicht">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="3" cy="12.5" r="1.5"/><circle cx="10" cy="6" r="1.5"/><circle cx="17" cy="11.5" r="1.5"/><path d="m4.2 11.4 4.7-4.3m2.4-.2 4.6 3.5"/></svg><span>Wortspur</span>
+    </button>
+  </div>
 
   <div class="status-pill">
     <span class="dot" id="dot"></span>
@@ -1393,7 +1660,47 @@
   <div class="shell">
     <div style="min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto">
       <main class="now">
+        <section id="edgeWordStage" aria-label="Wortspur des Liedtexts">
+          <svg id="edgeWordLines" aria-hidden="true"></svg>
+          <div id="edgeWordTokens" aria-hidden="true"></div>
+          <p id="edgeWordFallback" role="status">Warte auf synchronisierten Liedtext</p>
+        </section>
         <div class="art-wrap" id="trackArtwork">
+          <svg id="edgeEmptySleeve" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <defs>
+              <linearGradient id="edgeInk" x2=".95" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#161423"/><stop offset=".50" stop-color="#302231"/><stop offset="1" stop-color="#130e19"/></linearGradient>
+              <linearGradient id="edgeSilk" x1="0" x2="1" y1="0" y2=".75"><stop stop-color="#2c3b53"/><stop offset=".18" stop-color="#966e9c"/><stop offset=".33" stop-color="#deddec"/><stop offset=".43" stop-color="#cba3a0"/><stop offset=".54" stop-color="#bf796d"/><stop offset=".70" stop-color="#ffce96"/><stop offset=".83" stop-color="#df8591"/><stop offset="1" stop-color="#68465d"/></linearGradient>
+              <linearGradient id="edgePrint" x1="0" x2=".7" y1="0" y2="1"><stop stop-color="#d9a090"/><stop offset=".35" stop-color="#926882"/><stop offset=".67" stop-color="#564256"/><stop offset="1" stop-color="#241d31"/></linearGradient>
+              <radialGradient id="edgeHalo"><stop stop-color="#fc8c61" stop-opacity=".33"/><stop offset="1" stop-color="#ee7c77" stop-opacity="0"/></radialGradient>
+              <path id="edgeWaveShape" d="M-65 270C4 291 38 257 98 226S147 166 171 144C201 116 240 116 263 151S301 212 348 197S398 164 464 178"/>
+            </defs>
+            <rect width="400" height="400" fill="url(#edgeInk)"/>
+            <ellipse cx="273" cy="142" rx="190" ry="153" fill="url(#edgeHalo)"/>
+            <g stroke="url(#edgePrint)" fill="none" stroke-width=".65" opacity=".8">
+              <ellipse cx="238" cy="148" rx="129" ry="104"/><ellipse cx="238" cy="148" rx="122" ry="98"/>
+              <ellipse cx="238" cy="148" rx="115" ry="92"/><ellipse cx="238" cy="148" rx="108" ry="86"/>
+              <ellipse cx="238" cy="148" rx="101" ry="80"/><ellipse cx="238" cy="148" rx="94" ry="74"/>
+              <ellipse cx="238" cy="148" rx="87" ry="68"/><ellipse cx="238" cy="148" rx="80" ry="62"/>
+            </g>
+            <g transform="skewX(-11)" fill="none" stroke="url(#edgeSilk)">
+              <use href="#edgeWaveShape" transform="translate(0,-11)" stroke-width=".8" opacity=".74"/>
+              <use href="#edgeWaveShape" transform="translate(1,-5)" stroke-width="1" opacity=".82"/>
+              <use href="#edgeWaveShape" stroke-width="2.2"/>
+              <use href="#edgeWaveShape" transform="translate(0,5)" stroke-width="2.4"/>
+              <use href="#edgeWaveShape" transform="translate(1,11)" stroke-width="2.7"/>
+              <use href="#edgeWaveShape" transform="translate(4,17)" stroke-width="2.9"/>
+              <use href="#edgeWaveShape" transform="translate(8,23)" stroke-width="2.8"/>
+              <use href="#edgeWaveShape" transform="translate(12,29)" stroke-width="2.7"/>
+              <use href="#edgeWaveShape" transform="translate(17,35)" stroke-width="2.4"/>
+              <use href="#edgeWaveShape" transform="translate(22,41)" stroke-width="2.1"/>
+              <use href="#edgeWaveShape" transform="translate(28,47)" stroke-width="1.6"/>
+              <use href="#edgeWaveShape" transform="translate(35,53)" stroke-width="1.1"/>
+              <use href="#edgeWaveShape" transform="translate(42,59)" stroke-width=".8" opacity=".75"/>
+            </g>
+            <g fill="#e1c4ba"><circle cx="36" cy="35" r="2"/><circle cx="44" cy="35" r="1" opacity=".65"/></g>
+            <path d="M35 354v10h28m309-329h-15m15 0v11" fill="none" stroke="#c49b96" stroke-width="1" opacity=".65"/>
+          </svg>
+
           <span class="cover-ghost" id="coverGhost" aria-hidden="true"></span>
           <img id="art" alt="Albumcover">
           <canvas id="bunkerCoverPixels" aria-hidden="true" hidden width="32" height="32"></canvas>
@@ -1623,12 +1930,37 @@
         <option value="system">Systemstandard</option><option value="reduced">Reduzierte Bewegung</option>
         <option value="normal">Normale Animation</option><option value="lively">Lebhafte Animation</option>
       </select>
-      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.09.7" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
+      <p class="setting-note" id="motionStatus"></p><h4>Mitsingen</h4><label class="label" for="articulationLanguage">Aussprache für den Mund</label><select class="setting-field" id="articulationLanguage"><option value="auto">Automatisch · Deutsch / Englisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select><p class="setting-note" id="articulationStatus" role="status">Synchronisierte Lyrics laden, um mitzusingen.</p><a class="setting-action glass glass-clear" style="display:block;text-align:center;text-decoration:none" href="./mouth-preview.html?v=2026.12.17.1" target="_blank" rel="noopener noreferrer">Mundbewegungen vergleichen</a>
       <label class="setting-row"><span>Leise Fantasiegeräusche</span><input type="checkbox" id="faceSoundSetting"></label>
       <p class="setting-note">Standardmäßig aus. Kleine Laute nur bei Interaktionen; keine Veränderung der Spotify-Musik.</p>
       <section class="party-section" aria-labelledby="partyTitle">
         <h3 id="partyTitle">Party &amp; Jahreszeiten</h3>
-        <label class="label" for="seasonSetting">Theme</label><select class="setting-field" id="seasonSetting"><option value="winter">Weihnachten &amp; Winter</option><option value="newyear">Silvester · Mitternacht am Winterhafen</option><option value="halloween">Halloween</option><option value="off">Standard</option><option value="vice">Vice Nights · GTA-inspiriert</option><option value="evening">Abendlicht</option><option value="workshop">Mitternachtswerkstatt</option><option value="bunker">Techno-Bunker</option></select>
+        <label class="label" for="seasonSetting">Theme</label><select class="setting-field" id="seasonSetting"><option value="winter">Weihnachten &amp; Winter</option><option value="newyear">Silvester · Mitternacht am Winterhafen</option><option value="halloween">Halloween</option><option value="off">Standard</option><option value="vice">Vice Nights · GTA-inspiriert</option><option value="evening">Abendlicht</option><option value="workshop">Mitternachtswerkstatt</option><option value="bunker">Techno-Bunker</option><option value="edge">Randlicht</option></select>
+        <div id="edgePreferences" class="edge-preferences" hidden>
+          <label class="label" for="edgeView">Ansicht</label>
+          <select class="setting-field" id="edgeView">
+            <option value="sleeve">Cover</option><option value="immersive">Kino</option><option value="lyrics">Lyrics</option><option value="trail">Wortspur</option>
+          </select>
+          <label class="label" for="edgeMotion">Bewegung am Rand</label>
+          <select class="setting-field" id="edgeMotion">
+            <option value="corners">Eckenpuls</option><option value="orbit">Umlauf</option><option value="tide">Welle</option><option value="still">Ruhendes Licht</option>
+          </select>
+          <label class="label" for="edgePalette">Lichtfarben</label>
+          <select class="setting-field" id="edgePalette">
+            <option value="artwork">Aus dem Albumcover</option><option value="amber">Bernstein</option><option value="polar">Polarlicht</option><option value="custom">Zwei eigene Farben</option>
+          </select>
+          <div class="edge-colors" id="edgeColors" hidden>
+            <label for="edgeColorA">Erste Farbe <input type="color" id="edgeColorA" value="#ff935e"></label>
+            <label for="edgeColorB">Zweite Farbe <input type="color" id="edgeColorB" value="#9c87ff"></label>
+          </div>
+          <label class="edge-range" for="edgeWidth">Breite <output id="edgeWidthValue" for="edgeWidth"></output>
+            <input id="edgeWidth" type="range" min="1" max="100" step="1">
+          </label>
+          <label class="edge-range" for="edgeGlow">Leuchthof <output id="edgeGlowValue" for="edgeGlow"></output>
+            <input id="edgeGlow" type="range" min="0" max="100" step="1">
+          </label>
+          <p class="setting-note" id="edgeBeatStatus"></p>
+        </div>
         <div class="bunker-controls">
           <button type="button" class="setting-action glass glass-clear" id="previewBunker">Bunker-Lichtshow ansehen</button>
           <label class="setting-row"><span>Kurze weiße Lichtakzente im Bunker</span><input type="checkbox" id="bunkerFlashSetting"></label>
@@ -1784,8 +2116,8 @@
       <!-- BEGIN RELEASE FOOTER -->
       <footer class="settings-version" aria-label="Versionsstand">
         <span>SpotDeck</span>
-        <strong id="appVersion">Version 2026.12.09.7</strong>
-        <span id="appReleaseDate">Stand: 09.12.2026</span>
+        <strong id="appVersion">Version 2026.12.17.1</strong>
+        <span id="appReleaseDate">Stand: 17.12.2026</span>
       </footer>
       <!-- END RELEASE FOOTER -->
     </div>
@@ -2468,7 +2800,7 @@ THE SOFTWARE.
   const articulationEngine=new ArticulationEngine(),mouthRig=new MouthRig(),mouthTrajectory=new MouthTrajectory(mouthRig);
 
   // BEGIN APP RELEASE
-  const APP_RELEASE = Object.freeze({"version":"2026.12.09.7","releasedAt":"2026-12-09","sourceId":"d5fc56704d611178deb5560f21ddc5f394b6166f62e46b73723c9c4e268c0a9c"});
+  const APP_RELEASE = Object.freeze({"version":"2026.12.17.1","releasedAt":"2026-12-17","sourceId":"9ea19d9d9f788d2b44e7a92d96321cc434b73eda4a33f44af40643e2e9c3f3e7"});
   // END APP RELEASE
 
   // Deine bereits verwendete Spotify-App.
@@ -2530,6 +2862,25 @@ THE SOFTWARE.
     newYearCelebration:["daily","hourly","annual","off"],newYearIntensity:["quiet","party","festival"],
     newYearZone:["Europe/Berlin","local"],newYearTimeSource:["ptb","device","custom"]
   };
+  const edgeChoices = {
+    view: ["sleeve", "immersive", "lyrics", "trail"],
+    motion: ["corners", "orbit", "tide", "still"],
+    palette: ["artwork", "amber", "polar", "custom"]
+  };
+  function readEdgeOptions(saved = {}) {
+    const options = {view:"sleeve", motion:"corners", palette:"artwork", colorA:"#ff935e", colorB:"#9c87ff", width:46, glow:64};
+    if (!saved || typeof saved !== "object") return options;
+    for (const [key, choices] of Object.entries(edgeChoices)) {
+      if (choices.includes(saved[key])) options[key] = saved[key];
+    }
+    for (const key of ["colorA", "colorB"]) {
+      if (typeof saved[key] === "string" && /^#[a-f\d]{6}$/i.test(saved[key])) options[key] = saved[key];
+    }
+    for (const key of ["width", "glow"]) {
+      if (Number.isFinite(saved[key])) options[key] = Math.max(key === "width" ? 1 : 0, Math.min(100, Math.round(saved[key])));
+    }
+    return options;
+  }
   const facePreferences=readFacePreferences();
   let frameLast=0, progressLast=0;
   let faceAudioContext=null, lastFaceSound=-Infinity;
@@ -2637,6 +2988,7 @@ THE SOFTWARE.
 
   function readFacePreferences(){
     const defaults={articulationLanguage:"auto",motion:"system",sound:false,size:"large",transparency:"system",halloween:false,season:"winter",party:false,effects:"normal",ambient:true,surprises:true,magicMode:false,winterStorm:false,winterCycleMode:"manual",viceCycleMode:"manual",viceMood:"sunset",viceIntensity:"party",viceAction:true,viceAccessories:true,viceDisabled:[],showMode:false,homeLyrics:false,dance:"auto",manualBpm:0,beatOffset:0,lyricsOffset:0,tempoFactor:"auto",tempoLookup:true,performance:"auto",festiveDisabled:[]};
+    defaults.edge = readEdgeOptions();
     Object.assign(defaults,{stageLighting:false,stageLightingIntensity:"stage",stageLightingDisabled:[],stageShowStyle:"mainstage"});
     Object.assign(defaults,{newYearCelebration:"daily",newYearIntensity:"party",newYearZone:"Europe/Berlin",newYearTimeSource:"ptb",newYearEndpoint:"",newYearAcross:false,newYearChime:false});
     try{
@@ -2646,7 +2998,8 @@ THE SOFTWARE.
       for(const key of ["sound","party","ambient","surprises","tempoLookup","magicMode","winterStorm","showMode","homeLyrics","viceAction","viceAccessories"])if(typeof saved[key]==="boolean")defaults[key]=saved[key];
       for(const [key,a,b]of [["manualBpm",30,400],["beatOffset",-2000,2000],["lyricsOffset",-5000,5000]])if(typeof saved[key]==="number"&&Number.isFinite(saved[key])&&saved[key]>=a&&saved[key]<=b)defaults[key]=saved[key];
       if([.5,2,"original"].includes(saved.tempoFactor))defaults.tempoFactor=saved.tempoFactor;
-      if(["winter","halloween","off","vice","evening","workshop","newyear","bunker"].includes(saved.season))defaults.season=saved.season;
+      if(["winter","halloween","off","vice","evening","workshop","newyear","bunker","edge"].includes(saved.season))defaults.season=saved.season;
+      defaults.edge = readEdgeOptions(saved.edge);
       defaults.halloween=defaults.season==="halloween";
       const festiveKeys=["aurora","lights","star","gifts","reindeer","train","elf","baubles","frost","gingerbread","tree","chimney","forest","village","globe","constellation","angel","candy","bells","unwrap","snowmanBuild","snowballFight","wand","levitate","spellbook","broom","candles","wizardlook"];
       if(Array.isArray(saved.festiveDisabled))defaults.festiveDisabled=[...new Set(saved.festiveDisabled.filter(key=>festiveKeys.includes(key)))];
@@ -3442,7 +3795,7 @@ THE SOFTWARE.
     const interval=motionLevel()===0 ? 65 : effectivePerformance()==="tv" ? 1000/30 : 1000/60;
     // RAF timestamps may be rounded just below their nominal display period.
     // Keep the Bunker on the existing frame grid even when the callback is slightly early.
-    const periods=Math.floor((now-frameLast+(bunkerWorld.enabled?.85:0))/interval);
+    const periods=Math.floor((now-frameLast+(bunkerWorld.enabled||EdgeLightWorld.enabled?.85:0))/interval);
     if(periods>=1){
       frameLast+=periods*interval;
       const workStart=performance.now();
@@ -3460,6 +3813,7 @@ THE SOFTWARE.
       timedSection("new-year",()=>runtime.newYear?.tick(now));
       // Facial cues and scene transforms share the body cadence; metadata stays throttled.
       timedSection("vocal",()=>updateVibeVocalReaction(pos));
+      if (app.dataset.edgeView === "trail") edgeWordTrail.render(pos);
       timedSection("effects",()=>{tickThemeCycle(now);tickEffects(now)});
       if(now-runtime.lastAux>=(effectivePerformance()==="tv"?100:50)){
         runtime.lastAux=now;
@@ -3472,6 +3826,7 @@ THE SOFTWARE.
       timedSection("vice-world",()=>viceWorld.tick(now));
       if(eveningBackdrop.canvas.hidden===false)timedSection("evening",()=>tickEvening(now));
       if(activeSeason()==="workshop")timedSection("workshop",()=>tickWorkshop(now));
+      if(EdgeLightWorld.enabled)timedSection("edge-light",()=>EdgeLightWorld.tick(now));
       if(bunkerWorld.enabled)timedSection("bunker",()=>bunkerWorld.tick(now));
       else if(facePreferences.stageLighting||stageLighting.preview)timedSection("stage-lighting",()=>stageLighting.tick(now));
       observeFrame(now,performance.now()-workStart);
@@ -5069,7 +5424,7 @@ THE SOFTWARE.
   const partyPresentation={value:0,from:0,target:0,start:0};
   let partyWakeKey=null;
   const effects={queue:[],active:null,hiddenAt:null,viceDueSince:null,surprisesEnabled:null,nextAt:performance.now()+60000,last:new Map(),lastKind:"",lastWordKey:""};
-  function activeSeason(){return facePreferences.halloween?"halloween":["winter","vice","evening","workshop","newyear","bunker"].includes(facePreferences.season)?facePreferences.season:"off"}
+  function activeSeason(){return facePreferences.halloween?"halloween":["winter","vice","evening","workshop","newyear","bunker","edge"].includes(facePreferences.season)?facePreferences.season:"off"}
   const winterLayer=$("winterLayer"),winterSnowCanvas=$("winterSnow"),winterCap=$("winterSnowCap");
   const winterKinds=["sleigh","hat","scarf","freeze","snowman","shake"];
   const winterVisuals={
@@ -8200,6 +8555,253 @@ THE SOFTWARE.
     return {drawBackdrop, drawRain};
   })();
   // END QUIET EVENING
+  // Randlicht shares the playback clock and the player's single frame loop.
+  const EdgeLightWorld=(()=>{
+    const layer={canvas:$("edgeLightCanvas"),key:"",ctx:null};
+    const defaultColors=["#ff935e","#9c87ff"];
+    const palettes={amber:["#ff995d","#ffe3ae"],polar:["#72ecd8","#a899ff"]};
+    const sourceLabels={
+      idle:"Das Randlicht wartet auf die Wiedergabe.",
+      waiting:"Sanftes Randlicht, bis ein Tempo vorliegt.",
+      paused:"Wiedergabe pausiert. Das Randlicht ruht.",
+      grid:"Das Randlicht folgt den Beat-Zeitmarken des Songs.",
+      tempo:"Das Randlicht pulsiert im ermittelten Tempo. Die Schlagposition ist geschätzt.",
+      audio:"Das Randlicht folgt dem lokal erkannten Rhythmus.",
+      manual:"Das Randlicht folgt deinem eingestellten Tempo.",
+      reduced:"Reduzierte Bewegung ist aktiv. Das Randlicht leuchtet ruhig.",
+      still:"Ruhendes Licht ist aktiviert."
+    };
+    let options={motion:"corners",palette:"artwork",colorA:defaultColors[0],colorB:defaultColors[1],width:50,glow:65};
+    let enabled=false,dirty=true,lastSource="",lastBeat=0,lastPulse=0;
+    let artSource="",sampler=null,artColors=null,colors=[],sides=[];
+    const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+    const hex=channels=>"#"+channels.map(c=>Math.round(clamp(c,0,255)).toString(16).padStart(2,"0")).join("");
+    const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+    function applyColors(){
+      const next=palettes[options.palette]||(options.palette==="custom"?[options.colorA,options.colorB]:artColors||defaultColors);
+      if(colors[0]===next[0]&&colors[1]===next[1])return;
+      colors=next;
+      for(let i=0;i<2;i++){
+        const key=i?"b":"a";
+        app.style.setProperty("--edge-color-"+key,next[i]);
+        app.style.setProperty("--edge-rgb-"+key,rgb(next[i]).join(","));
+      }
+      sides=[];
+      dirty=true;
+    }
+    function sampleArtwork(image){
+      const size=24;
+      const sample=document.createElement("canvas");
+      sample.width=sample.height=size;
+      const context=sample.getContext("2d",{willReadFrequently:true});
+      if(!context?.getImageData)return null;
+      context.drawImage(image,0,0,size,size);
+      const data=context.getImageData(0,0,size,size).data;
+      const bins=Array.from({length:12},()=>({weight:0,sum:[0,0,0]}));
+      let neutral=0,count=0;
+      for(let i=0;i<data.length;i+=4){
+        if(data[i+3]<128)continue;
+        const r=data[i],g=data[i+1],b=data[i+2];
+        const high=Math.max(r,g,b),delta=high-Math.min(r,g,b);
+        neutral+=(r*.2126+g*.7152+b*.0722);count++;
+        if(delta<20||high<35)continue;
+        const hue=high===r?(g-b)/delta:high===g?2+(b-r)/delta:4+(r-g)/delta;
+        const bin=bins[((Math.round(hue*2)%12)+12)%12];
+        const weight=delta/255*Math.sqrt(high/255);
+        bin.weight+=weight;
+        bin.sum[0]+=r*weight;bin.sum[1]+=g*weight;bin.sum[2]+=b*weight;
+      }
+      if(!count)return null;
+      const dominant=bins.reduce((best,item,index)=>item.weight>bins[best].weight?index:best,0);
+      if(bins[dominant].weight<count*.007){
+        const light=128+64*(neutral/count)/255;
+        return [hex([light,light,light]),"#e5dfd9"];
+      }
+      const displayColor=bin=>{
+        const color=bin.sum.map(c=>c/bin.weight);
+        const gain=Math.max(1,182/Math.max(...color));
+        return color.map(c=>Math.min(255,c*gain+6));
+      };
+      const first=displayColor(bins[dominant]);
+      // Adjacent hue bins belong to the same ink. Look for an independent second hue.
+      const second=bins.filter((item,index)=>{
+        const distance=Math.abs(index-dominant);
+        return distance>=2&&distance<=10&&item.weight>bins[dominant].weight*.045;
+      }).sort((a,b)=>b.weight-a.weight)[0];
+      return [hex(first),hex(second?displayColor(second):blend(first,[255,237,222],.65))];
+    }
+    function forgetSampler(){
+      if(sampler){sampler.onload=sampler.onerror=null;sampler=null;}
+      artSource="";artColors=null;
+    }
+    function syncArtwork(){
+      if(options.palette!=="artwork"||!enabled)return;
+      const source=art.dataset.src||art.getAttribute("src")||"";
+      if(source===artSource)return;
+      forgetSampler();artSource=source;applyColors();
+      if(!source)return;
+      const commit=image=>{
+        if(!enabled||options.palette!=="artwork"||source!==artSource)return;
+        try{artColors=sampleArtwork(image);}catch{artColors=null;}
+        applyColors();
+      };
+      if(art.crossOrigin==="anonymous"&&art.complete&&art.naturalWidth&&art.getAttribute("src")===source){
+        commit(art);return;
+      }
+      // A regular cross-origin <img> can be displayed but cannot expose pixels.
+      // Keep that image intact and sample its URL once, anonymously, when allowed.
+      const image=new Image();
+      sampler=image;image.crossOrigin="anonymous";image.referrerPolicy="no-referrer";
+      image.onload=()=>{if(sampler===image){sampler=null;commit(image);}};
+      image.onerror=()=>{if(sampler===image)sampler=null;};
+      image.src=source;
+    }
+    function setOptions(settings={}){
+      const next={
+        motion:["corners","orbit","tide","still"].includes(settings.motion)?settings.motion:"corners",
+        palette:["artwork","amber","polar","custom"].includes(settings.palette)?settings.palette:"artwork",
+        colorA:/^#[0-9a-f]{6}$/i.test(settings.colorA)?settings.colorA:defaultColors[0],
+        colorB:/^#[0-9a-f]{6}$/i.test(settings.colorB)?settings.colorB:defaultColors[1],
+        width:numberIn(settings.width,1,100,50),glow:numberIn(settings.glow,0,100,65)
+      };
+      if(Object.keys(next).every(key=>next[key]===options[key]))return;
+      if(next.palette!==options.palette)forgetSampler();
+      options=next;dirty=true;
+      if(enabled){applyColors();syncArtwork();}
+    }
+    function configure(active){
+      if(active===enabled)return;
+      enabled=active;
+      if(active){
+        layer.canvas.hidden=false;dirty=true;lastSource="";lastBeat=lastPulse=0;
+        applyColors();syncArtwork();
+      }else{
+        releaseCanvasLayer(layer);layer.ctx=null;sides=[];forgetSampler();
+      }
+    }
+    function makeSides(width,height){
+      const corners=[[0,0],[width,0],[width,height],[0,height]],lengths=[width,height,width,height];
+      let offset=0;
+      return corners.map(([x,y],i)=>{
+        const [endX,endY]=corners[(i+1)%4],span=lengths[i];
+        const ux=(endX-x)/span,uy=(endY-y)/span;
+        const steps=Math.max(14,Math.min(108,Math.ceil(span/12)));
+        const points=Array.from({length:steps+1},(_,j)=>{
+          const t=j/steps,miter=1-2*t;
+          return {x:x+ux*t*span,y:y+uy*t*span,dx:-uy+ux*miter,dy:ux+uy*miter,d:offset+span*t,depth:0};
+        });
+        const gradient=layer.ctx.createLinearGradient(x,y,endX,endY);
+        gradient.addColorStop(0,colors[i%2]);
+        gradient.addColorStop(.5,hex(blend(rgb(colors[i%2]),rgb(colors[(i+1)%2]),.50)));
+        gradient.addColorStop(1,colors[(i+1)%2]);
+        offset+=span;
+        return {points,gradient};
+      });
+    }
+    function beatPulse(beat){
+      const phase=((beat%1)+1)%1;
+      const distance=phase<=.70?phase/.70:(1-phase)/.30;
+      return Math.cos(distance*Math.PI/2)**4;
+    }
+    function lobes(width,height,beat,pulse){
+      const short=Math.min(width,height),lap=2*(width+height),osc=Math.cos(Math.PI*beat);
+      if(options.motion==="orbit"){
+        const turn=((beat/12)%1+1)%1;
+        return [[turn*lap,short*.34,.68+.56*pulse],[((turn+.48)%1)*lap,short*.49,.48+.34*pulse]];
+      }
+      if(options.motion==="tide"){
+        const drift=Math.sin(beat*Math.PI/4)*.23;
+        return [[width*(.50+drift),width*.27,.73+.57*pulse],
+          [width+height+width*(.50+drift),width*.36,.64+.48*pulse],
+          [width+height*(.45-drift),height*.25,.3+.25*pulse],[lap-height*(.45+drift),height*.31,.33+.17*pulse]];
+      }
+      return [0,width,width+height,2*width+height].map((d,i)=>{
+        const direction=i%2?1:-1;
+        const shift=direction*short*.045*Math.sin(beat*Math.PI/2);
+        return [(d+shift+lap)%lap,short*(.28+.07*pulse),.50+.32*pulse+.19*direction*osc];
+      });
+    }
+    function fillRibbon(side,scale,line){
+      const {points}=side,first=points[0],last=points[points.length-1],ctx=layer.ctx;
+      ctx.beginPath();ctx.moveTo(first.x,first.y);ctx.lineTo(last.x,last.y);
+      for(let i=points.length-1;i>=0;i--){
+        const p=points[i],depth=line+p.depth*scale;
+        ctx.lineTo(p.x+p.dx*depth,p.y+p.dy*depth);
+      }
+      ctx.closePath();ctx.fill();
+    }
+    function paint(width,height,beat,pulse){
+      const ctx=layer.ctx,short=Math.min(width,height),perimeter=2*(width+height);
+      const breadth=Math.min(110,short*(.009+.066*options.width/100));
+      const glow=options.glow/100,lamps=lobes(width,height,beat,pulse);
+      // The four profiles meet on the corner diagonals. The clear center stays
+      // fully transparent even at the brightest part of a beat and at maximum width.
+      ctx.clearRect(0,0,width,height);
+      for(const side of sides){
+        for(const p of side.points){
+          let light=.065;
+          for(const [center,radius,strength] of lamps){
+            const distance=Math.abs(p.d-center);
+            const relative=Math.min(distance,perimeter-distance)/radius;
+            light+=strength*Math.exp(-relative*relative*2.7);
+          }
+          p.depth=light*breadth;
+        }
+        ctx.fillStyle=side.gradient;
+        if(glow>0){
+          // A sequence of translucent, nested contours gives a falloff normal
+          // to the moving light seam, including where two sides turn a corner.
+          for(let band=8;band>=1;band--){
+            ctx.globalAlpha=glow*(.024+.007*(8-band))*(.8+.2*pulse);
+            fillRibbon(side,.30+band*.21,1);
+          }
+        }
+        ctx.globalAlpha=.16;fillRibbon(side,.56,.45);
+        ctx.globalAlpha=.26;fillRibbon(side,.30,.48);
+        ctx.globalAlpha=.62;fillRibbon(side,.13,.52);
+        ctx.globalAlpha=.75;fillRibbon(side,.043,.55);
+      }
+      ctx.globalAlpha=1;
+    }
+    function lightingSource(clock){
+      if(options.motion==="still")return "still";
+      if(!motionLevel())return "reduced";
+      if(!playback?.item)return "idle";
+      if(!playback.is_playing)return "paused";
+      if(!beatEngine.bpm||!clock.measured||!Number.isFinite(clock.beats))return "waiting";
+      if(clock.phaseKnown)return "grid";
+      if(beatEngine.source==="onset"||beatEngine.source==="live")return "audio";
+      if(beatEngine.source==="manual"||beatEngine.source==="tap")return "manual";
+      return "tempo";
+    }
+    function tick(now){
+      if(!enabled||document.visibilityState!=="visible")return;
+      syncArtwork();
+      const width=window.innerWidth,height=window.innerHeight,tv=effectivePerformance()==="tv";
+      if(width<2||height<2)return;
+      const sizeKey=[width,height,window.devicePixelRatio||1,tv].join(":");
+      if(layer.key!==sizeKey){
+        layer.key=sizeKey;layer.ctx=fitCanvasLayer(layer,width,height,tv?1:1.55,tv?560000:1250000);
+        sides=[];dirty=true;
+      }
+      const clock=beatEngine.state(now,true),source=lightingSource(clock);
+      if(source!==lastSource){
+        lastSource=source;layer.canvas.dataset.source=source;
+        const status=$("edgeBeatStatus");if(status)setText(status,sourceLabels[source]);
+        dirty=true;
+      }
+      const moving=source==="grid"||source==="audio"||source==="tempo"||source==="manual";
+      if(!dirty&&!moving)return;
+      if(!layer.ctx)return;
+      if(!sides.length)sides=makeSides(width,height);
+      if(moving){lastBeat=clock.beats;lastPulse=beatPulse(lastBeat);}
+      else if(source!=="paused"){lastBeat=0;lastPulse=.18;}
+      paint(width,height,lastBeat,lastPulse);
+      dirty=false;
+    }
+    return {get enabled(){return enabled;},setOptions,configure,tick};
+  })();
+
   const eveningBackdrop={canvas:$("eveningBackdrop"),key:""};
   const eveningRain={canvas:$("eveningRain"),key:"",ctx:null,last:-Infinity,obstacles:[]};
   const eveningObstacles=[vibeFace,...[".art-wrap",".meta",".timeline",".controls",".mini-actions"].map(selector=>document.querySelector(selector))].filter(Boolean);
@@ -13187,7 +13789,7 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
   });
   $("showModeSetting").addEventListener("change",()=>{facePreferences.showMode=$("showModeSetting").checked;if(facePreferences.showMode)facePreferences.party=false;applyPartyPreferences()});
   $("showExit").addEventListener("click",()=>{facePreferences.showMode=false;facePreferences.party=false;applyPartyPreferences()});
-  $("homeLyricsSetting").addEventListener("change",()=>{facePreferences.homeLyrics=$("homeLyricsSetting").checked;app.dataset.homeLyrics=String(facePreferences.homeLyrics);updateHomeLyrics();sceneViewport.dirty=true;persistPartyPreferences()});
+  $("homeLyricsSetting").addEventListener("change",()=>{facePreferences.homeLyrics=$("homeLyricsSetting").checked;app.dataset.homeLyrics=String(homeLyricsVisible());updateHomeLyrics();sceneViewport.dirty=true;persistPartyPreferences()});
   const homeLyricsMotion={animations:[],generation:0,ready:false,index:-1,rows:null};
   let homeLyricFitKey="",homeLyricFitWidth=0;
   function fitHomeLyricLines(){
@@ -13206,7 +13808,7 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
     homeLyricsMotion.generation++;for(const animation of homeLyricsMotion.animations)animation.cancel();homeLyricsMotion.animations=[];$("homeLyricsOutgoing").hidden=true;$("homeLyrics").dataset.scrolling="false";
   }
   function updateHomeLyrics(position=getCurrentPositionMs()){
-    const box=$("homeLyrics");box.hidden=!facePreferences.homeLyrics;if(box.hidden){homeLyricsMotion.ready=false;if(homeLyricsMotion.animations.length)stopHomeLyricsScroll();return}
+    const box=$("homeLyrics");box.hidden=!homeLyricsVisible();if(box.hidden){homeLyricsMotion.ready=false;if(homeLyricsMotion.animations.length)stopHomeLyricsScroll();return}
     if(!motionLevel()&&homeLyricsMotion.animations.length)stopHomeLyricsScroll();
     const idx=getSyncedLyricIndex(position-(ownPlayback.active?facePreferences.lyricsOffset:0));
     const lines=syncedLyrics.length?[syncedLyrics[idx-1]?.text||"",idx>=0?syncedLyrics[idx]?.text||"":"",syncedLyrics[idx+1]?.text||""]:["","Keine synchronisierten Lyrics verfügbar",""];
@@ -13261,6 +13863,211 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
     const [a,b]=ranges[facePreferences.effects]||ranges.normal;
     return (a+Math.random()*(b-a))*(season==="vice"?(facePreferences.viceIntensity==="action"?.72:facePreferences.viceIntensity==="calm"?1.2:1):1);
   }
+  // Reserve four non-overlapping cells in the lyric area. The seed belongs to
+  // the recording and phrase, so seeking to a word restores its position.
+  function edgeTrailPositions(seedText, width, height, count) {
+    let seed = 2166136261;
+    for (const char of seedText) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619) >>> 0;
+    const random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const tall = width < 510 || height > width * 1.12 || count === 1;
+    const columns = tall ? 1 : 2;
+    const rows = tall ? count : Math.ceil(count / columns);
+    const cellWidth = width / columns, cellHeight = height / rows;
+    const flipX = random() < .5, flipY = random() < .5;
+    return Array.from({length:count}, (_, index) => {
+      const row = Math.floor(index / columns);
+      let column = index % columns;
+      if (row % 2) column = columns - 1 - column;
+      if (flipX) column = columns - 1 - column;
+      const yRow = flipY ? rows - 1 - row : row;
+      const x = (column + .34 + random() * .32) * cellWidth;
+      const y = (yRow + .34 + random() * .32) * cellHeight;
+      return {x, y, maxWidth:Math.min(x - column * cellWidth, (column + 1) * cellWidth - x) * 2 - 8,
+        maxHeight:cellHeight * .58};
+    });
+  }
+
+  const edgeWordTrail = (() => {
+    const stage = $("edgeWordStage"), tokens = $("edgeWordTokens"), lines = $("edgeWordLines"), fallback = $("edgeWordFallback");
+    let row = null, recording = null, words = [], group = -1, activeWord = -1, labels = [], connectors = [];
+    let areaWidth = 0, areaHeight = 0, lastProgress = -1;
+    function clear() {
+      row = recording = null; words = []; group = activeWord = -1; lastProgress = -1;
+      labels = []; connectors = [];
+      tokens.replaceChildren(); lines.replaceChildren();
+      stage.setAttribute("aria-label", "Wortspur"); delete stage.dataset.timing;
+    }
+    function makeGroup(first, width, height) {
+      const slice = words.slice(first, first + 4);
+      const points = edgeTrailPositions([recording, row.time, first, row.text.slice(0,100)].join("|"), width, height, slice.length);
+      const preferredSize = Math.min(94, Math.max(21, Math.min(width * .091, height * .21)));
+      lines.setAttribute("viewBox", [0, 0, width, height].join(" "));
+      tokens.replaceChildren(); lines.replaceChildren();
+      labels = slice.map((word, i) => {
+        const node = document.createElement("span"), point = points[i];
+        node.classList.add("edge-word");
+        node.textContent = word.word;
+        node.style.left = point.x + "px"; node.style.top = point.y + "px";
+        node.style.fontSize = Math.min(preferredSize, point.maxHeight) + "px";
+        node.style.opacity = "0";
+        tokens.append(node);
+        return node;
+      });
+      // Measure the actual typeface once per group. Font fitting also covers
+      // compound words and scripts whose glyph widths differ from Latin.
+      const bounds = labels.map((node, i) => {
+        const point = points[i], initial = Math.min(preferredSize, point.maxHeight);
+        const natural = node.offsetWidth || node.getBoundingClientRect().width || initial;
+        const shrink = Math.min(1, Math.max(1, point.maxWidth) / Math.max(1, natural));
+        const size = Math.max(.25, initial * shrink);
+        node.style.fontSize = size + "px";
+        return {...point, halfWidth:Math.min(natural, point.maxWidth) / 2 + 5, halfHeight:size * .59 + 3};
+      });
+      connectors = [];
+      for (let i = 1; i < bounds.length; i++) {
+        const a = bounds[i - 1], b = bounds[i];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const inset = box => Math.min(.48, box.halfWidth / (Math.abs(dx) || .001), box.halfHeight / (Math.abs(dy) || .001));
+        const start = inset(a), end = 1 - inset(b);
+        const line = document.createElementNS ? document.createElementNS("http://www.w3.org/2000/svg", "line") : document.createElement("line");
+        for (const [name, value] of Object.entries({x1:a.x + dx*start, y1:a.y + dy*start, x2:a.x + dx*end, y2:a.y + dy*end, pathLength:1})) {
+          line.setAttribute(name, String(value));
+        }
+        line.setAttribute("stroke-dasharray", "1 1");
+        line.setAttribute("stroke-dashoffset", "1");
+        line.style.opacity = "0";
+        lines.append(line); connectors.push(line);
+      }
+      group = first; activeWord = -1; lastProgress = -1; areaWidth = width; areaHeight = height;
+    }
+    function render(position) {
+      // Honour the same calibration as the ordinary synchronized captions.
+      const time = position - (ownPlayback.active ? facePreferences.lyricsOffset : 0);
+      const moving = !!motionLevel();
+      const motion = moving ? "full" : "still";
+      if (stage.dataset.motion !== motion) stage.dataset.motion = motion;
+      const track = playback?.item;
+      const index = getSyncedLyricIndex(time);
+      const nextRow = track ? syncedLyrics[index] : null;
+      const key = track?.uri || track?.id || track?.name || null;
+      if (row !== nextRow || recording !== key) {
+        clear();
+        row = nextRow; recording = key;
+        if (row) {
+          words = vibeArticulationRow === row && vibeArticulationSource === syncedLyrics ? vibeSpeechPlan : buildVibeSpeechPlan(index);
+          // A short lyrical line can consist of a single word. Keep the last
+          // word of the preceding line as an anchor if the vocal continues.
+          if (index > 0 && words.length) {
+            const previous = buildVibeSpeechPlan(index - 1).at(-1);
+            const gap = previous ? words[0].start - previous.end : Infinity;
+            if (previous && previous.start < words[0].start && gap >= 0 && gap <= 1250) words = [previous, ...words];
+          }
+          stage.setAttribute("aria-label", row.text);
+          stage.dataset.timing = words.some(w => w.timing === "estimated") ? "line" : "word";
+        }
+      }
+      const message = track ? (!syncedLyrics.length ? (lyricsLoadState === "loading" ? "Songtext wird geladen …" : "Für diesen Titel sind keine synchronisierten Lyrics verfügbar.") : "") : "Starte einen Song für die Wortspur.";
+      fallback.hidden = !message;
+      if (message) setText(fallback, message);
+      if (!words.length) return;
+      let low = 0, high = words.length;
+      while (low < high) {
+        const mid = (low + high) >>> 1;
+        if (words[mid].start <= time) low = mid + 1;
+        else high = mid;
+      }
+      const current = low - 1;
+      const ended = current < 0 || time >= words[words.length - 1].end + 700;
+      tokens.hidden = lines.hidden = ended;
+      // SVG roots do not implement HTMLElement.hidden in every browser.
+      lines.style.visibility = ended ? "hidden" : "visible";
+      if (ended) return;
+      const width = stage.clientWidth, height = stage.clientHeight;
+      if (!(width > 0 && height > 0)) return;
+      const first = Math.max(0, Math.floor((current - 1) / 3) * 3);
+      if (first !== group || width !== areaWidth || height !== areaHeight) makeGroup(first, width, height);
+      const local = current - first;
+      if (activeWord !== current) {
+        for (const [i, label] of labels.entries()) {
+          label.classList.toggle("is-current", i === local);
+          label.classList.toggle("is-past", i < local);
+          label.style.opacity = i < local ? ".63" : "0";
+        }
+        for (const [i, link] of connectors.entries()) {
+          link.style.opacity = i < local ? ".8" : "0";
+          link.setAttribute("stroke-dashoffset", i + 1 < local ? "0" : "1");
+        }
+        activeWord = current; lastProgress = -1;
+      }
+      const duration = Math.max(1, Math.min(230, ((words[current + 1]?.start ?? words[current].end) - words[current].start) * .55));
+      const progress = moving ? clamp((time - words[current].start) / duration, 0, 1) : 1;
+      if (progress === lastProgress) return;
+      const eased = 1 - Math.pow(1 - progress, 3);
+      labels[local].style.opacity = String(.35 + .65 * eased);
+      if (local) connectors[local - 1].setAttribute("stroke-dashoffset", String(1 - eased));
+      lastProgress = progress;
+    }
+    return {render, clear};
+  })();
+
+  const edgeFields = {
+    view: $("edgeView"), motion: $("edgeMotion"), palette: $("edgePalette"),
+    colorA: $("edgeColorA"), colorB: $("edgeColorB"), width: $("edgeWidth"), glow: $("edgeGlow")
+  };
+  const edgeViewButtons = {
+    sleeve: $("edgeViewSleeve"), immersive: $("edgeViewImmersive"), lyrics: $("edgeViewLyrics"), trail: $("edgeViewTrail")
+  };
+  function homeLyricsVisible() {
+    return facePreferences.homeLyrics || (activeSeason() === "edge" && facePreferences.edge.view === "lyrics");
+  }
+  function syncEdgePreferences() {
+    const active = activeSeason() === "edge";
+    const options = facePreferences.edge;
+    if (app.dataset.edgeView === "trail" && (!active || options.view !== "trail")) edgeWordTrail.clear();
+    $("edgePreferences").hidden = !active;
+    document.body.classList.toggle("edge-theme", active);
+    if (!active) {
+      delete document.body.dataset.edgeView;
+      delete app.dataset.edgeView;
+      return;
+    }
+    app.dataset.edgeView = options.view;
+    document.body.dataset.edgeView = options.view;
+    for (const [key, field] of Object.entries(edgeFields)) field.value = String(options[key]);
+    for (const [view, button] of Object.entries(edgeViewButtons)) button.setAttribute("aria-pressed", String(options.view === view));
+    $("edgeColors").hidden = options.palette !== "custom";
+    setText($("edgeWidthValue"), options.width + " %");
+    setText($("edgeGlowValue"), options.glow + " %");
+    EdgeLightWorld.setOptions(options);
+  }
+  function changeEdgeOption(key, value, save) {
+    if (facePreferences.edge[key] !== value) {
+      facePreferences.edge = readEdgeOptions({...facePreferences.edge, [key]:value});
+      syncEdgePreferences();
+      if (key === "view") {
+        stopHomeLyricsScroll();
+        app.dataset.homeLyrics = String(homeLyricsVisible());
+        updateHomeLyrics();
+        songTitleFitKey = ""; homeLyricFitKey = "";
+        sceneViewport.dirty = true;
+        startProgressAnimation();
+      }
+    }
+    if (save) persistPartyPreferences();
+  }
+  for (const [key, field] of Object.entries(edgeFields)) {
+    const value = () => key === "width" || key === "glow" ? Number(field.value) : field.value;
+    if (["width", "glow", "colorA", "colorB"].includes(key)) {
+      field.addEventListener("input", () => changeEdgeOption(key, value(), false));
+    }
+    field.addEventListener("change", () => changeEdgeOption(key, value(), true));
+  }
+  for (const [view, button] of Object.entries(edgeViewButtons)) {
+    button.addEventListener("click", () => changeEdgeOption("view", view, true));
+  }
   function persistPartyPreferences(){
     try{localStorage.setItem("spotdeck.facePreferences",JSON.stringify(facePreferences))}catch{}
   }
@@ -13269,11 +14076,13 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
     const seasonChanged=app.dataset.season!==activeSeason(),autoEnabled=facePreferences.surprises&&effects.surprisesEnabled===false;
     if(seasonChanged){effects.queue=[];themeCycle.last=null;festiveWorld.previewUntil=0;viceWorld.previewUntil=0;viceWorld.autoCount=0}
     app.dataset.season=activeSeason();$("seasonSetting").value=activeSeason();
+    syncEdgePreferences();
     configureEvening();
     configureWorkshop();
+    EdgeLightWorld.configure(activeSeason()==="edge");
     const inBunker=activeSeason()==="bunker";
     bunkerWorld.configure(inBunker);
-    setText($("homeLyricsLabel"),inBunker?"Drei Lyricszeilen auf der LED-Wand":"Drei Lyricszeilen unter dem Smiley");
+    setText($("homeLyricsLabel"),inBunker?"Drei Lyricszeilen auf der LED-Wand":activeSeason()==="edge"?"Lyrics auch in Cover und Kino anzeigen":"Drei Lyricszeilen unter dem Smiley");
     syncNewYearControls(seasonChanged);
     if(seasonChanged&&activeSeason()==="evening"){
       resetVibeLyrics();
@@ -13282,7 +14091,7 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
       vibeFace.classList.remove("easteregg");
     }
     winterSnow.configure();festiveWorld.configure();runtime.viceWorld?.configure();syncMagicModeControls();syncNewThemeControls();updateHomeLyrics();
-    app.dataset.halloween=String(facePreferences.halloween);app.dataset.party=String(facePreferences.party||facePreferences.showMode);app.dataset.showMode=String(facePreferences.showMode);app.dataset.homeLyrics=String(facePreferences.homeLyrics);
+    app.dataset.halloween=String(facePreferences.halloween);app.dataset.party=String(facePreferences.party||facePreferences.showMode);app.dataset.showMode=String(facePreferences.showMode);app.dataset.homeLyrics=String(homeLyricsVisible());
     app.dataset.ambient=String(facePreferences.ambient);app.dataset.dance=facePreferences.dance;
     for(const [key,field]of Object.entries(partyFields)){
       if(["halloween","party","ambient","surprises"].includes(key))field.checked=facePreferences[key];else field.value=facePreferences[key];
@@ -13420,7 +14229,7 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
     return vibeThemes.find(theme=>(theme.key!=="halloween"||facePreferences.halloween)&&(theme.key!=="christmas"||activeSeason()==="winter")&&variants.some(value=>theme.words.test(value)));
   }
   function queueEffect(event){
-    if(activeSeason()==="evening"||activeSeason()==="bunker")return false;
+    if(["evening","bunker","edge"].includes(activeSeason()))return false;
     const now=performance.now();
     if(event.kind==="halloween"&&!facePreferences.halloween)return false;
     if(event.kind==="winter"&&activeSeason()!=="winter")return false;
@@ -13456,7 +14265,7 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
   }
   function tickEffects(now){
     const season=activeSeason();
-    if(season==="evening"||season==="bunker")return;
+    if(["evening","bunker","edge"].includes(season))return;
     effects.queue=effects.queue.filter(event=>event.expires>now);
     if(now<vibeEggUntil){if(effects.active)clearHalloween();return}
     if(effects.active?.kind==="workshop"){
@@ -13535,7 +14344,7 @@ function drawBunkerCrowd(ctx,w,h,layout,look) {
     }
     queueEffect({kind:"theme",name:theme.key,key:`lyric:${theme.key}`,theme,word:token.word,position:positionMs,priority:theme.key==="fear"?4:2,ttl:1100,cooldown:theme.key==="water"?22000:14000});
   }
-  function partyControlGroups(){return [document.querySelector(".controls"),document.querySelector(".mini-actions"),$("progress"),partyExit,connect].filter(Boolean)}
+  function partyControlGroups(){return [document.querySelector(".controls"),document.querySelector(".mini-actions"),$("progress"),$("edgeViewPicker"),partyExit,connect].filter(Boolean)}
   function setPartyExpansion(target){
     if(partyPresentation.target===target)return;
     partyPresentation.from=partyPresentation.value;partyPresentation.target=target;partyPresentation.start=performance.now();
